@@ -8,6 +8,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useAuthStore } from '@/stores/authStore';
 import { antdTheme, colors } from '@/styles/theme';
 import BackendWarmupGate from '@/components/common/BackendWarmupGate';
+import RouteErrorPage from '@/components/common/RouteErrorPage';
 import '@/styles/global.css';
 
 // Lazy load pages
@@ -157,7 +158,10 @@ const AdminRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 // like the Packing Estimator to warn on navigation away from unsaved changes.
 const router = createBrowserRouter(
   createRoutesFromElements(
-    <>
+    // Pathless root route: its errorElement catches whatever any page throws,
+    // including a lazy chunk that a tab from before the last deploy can no
+    // longer fetch, and replaces React Router's bare default error screen.
+    <Route errorElement={<RouteErrorPage />}>
       {/* Public content pages. They are prerendered at build time and need
           nothing from the API, so they stay outside the warmup gate: a cold
           backend must never replace their content with a spinner (for
@@ -283,7 +287,7 @@ const router = createBrowserRouter(
       {/* 404 - render a real noindex not-found page instead of redirecting
           to "/" (which produced a soft-404 for unknown URLs) */}
       <Route path="*" element={<NotFoundPage />} />
-    </>,
+    </Route>,
   ),
 );
 
