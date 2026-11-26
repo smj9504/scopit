@@ -938,7 +938,7 @@ const BathroomEstimateDetail: React.FC = () => {
               <Button
                 icon={<CopyOutlined />}
                 onClick={() => cloneMutation.mutate()}
-                title="Copy this estimate into a new job, e.g. another bathroom"
+                title="Copy this bathroom as another one (at this address or claim, another bathroom of this job)"
               >
                 Clone
               </Button>

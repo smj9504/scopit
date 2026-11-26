@@ -27,7 +27,7 @@ import { soffitAreas } from './utils/soffit';
 import { cabinetsFromSketch, lightsFromSketch, nichesFromSketch, type FixtureRow } from '../fixtureRows';
 import { mirrorsFromSketch, type MirrorRow } from '../mirrorRows';
 import { findFixtureWallSides } from './utils/beTileZoneGenerator';
-import { roomWallAreaSF, showerDoorPosition, turningCorners } from './utils/beGeometry';
+import { roomWallAreaSF, showerDoorPosition, showerDoorWidthIn, turningCorners } from './utils/beGeometry';
 import { kneeSpaceIn } from './utils/vanityLayout';
 import { tubDeckBySide } from './utils/tubDeck';
 import { lightLocation } from './utils/lightLocation';
@@ -510,7 +510,7 @@ export function buildSketchSync(data: BESketchData): SketchFixtureSync {
       bench_length: p.benchLength ?? 36,
       curb_height: p.curbHeight ?? 4,
       door_type: p.showerDoorType ?? 'none',
-      door_width_in: opening ? Math.round(opening.widthIn) : p.showerDoorWidth ?? Math.round(shower.dimensions.width * 0.5),
+      door_width_in: opening ? Math.round(opening.widthIn) : showerDoorWidthIn(p, shower.dimensions.width),
       door_height_in: p.showerDoorHeight ?? SHOWER_DOOR_HEIGHT_IN,
       door_position: opening ? openingDoorPosition(opening.span) : showerDoorPosition(p),
       fixed_panel_config: opening ? 'none' : p.fixedPanelConfig ?? 'none',

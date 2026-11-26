@@ -31,7 +31,7 @@ import BEPlumbingMarks from './BEPlumbingMarks';
 import { hasPlumbing, takesTubGlassPanel, tubGlassPanelSide } from './utils/plumbingPoints';
 import { findFixtureWallSides } from './utils/beTileZoneGenerator';
 import { tubDeckBySide } from './utils/tubDeck';
-import { clipPolygon, getShowerUnitPolygon, moveOutlineCorner, resizeRoomEdge, showerDoorPosition, type Pt2 } from './utils/beGeometry';
+import { clipPolygon, getShowerUnitPolygon, moveOutlineCorner, resizeRoomEdge, showerDoorPosition, showerDoorWidthIn, type Pt2 } from './utils/beGeometry';
 import { showerFrontOpening, showerFrontTiled, showerGlassFrontSpans, showerNicheCount, wallLengthIn, wallTileRegions } from './utils/wallFinish';
 import { MIN_PIECE_IN, outwardSign, wallAt, wallBreaks, wallNormal } from './utils/wallSplit';
 import { floorBorderOutline } from './utils/decoTile';
@@ -2663,7 +2663,7 @@ const FixtureNode: React.FC<FixtureNodeProps> = React.memo(({
     fix.properties.showerDoorType,
     fix.properties.showerLayout,
     fix.properties.fixedPanelConfig,
-    fix.properties.showerDoorWidth ? fix.properties.showerDoorWidth / fix.dimensions.width : undefined,
+    fix.type === 'shower' ? showerDoorWidthIn(fix.properties, fix.dimensions.width) / fix.dimensions.width : undefined,
     fix.properties.vanitySubType,
     fix.properties.lightType,
     wallSides,

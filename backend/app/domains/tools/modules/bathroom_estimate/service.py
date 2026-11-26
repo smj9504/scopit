@@ -55,6 +55,44 @@ def _same_value(a: Any, b: Any) -> bool:
     return str(a if a is not None else "").strip() == str(b if b is not None else "").strip()
 
 
+# Fields that only describe the job: changing one leaves the price as it was.
+# Any other field is something the calculator reads.
+_NOT_PRICED = {
+    "customer_id", "claim_number", "property_address", "city", "state",
+    "building_type", "designation", "bath_function", "notes", "overview_text",
+}
+
+
+def _canon(value: Any) -> Any:
+    """A value as it compares: numbers as floats (4 is 4.0), a dict without
+    its empty keys, blank text as nothing"""
+    if isinstance(value, dict):
+        return {k: _canon(v) for k, v in sorted(value.items()) if _canon(v) is not None}
+    if isinstance(value, (list, tuple)):
+        return [_canon(v) for v in value]
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float, Decimal)):
+        return round(float(value), 6)
+    if isinstance(value, str):
+        return value.strip() or None
+    if isinstance(value, UUID):
+        return str(value)
+    return value
+
+
+def _differs(a: Any, b: Any) -> bool:
+    return _canon(a) != _canon(b)
+
+
+def _needs_calculating(estimate) -> None:
+    """Its price was made from what just changed: back to a draft, so it
+    isn't sent (PDF, To estimate) until it is calculated again. Its old lines
+    stay to look at."""
+    if estimate.status == "calculated":
+        estimate.status = "draft"
+
+
 # Columns a copy never takes from its source: its identity, its place in a
 # job and its bookkeeping. Everything else is the scope and is copied, so a
 # column added later is copied without anyone having to list it.
@@ -353,17 +391,24 @@ class BathroomEstimateService:
         job_moved = {k: changes[k] for k in JOB_SHARED_FIELDS
                      if k in changes and not _same_value(getattr(estimate, k), changes[k])}
         other_bathrooms = self._other_bathrooms(estimate) if job_moved and not _alone(estimate) else []
+        # Something the price is made from changed: its lines are out of date
+        repriced = any(k not in _NOT_PRICED and _differs(getattr(estimate, k), v)
+                       for k, v in changes.items())
         for key, value in changes.items():
             setattr(estimate, key, value)
             # A JSON column given back the same dict it was read as isn't
             # seen as changed otherwise
             if key in _JSON_FIELDS:
                 flag_modified(estimate, key)
+        if repriced:
+            _needs_calculating(estimate)
         self._share_with_group(estimate, changes)
         for other in other_bathrooms:
             for key, value in job_moved.items():
                 if not _same_value(getattr(other, key), value):
                     setattr(other, key, value)
+                    if key not in _NOT_PRICED:
+                        _needs_calculating(other)
 
         self.db.flush()
         if skip_full_read:
@@ -380,6 +425,8 @@ class BathroomEstimateService:
                 continue
             for key, value in shared.items():
                 if getattr(member, key) != value:
+                    if key not in _NOT_PRICED and _differs(getattr(member, key), value):
+                        _needs_calculating(member)
                     setattr(member, key, value)
 
     def delete_estimate(self, estimate_id, whole_group: bool = False) -> bool:
@@ -510,7 +557,10 @@ class BathroomEstimateService:
     # ── Clone ──
 
     def clone_estimate(self, estimate_id, created_by_id=None) -> Optional[Dict[str, Any]]:
-        """Clone an existing estimate into a new draft, the first of a new job."""
+        """Clone an existing estimate into a new draft: a bathroom of its own.
+        With the same claim number or address it is another bathroom of the
+        source's job, so the job's costs are shared out again: the copy
+        doesn't pay a second dumpster, permit, trip or lead RRP."""
         source = self.find(estimate_id)
         if not source:
             return None
@@ -533,6 +583,19 @@ class BathroomEstimateService:
             "price_book_id": None,
         })
         self._recalc_estimate_totals(new_id)
+        clone = self.find(new_id)
+        if not _alone(clone) and len(self._job_groups(self._job_estimates(clone))) > 1:
+            # The job lines it copied are the source's job's: another bathroom
+            # carries them (its own come when it is calculated), and the job's
+            # dumpster grows to take its debris
+            for li in list(clone.line_items):
+                if is_job_line(li.description):
+                    self.db.delete(li)
+            self.db.flush()
+            self.db.expire(clone)
+            self._recalc_estimate_totals(new_id)
+            self._sync_job(source.claim_number, source.property_address,
+                           skip_group=_bathroom_key(clone), changed_by_id=created_by_id)
         return self._full(new_id)
 
     def _copy_estimate(self, source: BathroomEstimate, fields: Dict[str, Any]) -> UUID:

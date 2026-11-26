@@ -14,7 +14,7 @@ import type { TileTextureCache } from './bathroom3dTextures';
 import { MIRROR_HEIGHT_IN, SHOWER_DOOR_HEIGHT_IN, SOFFIT_BOTTOM_IN } from '@/types/bathroomSketch';
 import { DEFAULT_BAR_BULBS, cabinetKind, lightKindOf } from '../fixtureRows';
 import { drainOf, faucetEdge, faucetOf, tubGlassPanelSide, type Edge } from './utils/plumbingPoints';
-import { getShowerUnitPolygon, showerDoorPosition, showerDoorSpan, showerFrontPanels } from './utils/beGeometry';
+import { getShowerUnitPolygon, showerDoorPosition, showerDoorSpan, showerDoorWidthIn, showerFrontPanels } from './utils/beGeometry';
 import { openingDoorPosition, subtractRects, type FaceRect } from './utils/wallFinish';
 
 const COLORS = {
@@ -774,7 +774,7 @@ function buildShower(f: FixtureSolid, kit: FixtureKit, g: THREE.Group) {
     // In a shower room the door hangs in the wall's opening, the wall the rest of the front
     const opening = f.showerOpening ?? null;
     const position = opening ? openingDoorPosition(opening) : showerDoorPosition(p);
-    const door: [number, number] = neo ? [0, 1] : opening ?? showerDoorSpan(position, (p.showerDoorWidth ?? W * 0.5) / W);
+    const door: [number, number] = neo ? [0, 1] : opening ?? showerDoorSpan(position, showerDoorWidthIn(p, W) / W);
     const gap = 0.2 / frontLen;
     const glass: [number, number][] = [[door[0] + gap, door[1] - gap]];
     if (!neo && !opening) {

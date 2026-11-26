@@ -97,6 +97,15 @@ export function showerDoorPosition(
  * The door's stretch of an alcove or corner shower's front, as [start, end]
  * fractions of the width from the left: centred, or against one side.
  */
+/**
+ * A shower door's width in inches: as set, else half the shower's width to
+ * the inch. The inspector shows this and the estimate prices it, so the plan,
+ * its glass areas and the 3D view draw it too.
+ */
+export function showerDoorWidthIn(props: { showerDoorWidth?: number }, showerWidthIn: number): number {
+  return props.showerDoorWidth || Math.round(showerWidthIn * 0.5);
+}
+
 export function showerDoorSpan(position: ShowerDoorPosition, doorRatio: number): [number, number] {
   const w = Math.min(Math.max(doorRatio, 0.2), 1);
   const start = position === 'left' ? 0 : position === 'right' ? 1 - w : (1 - w) / 2;

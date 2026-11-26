@@ -474,3 +474,67 @@ def test_another_companys_bathroom_at_the_address_is_never_on_the_job(service, o
     assert [r["name"] for r in service.get_job_bathrooms(master["id"])] == ["Master Bathroom"]
     with pytest.raises(ValueError):
         service.pdf_bathrooms(master["id"], [theirs["id"]])
+
+
+# ── A copy, and a price made from what has since changed ──
+
+def test_a_copy_at_the_address_is_another_bathroom_and_pays_no_second_dumpster(service):
+    master = bathroom(service, "master", year_built=1960)
+    service.calculate(master["id"])
+    copy = service.clone_estimate(master["id"])
+
+    assert dumpster(copy) is None
+    assert not any("RRP compliance" in li["description"] for li in copy["line_items"])
+    assert copy["total"] == pytest.approx(sum(li["total"] for li in copy["line_items"]))
+    # A copy starts on today's prices; calculated, it names the carrier
+    assert copy["price_book"] is None
+    assert elsewhere(service.calculate(copy["id"]))["description"].startswith("Dumpster")
+    master_now = service.get_estimate(master["id"])
+    assert dumpster(master_now)["description"] == "Dumpster rental (10yard, 7.0 CY est.)"
+    assert sum(1 for li in master_now["line_items"] if "RRP compliance" in li["description"]) == 1
+
+
+def test_a_house_fact_the_price_is_made_from_puts_every_bathroom_back_to_draft(service):
+    from app.domains.tools.modules.bathroom_estimate.schemas import BathroomEstimateUpdate
+    master = bathroom(service, "master")
+    hall = service.add_bathroom(master["id"], "hall")
+    service.calculate(master["id"])
+    service.calculate(hall["id"])
+
+    # Built before 1978: the job needs lead RRP, which neither price has yet
+    service.update_estimate(hall["id"], BathroomEstimateUpdate(year_built=1975))
+    assert service.get_estimate(hall["id"])["status"] == "draft"
+    assert service.get_estimate(master["id"])["status"] == "draft"
+
+    repriced = service.calculate(master["id"])
+    assert repriced["status"] == "calculated"
+    assert any("RRP compliance" in li["description"] for li in repriced["line_items"])
+
+
+def test_a_scope_change_puts_the_estimate_back_to_draft(service):
+    from app.domains.tools.modules.bathroom_estimate.schemas import BathroomEstimateUpdate
+    master = bathroom(service, "master")
+    service.calculate(master["id"])
+    service.update_estimate(master["id"], BathroomEstimateUpdate(
+        walls_spec={"wall_finish": "paint", "paint_ceiling": True},
+    ))
+    assert service.get_estimate(master["id"])["status"] == "draft"
+
+
+def test_a_save_of_the_same_scope_or_of_job_details_keeps_it_calculated(service):
+    from app.domains.tools.modules.bathroom_estimate.schemas import BathroomEstimateUpdate
+    master = bathroom(service, "master")
+    hall = service.add_bathroom(master["id"], "hall")
+    service.calculate(master["id"])
+    service.calculate(hall["id"])
+    saved = service.get_estimate(master["id"])
+
+    # The form sends everything back as read (8 for 8.0, a spec's empty keys
+    # left out), with a new note and city: nothing the price is made from
+    service.update_estimate(master["id"], BathroomEstimateUpdate(
+        length_ft=8, width_ft=5.0, replace_tub=True, year_built=None,
+        bathtub_spec={**{k: v for k, v in saved["bathtub_spec"].items() if v is not None}},
+        notes="Customer prefers mornings", city="Gaithersburg", designation="master",
+    ))
+    assert service.get_estimate(master["id"])["status"] == "calculated"
+    assert service.get_estimate(hall["id"])["status"] == "calculated"

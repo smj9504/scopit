@@ -80,6 +80,15 @@ describe('shower door', () => {
     expect(glass.areaSF).toBe(15);
   });
 
+  it('takes a door with no width set as half the shower to the inch, as the inspector shows and the estimate prices it', () => {
+    // 53" wide: a 27" door (not 26.5") and a 26" panel, each 72" high
+    const odd = (props: BEFixture['properties']) => fixture('shower', 200, 240, 53, 37, {
+      showerLayout: 'alcove', showerDoorType: 'sliding', showerDoorPosition: 'right', fixedPanelConfig: 'left', ...props,
+    });
+    expect(zoneOf(odd({}), 'shower_door').areaSF).toBe(13.5);
+    expect(zoneOf(odd({}), 'shower_glass_panel').areaSF).toBe(13);
+  });
+
   it('keeps a quarter of the width a panel beside a centred door', () => {
     const glass = zoneOf(shower({ fixedPanelConfig: 'both' }), 'shower_glass_panel');
     expect(glass.areaSF).toBe(15);

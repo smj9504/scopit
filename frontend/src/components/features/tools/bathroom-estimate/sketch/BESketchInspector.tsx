@@ -50,7 +50,7 @@ import {
 } from './utils/plumbingPoints';
 import { SketchEstimateContext } from './sketchEstimateContext';
 import { findFixtureWallSides } from './utils/beTileZoneGenerator';
-import { resizeRoomEdge, roomWallAreaSF, showerDoorPosition } from './utils/beGeometry';
+import { resizeRoomEdge, roomWallAreaSF, showerDoorPosition, showerDoorWidthIn } from './utils/beGeometry';
 import { MIN_VANITY_CABINET_IN, kneeSpaceIn } from './utils/vanityLayout';
 import { tubDeckBySide } from './utils/tubDeck';
 import { LIGHT_LOCATIONS, foundLightLocation } from './utils/lightLocation';
@@ -576,7 +576,7 @@ const FixtureInspector: React.FC<{ fixture: BEFixture; api: BESketchStateAPI }> 
     const isCornerOrNeo = layout === 'neo_angle' || layout === 'neo_angle_right' || layout === 'corner' || layout === 'corner_right';
     const curb = p.curbHeight ?? 4;
     const glassDoor = !!p.showerDoorType && p.showerDoorType !== 'none' && p.showerDoorType !== 'curtain';
-    const doorWidth = p.showerDoorWidth ?? Math.round(fixture.dimensions.width * 0.5);
+    const doorWidth = showerDoorWidthIn(p, fixture.dimensions.width);
     // A neo-angle door sits on its diagonal, and a door the full width has nowhere to move
     const doorMoves = glassDoor && !layout.startsWith('neo_angle') && doorWidth < fixture.dimensions.width;
     const doorPosition = doorMoves ? showerDoorPosition(p) : 'center';

@@ -15,7 +15,7 @@ import type {
   BEWall,
 } from '@/types/bathroomSketch';
 import { DEFAULT_TILE_SPEC, SHOWER_DOOR_HEIGHT_IN, TILE_ZONE_COLORS } from '@/types/bathroomSketch';
-import { clipPolygon, getShowerUnitPolygon, showerDoorPosition, showerDoorSpan, showerFrontPanels } from './beGeometry';
+import { clipPolygon, getShowerUnitPolygon, showerDoorPosition, showerDoorSpan, showerDoorWidthIn, showerFrontPanels } from './beGeometry';
 import { showerFrontTileSF, showerNicheCount } from './wallFinish';
 import { tubDeckBySide } from './tubDeck';
 
@@ -981,7 +981,7 @@ function generateShowerGlassPanelZone(fix: BEFixture, ppf: number): BETileZone |
   const doorPosition = showerDoorPosition(fix.properties);
   const frontPanels = isNeoAngle(layout) ? [] : showerFrontPanels(
     panelCfg,
-    showerDoorSpan(doorPosition, (fix.properties.showerDoorWidth ?? showerWidth * 0.5) / showerWidth),
+    showerDoorSpan(doorPosition, showerDoorWidthIn(fix.properties, showerWidth) / showerWidth),
   );
   if (!isNeoAngle(layout) && doorPosition === 'center') {
     if (hasLeft) {
@@ -1095,7 +1095,7 @@ function generateShowerDoorZone(fix: BEFixture, ppf: number): BETileZone | null 
     // Neo-angle door spans the diagonal; typical neo-angle door ~24"
     doorWidthInches = 24;
   } else {
-    doorWidthInches = showerWidth * 0.5;
+    doorWidthInches = showerDoorWidthIn(fix.properties, showerWidth);
   }
   const doorHeightInches = fix.properties.showerDoorHeight ?? SHOWER_DOOR_HEIGHT_IN;
 
