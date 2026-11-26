@@ -86,6 +86,7 @@ export const LandingFooter: React.FC = () => (
         </nav>
         <nav aria-label="Guides">
           <b>Guides</b>
+          <Link to="/guides">Estimating guides</Link>
           <Link to="/packing-calculator">Packing calculator</Link>
           <Link to="/pack-out-estimate">Pack-out estimate</Link>
           <Link to="/insurance-packing-estimate">Insurance packing estimate</Link>

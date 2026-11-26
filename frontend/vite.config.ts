@@ -1,10 +1,12 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import guides from './scripts/vite-plugin-guides.mjs';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
 
 export default defineConfig({
   plugins: [
+    guides(),
     react(),
     VitePWA({
       registerType: 'autoUpdate',

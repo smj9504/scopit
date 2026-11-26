@@ -12,6 +12,7 @@ Allow: /packing-estimate
 Allow: /in-person-contract-signing
 Allow: /kitchen-cabinet-estimate
 Allow: /bathroom-estimate
+Allow: /guides
 
 # Authenticated app - not useful to searchers, keep out of the index
 Disallow: /app/

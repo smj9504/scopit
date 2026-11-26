@@ -54,6 +54,14 @@
       "destination": "/packing-estimate/index.html"
     },
     {
+      "source": "/guides",
+      "destination": "/guides/index.html"
+    },
+    {
+      "source": "/guides/:slug",
+      "destination": "/guides/:slug/index.html"
+    },
+    {
       "source": "/privacy",
       "destination": "/privacy/index.html"
     },

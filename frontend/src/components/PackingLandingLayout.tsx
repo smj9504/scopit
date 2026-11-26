@@ -401,6 +401,7 @@ const PackingLandingLayout: React.FC<PackingLandingLayoutProps> = ({
           <span style={{ fontFamily: fonts.heading, fontWeight: 700, color: colors.primary }}>Scopit</span>
           <nav style={{ display: 'flex', gap: 20, flexWrap: 'wrap', fontSize: 14 }}>
             <Link to="/" style={{ color: colors.textSecondary, textDecoration: 'none' }}>Home</Link>
+            <Link to="/guides" style={{ color: colors.textSecondary, textDecoration: 'none' }}>Guides</Link>
             <Link to="/packing-calculator" style={{ color: colors.textSecondary, textDecoration: 'none' }}>Packing calculator</Link>
             <Link to="/demo/packing" style={{ color: colors.textSecondary, textDecoration: 'none' }}>Packing demo</Link>
             <Link to="/packing-estimate" style={{ color: colors.textSecondary, textDecoration: 'none' }}>Free estimate</Link>

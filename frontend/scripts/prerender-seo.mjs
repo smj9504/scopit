@@ -22,9 +22,15 @@ const SITE_URL = 'https://www.scopit.work';
 // real headings/copy, not an empty SPA shell. Optional: if the bundle is
 // missing (e.g. SSR build skipped), fall back to meta-only prerendering.
 let renderRoute = () => null;
+// Guide routes come from the guides registry via the SSR bundle, so their meta
+// can't drift from the pages' <Seo>. Empty if the bundle is missing.
+let extraRoutes = [];
+let guideListing = [];
 try {
   const ssr = await import(pathToFileURL(join(__dirname, '..', 'dist-ssr', 'entrySeo.js')).href);
   renderRoute = ssr.renderRoute;
+  extraRoutes = ssr.EXTRA_PRERENDER_ROUTES ?? [];
+  guideListing = ssr.GUIDE_LISTING ?? [];
 } catch (err) {
   console.warn('[prerender-seo] SSR bundle not found — falling back to meta-only shells.', err?.message ?? err);
 }
@@ -141,7 +147,7 @@ function stripLandingFaqJsonLd(html) {
   );
 }
 
-for (const route of routes) {
+for (const route of [...routes, ...extraRoutes]) {
   const url = `${SITE_URL}${route.path}`;
   let html = stripLandingFaqJsonLd(template);
   html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${route.title}</title>`);
@@ -149,6 +155,7 @@ for (const route of routes) {
   html = setMetaContent(html, 'name="description"', route.description);
   html = html.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`);
   html = setMetaContent(html, 'property="og:url"', url);
+  if (route.ogType) html = setMetaContent(html, 'property="og:type"', route.ogType);
   html = setMetaContent(html, 'property="og:title"', route.title);
   html = setMetaContent(html, 'property="og:description"', route.description);
   html = setMetaContent(html, 'name="twitter:url"', url);
@@ -232,4 +239,39 @@ if (landing) {
   );
   writeFileSync(join(distDir, 'index.html'), html);
   console.log(`Prerendered SSR body: / -> ${join(distDir, 'index.html')}`);
+}
+
+// Guides are Markdown files (src/content/guides/), so their sitemap entries and
+// llms.txt lines are generated here from the same metadata instead of being
+// kept by hand in public/sitemap.xml and public/llms.txt.
+if (guideListing.length > 0) {
+  const newest = guideListing.reduce((d, g) => (g.updated > d ? g.updated : d), guideListing[0].updated);
+  const url = (loc, lastmod, priority) =>
+    [
+      '  <url>',
+      `    <loc>${SITE_URL}${loc}</loc>`,
+      `    <lastmod>${lastmod}</lastmod>`,
+      '    <changefreq>monthly</changefreq>',
+      `    <priority>${priority}</priority>`,
+      '  </url>',
+      '',
+    ].join('\n');
+  const entries = url('/guides', newest, '0.7') + guideListing.map((g) => url(g.path, g.updated, '0.6')).join('');
+  const sitemapPath = join(distDir, 'sitemap.xml');
+  const sitemap = readFileSync(sitemapPath, 'utf-8');
+  writeFileSync(sitemapPath, sitemap.replace('</urlset>', `${entries}</urlset>`));
+
+  const llmsPath = join(distDir, 'llms.txt');
+  const marker = '<!-- GUIDES: filled in at build time by scripts/prerender-seo.mjs -->';
+  const llms = readFileSync(llmsPath, 'utf-8');
+  const section = [
+    '## Guides',
+    '',
+    `- [Estimating guides for restoration contractors](${SITE_URL}/guides): all guides`,
+    ...guideListing.map((g) => `- [${g.h1}](${SITE_URL}${g.path}): ${g.cardSummary}`),
+    '',
+  ].join('\n');
+  if (!llms.includes(marker)) throw new Error('[prerender-seo] llms.txt is missing the GUIDES marker');
+  writeFileSync(llmsPath, llms.replace(marker, section));
+  console.log(`Added ${guideListing.length} guides to sitemap.xml and llms.txt`);
 }

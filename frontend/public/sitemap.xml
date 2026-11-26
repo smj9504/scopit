@@ -90,4 +90,5 @@
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
+  <!-- /guides and every guide are added at build time by scripts/prerender-seo.mjs -->
 </urlset>

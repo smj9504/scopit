@@ -29,6 +29,8 @@ interface SeoProps {
   imageAlt?: string;
   /** Keep this route out of the index (token'd/private public pages). */
   noindex?: boolean;
+  /** Open Graph type. Guides are "article"; everything else "website". */
+  type?: 'website' | 'article';
 }
 
 export function Seo({
@@ -38,6 +40,7 @@ export function Seo({
   image = DEFAULT_IMAGE,
   imageAlt = DEFAULT_IMAGE_ALT,
   noindex,
+  type = 'website',
 }: SeoProps) {
   const url = `${ORIGIN}${path}`;
   return (
@@ -48,7 +51,7 @@ export function Seo({
       {noindex && <meta name="robots" content="noindex, nofollow" />}
 
       {/* Open Graph */}
-      <meta property="og:type" content="website" />
+      <meta property="og:type" content={type} />
       <meta property="og:url" content={url} />
       <meta property="og:site_name" content="Scopit" />
       <meta property="og:locale" content="en_US" />

@@ -56,6 +56,8 @@ const PackingLeadVerifyPage = lazy(() => import('@/pages/public/PackingLeadVerif
 const PackingLeadResultPage = lazy(() => import('@/pages/public/PackingLeadResultPage'));
 const PrivacyPolicyPage = lazy(() => import('@/pages/public/PrivacyPolicyPage'));
 const TermsPage = lazy(() => import('@/pages/public/TermsPage'));
+const GuidesIndexPage = lazy(() => import('@/pages/public/guides/GuidesIndexPage'));
+const GuidePage = lazy(() => import('@/pages/public/guides/GuidePage'));
 const NotFoundPage = lazy(() => import('@/pages/public/NotFoundPage'));
 
 // Admin pages (Superuser only)
@@ -182,6 +184,9 @@ const router = createBrowserRouter(
       <Route path="/packing-estimate" element={<PackingLeadFormPage />} />
       <Route path="/privacy" element={<PrivacyPolicyPage />} />
       <Route path="/terms" element={<TermsPage />} />
+      {/* Guides: one Markdown file per guide in src/content/guides/ */}
+      <Route path="/guides" element={<GuidesIndexPage />} />
+      <Route path="/guides/:slug" element={<GuidePage />} />
 
       {/* Everything below talks to the API as soon as it renders, so it waits
           behind the warmup gate. */}
