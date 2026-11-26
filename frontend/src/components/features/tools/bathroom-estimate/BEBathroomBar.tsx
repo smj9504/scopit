@@ -8,13 +8,14 @@
  */
 
 import React, { useState } from 'react';
-import { Button, Modal, Segmented, Tooltip, message } from 'antd';
+import { Button, Modal, Tooltip, message } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { bathroomEstimateService } from '@/services/bathroomEstimateService';
 import type { BathroomEstimate, JobBathroom } from '@/types/bathroomEstimate';
 import { bathroomName } from '@/types/bathroomEstimate';
 import BathroomTypeSelect from './BathroomTypeSelect';
+import { SwitcherChips, SwitcherRow } from './BESwitcher';
 
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 
@@ -55,44 +56,41 @@ const BEBathroomBar: React.FC<BEBathroomBarProps> = ({ estimate, onOpen, guardUn
   const canAdd = !!estimate.claim_number?.trim() || !!estimate.property_address?.trim();
 
   return (
-    <div className="be-bathroom-bar" style={{
-      display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8,
-    }}>
-      <span style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>Bathrooms</span>
+    <SwitcherRow label="Bathroom">
       {rows.length > 0 && (
-        <div style={{ maxWidth: '100%', overflowX: 'auto' }}>
-          <Segmented
-            aria-label="Bathrooms on this job"
-            value={current?.group_id}
-            onChange={(groupId) => {
-              const row = rows.find((r) => r.group_id === groupId);
-              if (row && !row.current) onOpen(row.estimate_id);
-            }}
-            options={rows.map((r) => ({
-              value: r.group_id,
-              label: (
-                <div style={{ padding: '2px 4px', lineHeight: 1.3, textAlign: 'left' }}>
-                  <div style={{ fontWeight: 600 }}>{r.name}</div>
-                  <div style={{ fontSize: 12, opacity: 0.65, whiteSpace: 'nowrap' }}>
-                    {r.calculated ? money(r.total) : 'Not calculated'}
-                    {r.alone && ' · on its own'}
-                  </div>
-                </div>
-              ),
-            }))}
-          />
-        </div>
+        <SwitcherChips
+          aria-label="Bathrooms on this job"
+          value={current?.group_id}
+          onChange={(groupId) => {
+            const row = rows.find((r) => r.group_id === groupId);
+            if (row && !row.current) onOpen(row.estimate_id);
+          }}
+          chips={rows.map((r) => ({
+            value: r.group_id,
+            name: r.name,
+            // One bathroom's total is the estimate's, shown on the row below
+            meta: rows.length < 2 ? null : (
+              <>
+                {r.calculated ? money(r.total) : 'Not calculated'}
+                {r.alone && ' · on its own'}
+              </>
+            ),
+          }))}
+        />
       )}
       <Tooltip title={canAdd
         ? 'Another bathroom in this house: its own scope, with this job’s customer, claim and address'
         : 'Set the claim number or the property address on Project Info first'}
       >
         <Button
+          type="text"
+          size="small"
+          className="be-switcher-action"
           icon={<PlusOutlined />}
           disabled={!canAdd}
           onClick={() => guardUnsaved(() => setAdding(true))}
         >
-          Bathroom
+          Add bathroom
         </Button>
       </Tooltip>
 
@@ -116,7 +114,7 @@ const BEBathroomBar: React.FC<BEBathroomBarProps> = ({ estimate, onOpen, guardUn
           onChange={setDesignation}
         />
       </Modal>
-    </div>
+    </SwitcherRow>
   );
 };
 

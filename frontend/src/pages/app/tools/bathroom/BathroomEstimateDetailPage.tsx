@@ -67,6 +67,7 @@ import type { SketchFixtureSync } from '@/components/features/tools/bathroom-est
 import { fitFixturesToProducts } from '@/components/features/tools/bathroom-estimate/sketch/utils/productFit';
 import BESelectionsPanel from '@/components/features/tools/bathroom-estimate/BESelectionsPanel';
 import BEGroupBar from '@/components/features/tools/bathroom-estimate/BEGroupBar';
+import { SwitcherCard } from '@/components/features/tools/bathroom-estimate/BESwitcher';
 import BEBathroomBar from '@/components/features/tools/bathroom-estimate/BEBathroomBar';
 import BathroomTypeSelect from '@/components/features/tools/bathroom-estimate/BathroomTypeSelect';
 import BEGroupCompareDrawer from '@/components/features/tools/bathroom-estimate/BEGroupCompareDrawer';
@@ -984,7 +985,15 @@ const BathroomEstimateDetail: React.FC = () => {
 
       {estimate && (
         <>
-          <BEBathroomBar estimate={estimate} onOpen={openMember} guardUnsaved={guardUnsaved} />
+          <SwitcherCard>
+            <BEBathroomBar estimate={estimate} onOpen={openMember} guardUnsaved={guardUnsaved} />
+            <BEGroupBar
+              estimate={estimate}
+              onOpen={openMember}
+              guardUnsaved={guardUnsaved}
+              onCompare={() => setCompareOpen(true)}
+            />
+          </SwitcherCard>
           <BEPdfBathroomsModal
             open={!!pdfVariant}
             variant={pdfVariant?.label ?? ''}
@@ -992,12 +1001,6 @@ const BathroomEstimateDetail: React.FC = () => {
             bathrooms={jobBathrooms ?? []}
             onCancel={() => setPdfVariant(null)}
             onExport={exportPickedBathrooms}
-          />
-          <BEGroupBar
-            estimate={estimate}
-            onOpen={openMember}
-            guardUnsaved={guardUnsaved}
-            onCompare={() => setCompareOpen(true)}
           />
           <BEGroupCompareDrawer
             open={compareOpen}
