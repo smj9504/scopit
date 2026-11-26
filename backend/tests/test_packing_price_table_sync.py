@@ -123,6 +123,18 @@ def test_seed_categories_are_known():
         )
 
 
+def test_every_seeded_item_is_described():
+    """Each item ships its own description of what it covers, not a placeholder."""
+    for row in DEFAULT_MOVING_PRICES:
+        includes = row.get("includes", "")
+        assert len(includes) >= 20, "code %s has no description" % row["code"]
+        assert "xactimate" not in includes.lower(), (
+            "code %s description names Xactimate" % row["code"]
+        )
+    descriptions = [row["includes"] for row in DEFAULT_MOVING_PRICES]
+    assert len(descriptions) == len(set(descriptions)), "two items share a description"
+
+
 class TestSeededAndUnseededAgree:
     """An estimate must cost the same whether or not the seeder has run.
 

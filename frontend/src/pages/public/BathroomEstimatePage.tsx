@@ -85,6 +85,7 @@ const FAQS: LandingFaq[] = [
 ];
 
 const RELATED: RelatedLink[] = [
+  { label: 'Guide: itemized bathroom estimate', to: '/guides/itemized-bathroom-estimate-insurance-claim' },
   { label: 'Kitchen cabinet estimate', to: '/kitchen-cabinet-estimate' },
   { label: 'Water damage contents estimate', to: '/water-damage-contents-estimate' },
   { label: 'In-person contract signing', to: '/in-person-contract-signing' },

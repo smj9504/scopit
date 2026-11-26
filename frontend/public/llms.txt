@@ -27,6 +27,8 @@ Scopit is built for small and mid-size U.S. restoration contractors. Each tool w
 - [Fire damage contents estimate](https://www.scopit.work/fire-damage-contents-estimate)
 - [Free packing estimate demo](https://www.scopit.work/demo/packing): try it with sample rooms, no signup
 
+<!-- GUIDES: filled in at build time by scripts/prerender-seo.mjs -->
+
 ## Optional
 
 - [Privacy policy](https://www.scopit.work/privacy)

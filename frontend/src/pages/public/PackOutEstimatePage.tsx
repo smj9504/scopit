@@ -61,6 +61,7 @@ const FAQS: LandingFaq[] = [
 ];
 
 const RELATED: RelatedLink[] = [
+  { label: 'Guide: writing a pack-out estimate', to: '/guides/how-to-write-a-pack-out-estimate' },
   { label: 'Packing calculator', to: '/packing-calculator' },
   { label: 'Insurance packing estimate', to: '/insurance-packing-estimate' },
   { label: 'Packing report', to: '/packing-report' },

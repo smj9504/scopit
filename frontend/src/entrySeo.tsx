@@ -32,6 +32,11 @@ import BathroomEstimatePage from './pages/public/BathroomEstimatePage';
 import PrivacyPolicyPage from './pages/public/PrivacyPolicyPage';
 import TermsPage from './pages/public/TermsPage';
 import LandingPage from './pages/public/LandingPage';
+import GuidesIndexPage from './pages/public/guides/GuidesIndexPage';
+import GuideLayout from './components/GuideLayout';
+import { GUIDES } from 'virtual:guides';
+import { GUIDE_HTML } from 'virtual:guides-ssr';
+import { GUIDES_INDEX } from './content/guides/guidesIndex';
 
 const ROUTES: Record<string, React.ComponentType> = {
   '/': LandingPage,
@@ -47,7 +52,32 @@ const ROUTES: Record<string, React.ComponentType> = {
   '/bathroom-estimate': BathroomEstimatePage,
   '/privacy': PrivacyPolicyPage,
   '/terms': TermsPage,
+  '/guides': GuidesIndexPage,
 };
+
+// Each Markdown guide renders through GuideLayout with its build-time HTML.
+for (const g of GUIDES) {
+  const html = GUIDE_HTML[g.slug];
+  ROUTES[g.path] = () => <GuideLayout meta={g} html={html} />;
+}
+
+/**
+ * The /guides index and every guide, with title/description/og:type taken
+ * from the same metadata the pages' <Seo> uses. scripts/prerender-seo.mjs
+ * appends these to its route list, so new guides need no edit there.
+ */
+export const EXTRA_PRERENDER_ROUTES = [
+  { path: GUIDES_INDEX.path, title: GUIDES_INDEX.title, description: GUIDES_INDEX.description, ogType: 'website' },
+  ...GUIDES.map((g) => ({ path: g.path, title: g.title, description: g.description, ogType: 'article' })),
+];
+
+/** Guides for the generated sitemap and llms.txt entries. */
+export const GUIDE_LISTING = GUIDES.map((g) => ({
+  path: g.path,
+  h1: g.h1,
+  cardSummary: g.cardSummary,
+  updated: g.updated,
+}));
 
 /** Routes this SSR entry can render a static body for. */
 export const SEO_SSR_ROUTES = Object.keys(ROUTES);

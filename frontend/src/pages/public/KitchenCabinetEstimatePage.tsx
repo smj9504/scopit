@@ -90,6 +90,7 @@ const FAQS: LandingFaq[] = [
 ];
 
 const RELATED: RelatedLink[] = [
+  { label: 'Guide: cabinets on a water damage claim', to: '/guides/kitchen-cabinet-water-damage-claim-estimate' },
   { label: 'Bathroom estimate', to: '/bathroom-estimate' },
   { label: 'In-person contract signing', to: '/in-person-contract-signing' },
   { label: 'Water damage contents estimate', to: '/water-damage-contents-estimate' },

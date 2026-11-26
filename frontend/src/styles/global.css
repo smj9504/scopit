@@ -1152,3 +1152,82 @@ a {
     box-shadow: none;
   }
 }
+
+/* ===========================================
+   Guides (/guides/:slug) — Markdown article body
+   Rendered from src/content/guides/*.md by scripts/vite-plugin-guides.mjs.
+   Lives in the global sheet so prerendered guide HTML is styled before JS runs.
+   =========================================== */
+.guide-prose {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
+  color: #4b5563;
+}
+.guide-prose h2 {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #111827;
+  margin: 40px 0 14px;
+  scroll-margin-top: 24px;
+}
+.guide-prose h3 {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  color: #111827;
+  margin: 24px 0 8px;
+  scroll-margin-top: 24px;
+}
+.guide-prose p { margin: 0 0 16px; }
+.guide-prose ul,
+.guide-prose ol { margin: 0 0 16px; padding-left: 24px; }
+.guide-prose li { margin-bottom: 8px; }
+.guide-prose strong { color: #111827; font-weight: 600; }
+.guide-prose a { color: #2563eb; text-decoration: underline; text-underline-offset: 3px; }
+.guide-prose table {
+  display: block;
+  overflow-x: auto;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 8px 0 24px;
+}
+.guide-prose th {
+  text-align: left;
+  padding: 10px 12px;
+  background: #f3f4f6;
+  color: #111827;
+  font-weight: 600;
+  border-bottom: 1px solid #d1d5db;
+  white-space: nowrap;
+}
+.guide-prose td {
+  vertical-align: top;
+  padding: 10px 12px;
+  border-bottom: 1px solid #e5e7eb;
+  min-width: 90px;
+}
+.guide-prose td:first-child { color: #111827; font-weight: 600; }
+.guide-prose td:nth-child(2) { min-width: 260px; }
+.guide-prose figure { margin: 24px 0 28px; }
+.guide-prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+.guide-prose figcaption {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #6b7280;
+}
+@media (max-width: 767px) {
+  .guide-prose { font-size: 16px; }
+  .guide-prose h2 { font-size: 23px; }
+}

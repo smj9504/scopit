@@ -185,6 +185,40 @@ The landing page (`/`) intentionally keeps its metadata in the static
 private routes must NOT be prerendered — give them a `noindex` `<Seo>` and a
 `robots.txt` Disallow.
 
+## Guides (/guides) — Markdown articles
+
+The founder publishes 2–3 guides a week, so a guide is **one Markdown file**
+and nothing else is edited by hand:
+
+- Add `frontend/src/content/guides/<slug>.md` (copy `_template.md`; files
+  starting with `_` are ignored). The file name is the URL `/guides/<slug>`.
+  Never rename a published file.
+- `frontend/scripts/vite-plugin-guides.mjs` builds everything else from it:
+  the page (route `/guides/:slug`), the `/guides` list, the table of contents
+  (`##` headings), FAQPage JSON-LD (`###` questions under
+  `## Frequently asked questions`), reading time, and image width/height.
+  `scripts/prerender-seo.mjs` prerenders each guide **with its body** (AI
+  crawlers don't run JS) and adds the guides to `dist/sitemap.xml` and
+  `dist/llms.txt`. Don't add guide URLs to `public/sitemap.xml` or
+  `public/llms.txt` by hand.
+- Front matter is validated at build (required keys, title ≤ 60, description
+  ≤ 160, dates `YYYY-MM-DD`); a bad guide stops the build with its file name.
+  `draft: true` keeps a guide off the site.
+- Scheduling: a `published` date in the future keeps the guide out of
+  production builds until that day (US Eastern); `npm run dev` previews it.
+  `.github/workflows/guides-publish.yml` runs each morning and, when a guide
+  is due, triggers a Vercel rebuild via the `GUIDES_VERCEL_DEPLOY_HOOK_URL`
+  secret. To schedule weekly posts, write them ahead with dates a few days
+  apart, commit and push; nothing else is needed.
+- Images: `frontend/public/images/guides/` (PNG/JPEG), written as
+  `![alt](/images/guides/x.png "caption")`. Sample estimates in images must not
+  show tax rows.
+- Content rules: no other estimating platform named in titles or headings
+  (Xactimate only as a plain fact, after the founder's lawyer check); no
+  invented prices or statistics; Scopit claims only what ships; written for
+  contractors pricing their own work, not as claim-negotiation advice. When
+  changing a guide's substance, bump `updated`.
+
 ## Reference files
 
 - `references/structured-data.md` — copy-paste JSON-LD blocks
