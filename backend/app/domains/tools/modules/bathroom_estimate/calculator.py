@@ -10,35 +10,52 @@ from typing import Any, Dict, List, Optional
 from .cabinets import CABINET_TYPES, cabinet_groups
 from .layout_changes import layout_change_line_items
 from .lights import LIGHT_TYPES, light_groups
+from .job_share import bathroom_type_label, elsewhere_line
 from .mirrors import mirror_count, mirror_groups, price_by_width
+from .niches import NICHE_TYPES, niche_groups
+from .shower_base import base_line as shower_base_line
+from .shower_base import floor_pan as shower_floor_pan
+from .vanities import cabinet_price as vanity_cabinet_price
+from .vanities import cabinet_width_in as vanity_cabinet_width_in
+from .vanities import inches as fmt_inches
+from .vanities import knee_space_in as vanity_knee_space_in
+from .vanities import width_in as vanity_width_in
+from .niches import edge_lf as niche_edge_lf
+from .niches import size_factor as niche_size_factor
+from .niches import size_label as niche_size_label
+from .selections import Picks
+from app.domains.unit_prices.tables import in_active_book
+
 from .pricing import (
+    get_permit_info,
     ACCESSORY_FINISH_MULTIPLIER,
     ACCESSORY_GRADE_MULTIPLIER,
     ACCESSORY_PRICES,
     BASEBOARD_PRICES,
     BATHTUB_EXTRAS,
+    TILE_BASEBOARD_PRICES,
+    QUARTER_ROUND_PRICES,
     BATHTUB_INSTALL,
     BATHTUB_PRICES,
-    CUSTOM_TILE_SHOWER_TYPES,
     DEMO_RATES,
-    DETACH_RESET_COSTS,
-    ELECTRICAL_RATES,
-    FAUCET_PRICES,
     FLAT_PRICES,
+    ELECTRICAL_RATES,
     HIDDEN_COSTS,
     MIRROR_PRICES,
+    TUB_FAUCET_PRICES,
     MOISTURE_RESISTANT_PAINT_MULT,
+    DOOR_CASING_LF_DEFAULT,
+    DOOR_CASING_LF_DOUBLE_DEFAULT,
+    DOOR_TRIM,
+    PAINT_GRADE_MULTIPLIER,
+    PAINT_PREP,
+    PAINT_RATES,
+    PLUMBING_RATES,
     NEO_ANGLE_BASE_PRICES,
     NEO_ANGLE_DOOR_INSTALL,
     NEO_ANGLE_DOOR_PRICES,
     NEO_ANGLE_KIT_PRICES,
     NEO_ANGLE_WALL_SURROUND_PRICES,
-    PAINT_GRADE_MULTIPLIER,
-    PAINT_PREP,
-    PAINT_RATES,
-    PLUMBING_RATES,
-    PUNCH_LIST_BASIS,
-    QUARTER_ROUND_PRICES,
     SHOWER_CUSTOM_EXTRAS,
     SHOWER_DOOR_INSTALL,
     SHOWER_DOOR_PRICES,
@@ -46,33 +63,39 @@ from .pricing import (
     SHOWER_PAN_COSTS,
     SHOWER_VALVE_PRICES,
     SHOWERHEAD_PRICES,
-    SINK_INSTALL,
-    SINK_PRICES,
     SUBSTRATE_RATES,
-    TILE_BASEBOARD_PRICES,
     TILE_EXTRAS,
     TILE_LABOR_RATES,
     TILE_MATERIAL_RATES,
+    WALL_NICHE_PRICES,
+    get_tile_complexity_multiplier,
+    get_tile_waste,
+    CUSTOM_TILE_SHOWER_TYPES,
+    is_curbless,
+    get_curbless_floor_cost,
+    apply_material_handling,
     TOILET_EXTRAS,
     TOILET_PRICES,
     TRIM_GRADE_MULTIPLIER,
-    TUB_FAUCET_PRICES,
+    DETACH_RESET_COSTS,
+    DECORATIVE_TILE,
+    TUB_GLASS_DOOR_GRADES,
+    TUB_GLASS_DOOR_LOOKS,
+    TUB_GLASS_DOORS,
+    TUB_GLASS_PANEL,
     VANITY_EXTRAS,
     VANITY_PRICES,
     VANITY_TOP_PRICES,
-    apply_material_handling,
-    get_curbless_floor_cost,
+    SINK_PRICES,
+    SINK_INSTALL,
+    FAUCET_PRICES,
     get_labor_multiplier,
-    get_material_share,
     get_material_tax_loading,
-    get_permit_info,
+    get_material_share,
+    PUNCH_LIST_BASIS,
     get_punch_list_cost,
     get_punch_list_note,
-    get_tile_complexity_multiplier,
-    get_tile_waste,
-    is_curbless,
 )
-from .selections import Picks
 
 logger = logging.getLogger(__name__)
 
@@ -87,6 +110,40 @@ def _scale_dollar_amounts(text: str, factor: float) -> str:
     return _DOLLAR_RE.sub(_replace, text)
 
 
+# How deep a shower room's opening is, inches: a 2x4 wall with its backer
+# and finish both sides, tiled round on its jambs and head
+OPENING_RETURN_IN = 4.5
+
+
+def _shower_room_front_tiled(shower_spec: Dict[str, Any]) -> bool:
+    """A shower room's front wall (the wall with the opening its door hangs
+    in) is one of its tiled walls: the sketch's 4th (front_tiled). Saved
+    before the sketch said so, it was always tiled, and stays so."""
+    return (bool(_count(shower_spec.get("front_opening_in")))
+            and shower_spec.get("front_tiled", True) is not False
+            and shower_spec.get("layout") not in ("neo_angle", "neo_angle_right"))
+
+
+def _shower_room_front_sf(shower_spec: Dict[str, Any], width_in: float, tile_h_in: float) -> float:
+    """A shower room's front wall tile (sketch: a shower against a wall with
+    an opening, its 4 walls tiled): inside either side of the opening, and
+    round the opening"""
+    opening = _count(shower_spec.get("front_opening_in"))
+    if not _shower_room_front_tiled(shower_spec) or not width_in or not tile_h_in:
+        return 0.0
+    open_h = min(_count(shower_spec.get("front_opening_height_in")) or 80, tile_h_in)
+    front = max(0.0, width_in - opening) * tile_h_in / 144
+    returns = (2 * open_h + (opening if tile_h_in > open_h else 0)) * OPENING_RETURN_IN / 144
+    return front + returns
+
+
+def _shower_room_front_run_in(shower_spec: Dict[str, Any], width_in: float) -> float:
+    """How far a border row runs along a shower room's tiled front, inches:
+    either side of its opening; 0 unless the front is tiled"""
+    if not _shower_room_front_tiled(shower_spec):
+        return 0.0
+    return max(0.0, (width_in or 0) - _count(shower_spec.get("front_opening_in")))
+
 # Legacy `shower_spec["enclosure"]` values → canonical door_type keys.
 # The old SHOWER_ENCLOSURE_PRICES lookup table was removed (§7-3): it was a
 # second, staler price list for selections SHOWER_DOOR_PRICES already covers,
@@ -100,7 +157,17 @@ _LEGACY_ENCLOSURE_MAP = {
 }
 
 
-def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
+def _sketch_vanity_cabinet_in(fixture: Dict[str, Any], default_width: float) -> float:
+    """A vanity drawn on the sketch: its cabinet's width, its open knee space left out"""
+    props = fixture.get("properties") or {}
+    return vanity_cabinet_width_in({
+        "width": (fixture.get("dimensions") or {}).get("width", default_width),
+        "sink_type": props.get("vanitySubType") or "cabinet",
+        "knee_space_in": props.get("kneeSpaceWidth"),
+    }, default_width)
+
+
+def calculate_estimate(estimate, layout_changes=None, job=None) -> Dict[str, Any]:
     """Calculate all line items for a bathroom estimate.
 
     Args:
@@ -108,6 +175,8 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
         layout_changes: for an option, how its sketch differs from its job's
             baseline (layout_changes.layout_changes); priced as rough-in,
             framing and demo work
+        job: its place among the job's bathrooms (job_share.JobShare), when
+            the job has more than one: whole-job costs on one of them
 
     Returns:
         Dict with line_items, subtotal, overhead, profit, total, etc.
@@ -182,11 +251,12 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
             if _vi.get("mounting", _v_mount_default) != "wall_mount":
                 _sk_vans = [f for f in _sk_fix
                             if f.get("type") == "vanity"]
-                _vw = _vi.get("width") or 36
+                # The cabinet only: the floor runs on under a knee space
+                _vw = vanity_cabinet_width_in(_vi)
                 _vd = 22  # standard vanity depth (inches)
                 if _sk_vans:
                     _sv = _sk_vans[0]
-                    _vw = _sv.get("dimensions", {}).get("width", _vw)
+                    _vw = _sketch_vanity_cabinet_in(_sv, _vw)
                     _vd = _sv.get("dimensions", {}).get("height", _vd)
                 tile_floor_sf -= (_vw * _vd) / 144
 
@@ -196,6 +266,7 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
     # Supports multiple sources: "shower,bathtub" or single "shower"
     _wd_raw = getattr(estimate, 'water_damage_source', None) or ""
     wd_sources = [s.strip() for s in _wd_raw.split(",") if s.strip()]
+    wd_source = _wd_raw  # keep original for display
     plumber_fixed_shower = "shower" in wd_sources
     plumber_fixed_tub = "bathtub" in wd_sources
     plumber_fixed_vanity = "vanity" in wd_sources
@@ -240,6 +311,7 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
             _sd = _shower_spec_demo.get("depth_in", 0) or 36
             _sh = _shower_spec_demo.get("tile_height_in", 0) or 84
             _auto_wall_sf += (_sw + 2 * _sd) * _sh / 144
+            _auto_wall_sf += _shower_room_front_sf(_shower_spec_demo, _sw, _sh)
         if _auto_wall_tub:
             _tl = _tub_spec_demo.get("tub_length_in", 0) or 60
             _td = _tub_spec_demo.get("tub_depth_in", 0) or 32
@@ -289,7 +361,8 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
                 _dsw = _shower_spec_demo.get("width_in", 0) or 36
                 _dsd = _shower_spec_demo.get("depth_in", 0) or 36
                 _dsh = _shower_spec_demo.get("tile_height_in", 0) or 84
-                _shower_demo_sf = round((_dsw + 2 * _dsd) * _dsh / 144, 1)
+                _shower_demo_sf = round((_dsw + 2 * _dsd) * _dsh / 144
+                                        + _shower_room_front_sf(_shower_spec_demo, _dsw, _dsh), 1)
                 _shower_tile_cost = round(_shower_demo_sf * DEMO_RATES["wall_tile_per_sf"] * labor_mult, 2)
                 demo_total += _shower_tile_cost
                 # Note: label added later when merged with shower unit tear-out
@@ -458,9 +531,10 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
                            or estimate.replace_vanity or estimate.replace_toilet)
     has_demo = has_tile_demo or has_fixture_replace
 
+    debris_cy = 0.0
+    # Job costs another of the job's bathrooms carries (named on a $0 line)
+    job_elsewhere: List[str] = []
     if has_demo:
-        debris_cy = 0.0
-
         # Tile/surface demo volume
         if demo_floor:
             debris_cy += demo_floor_sf * 0.005  # 0.5 CY per 100 SF
@@ -493,41 +567,39 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
         if cb_repair_sf > 0:
             debris_cy += cb_repair_sf * 0.003
 
-        # Determine disposal method based on volume
-        if debris_cy <= 1.5:
-            # Small job: debris bags only (no dumpster needed)
-            bag_count = max(int(debris_cy / 0.15) + 1, 2)  # ~4 cu ft per bag
-            _add(line_items, 1,
-                 f"Debris disposal ({bag_count} bags, {debris_cy:.1f} CY est.)",
-                 bag_count, "EA",
-                 DEMO_RATES["debris_bag"] * labor_mult,
-                 "demo",
-                 notes="Heavy-duty contractor bags + haul-away")
+    # The job's debris: with other bathrooms, one dumpster takes it all and
+    # the bathroom carrying the job costs has it; the others' debris goes in it
+    job_cy = debris_cy + (job.other_debris_cy if job else 0.0)
+    if job is not None and not job.carries and job_cy > 1.5:
+        if debris_cy > 0:
+            job_elsewhere.append("Dumpster")
+    elif job_cy > 1.5:
+        _bin_note = job.debris_note(debris_cy) if job is not None else None
         # Dumpster tiers allow for the container's rated volume being
         # usable capacity for loose bath demo debris (tile, board, fixtures).
         # The bag cutoff stays at 1.5 CY so fixture jobs never fall back
         # to contractor bags.
-        elif debris_cy <= 7:
-            _add(line_items, 1,
-                 f"Dumpster rental (10yard, {debris_cy:.1f} CY est.)",
-                 1, "EA",
-                 DEMO_RATES["dumpster_10yard"]
-                 + DEMO_RATES["dump_tip_fee"],
-                 "demo")
-        elif debris_cy <= 13:
-            _add(line_items, 1,
-                 f"Dumpster rental (15yard, {debris_cy:.1f} CY est.)",
-                 1, "EA",
-                 DEMO_RATES["dumpster_15yard"]
-                 + DEMO_RATES["dump_tip_fee"],
-                 "demo")
+        if job_cy <= 7:
+            _bin = "10yard"
+        elif job_cy <= 13:
+            _bin = "15yard"
         else:
-            _add(line_items, 1,
-                 f"Dumpster rental (20yard, {debris_cy:.1f} CY est.)",
-                 1, "EA",
-                 DEMO_RATES["dumpster_20yard"]
-                 + DEMO_RATES["dump_tip_fee"],
-                 "demo")
+            _bin = "20yard"
+        _add(line_items, 1,
+             f"Dumpster rental ({_bin}, {job_cy:.1f} CY est.)",
+             1, "EA",
+             DEMO_RATES[f"dumpster_{_bin}"]
+             + DEMO_RATES["dump_tip_fee"],
+             "demo", notes=_bin_note)
+    elif has_demo:
+        # Small job: debris bags only (no dumpster needed)
+        bag_count = max(int(debris_cy / 0.15) + 1, 2)  # ~4 cu ft per bag
+        _add(line_items, 1,
+             f"Debris disposal ({bag_count} bags, {debris_cy:.1f} CY est.)",
+             bag_count, "EA",
+             DEMO_RATES["debris_bag"] * labor_mult,
+             "demo",
+             notes="Heavy-duty contractor bags + haul-away")
 
     # ────────────────────────────────────────
     # Phase 2: Plumbing Rough
@@ -668,12 +740,14 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
             sh = shower_spec.get("tile_height_in", 0) or 0
             if sw and sd and sh:
                 s_sf = (sw + 2 * sd) * sh / 144
+                # A shower room's door side, when tiled: backed and waterproofed too
+                s_sf += _shower_room_front_sf(shower_spec, sw, sh)
         auto_wet_sf += s_sf or 0
 
-        # Shower floor SF (also needs waterproofing)
+        # Shower floor SF (also needs waterproofing), unless its floor is a prefab base
         s_floor_w = shower_spec.get("width_in", 0) or 0
         s_floor_d = shower_spec.get("depth_in", 0) or 0
-        if s_floor_w and s_floor_d:
+        if s_floor_w and s_floor_d and not shower_floor_pan(shower_spec):
             auto_wet_sf += s_floor_w * s_floor_d / 144
 
     # Tub surround tile SF
@@ -926,6 +1000,7 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
              tile_floor_sf, "SF",
              round(ft_total / tile_floor_sf, 2), "tile",
              notes=" | ".join(ft_parts))
+        _add_decorative_tile(line_items, "floor", floor_spec, labor_mult)
 
     # Shower wall tile (consolidated)
     shower_spec = estimate.shower_spec or {}
@@ -941,6 +1016,7 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
     # prefab-wall + tiled-pan-floor combo is a normal, user-reachable one.
     tile_spec = shower_spec.get("tile_spec", {})
     _s_layout = shower_spec.get("layout", "alcove")
+    _s_front_note = None
     if _s_is_tile_shower and _s_wall_mat == "tile":
         shower_wall_sf = tile_spec.get("sf", 0)
         if not shower_wall_sf:
@@ -960,6 +1036,17 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
                 else:
                     shower_wall_sf = (
                         (sw + 2 * sd) * sh / 144)
+                # A shower room: its front is a wall with an opening the door
+                # hangs in, tiled inside either side of the opening and round it
+                # (the opening's jambs, and its head when the tile goes above it)
+                _s_open = _count(shower_spec.get("front_opening_in"))
+                if _shower_room_front_tiled(shower_spec):
+                    _s_open_h = min(_count(shower_spec.get("front_opening_height_in")) or 80, sh)
+                    _s_front_sf = max(0.0, sw - _s_open) * sh / 144
+                    _s_returns_sf = (2 * _s_open_h + (_s_open if sh > _s_open_h else 0)) * OPENING_RETURN_IN / 144
+                    shower_wall_sf += _s_front_sf + _s_returns_sf
+                    _s_front_note = (f"Incl. the front wall beside its {_s_open:g}\" opening {_s_front_sf:.1f} SF "
+                                     f"and the opening's returns {_s_returns_sf:.1f} SF")
         # Where the room's wall tile runs over the whole of a shower wall
         # (a wall tiled floor to ceiling), that wall is one tile: priced
         # with the wall tile below, not here
@@ -992,11 +1079,21 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
                 st_parts.append(f"Sealer: ${st_sealer_cost:,.2f}")
             if s_with_wall:
                 st_parts.append(f"Less {s_with_wall:.1f}SF tiled with the wall tile")
+            if _s_front_note:
+                st_parts.append(_s_front_note)
 
             _add(line_items, 4,
                  f"Shower wall tile complete - {st_name} ({stile_size}, {spattern})",
                  shower_wall_sf, "SF", round(st_total / shower_wall_sf, 2), "tile",
                  notes=" | ".join(st_parts))
+        # Its decorative tile, whichever line carries its field tile
+        if shower_wall_sf + s_with_wall > 0:
+            _dw = shower_spec.get("width_in", 0) or 36
+            _dd = shower_spec.get("depth_in", 0) or 36
+            _corner = _s_layout in ("neo_angle", "neo_angle_right", "corner", "corner_right")
+            _add_decorative_tile(line_items, "shower walls", shower_spec, labor_mult,
+                                 run_in=_dw + (_dd if _corner else 2 * _dd)
+                                 + _shower_room_front_run_in(shower_spec, _dw))
 
     # Shower floor tile + pan/pre-slope — needed whenever the shower TYPE is
     # a real tiled-floor build, independent of wall_material (fixed 2026-08-26:
@@ -1004,7 +1101,13 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
     # wall surround on a custom_tile/curbless shower silently dropped floor
     # tile, mortar pre-slope, and pan liner costs even though a real floor
     # still needs them)
-    if _s_is_tile_shower:
+    # A prefab base (a fiberglass or acrylic pan) for its floor: no floor tile, no mud pan
+    _s_floor_pan = shower_floor_pan(shower_spec)
+    if _s_is_tile_shower and _s_floor_pan:
+        _base = shower_base_line(shower_spec, labor_mult)
+        _add(line_items, 3, _base["description"], 1, "EA", _base["unit_price"], "fixture",
+             notes=_base["notes"])
+    if _s_is_tile_shower and not _s_floor_pan:
         shower_floor_sf = 0
         sf_w = shower_spec.get("width_in", 0) or 0
         sf_d = shower_spec.get("depth_in", 0) or 0
@@ -1162,6 +1265,10 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
                  f"Bathtub surround tile complete - {sur_name} ({sur_size}, {sur_pattern})",
                  surround_sf, "SF", round(bt_total / surround_sf, 2), "tile",
                  notes=" | ".join(bt_parts))
+        # Its decorative tile, whichever line carries its field tile
+        if surround_whole_sf > 0:
+            _add_decorative_tile(line_items, "tub surround", tub_spec, labor_mult,
+                                 run_in=tl + (2 * td if wall_count >= 3 else td if wall_count == 2 else 0))
 
     # Bathtub deck tile (platform top surface)
     if estimate.replace_tub and tub_spec.get("deck_tile"):
@@ -1169,9 +1276,25 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
         deck_sides = tub_spec.get("deck_tile_sides", 2)
         deck_w_in = tub_spec.get("deck_width_in", 0) or 0
         if deck_sf > 0:
+            _dk_first = (f"Deck top surface — {deck_sides} exposed"
+                         f" side(s), {deck_w_in}\" wide")
+            # A drop-in's platform with its decks side by side (wide ledges at the ends)
+            _dk_by_side = tub_spec.get("deck_side_widths_in")
+            if isinstance(_dk_by_side, dict):
+                _dk_parts = []
+                for _side in ("back", "front", "left", "right"):
+                    try:
+                        _dk_w = float(_dk_by_side.get(_side) or 0)
+                    except (TypeError, ValueError):
+                        _dk_w = 0
+                    if _dk_w > 0:
+                        _dk_parts.append(f"{_side} {fmt_inches(_dk_w)}\"")
+                _dk_first = "Deck top surface — " + ", ".join(_dk_parts)
+                _dk_tub = tub_spec.get("deck_tub_in")
+                if isinstance(_dk_tub, (list, tuple)) and len(_dk_tub) == 2:
+                    _dk_first += f" round a {fmt_inches(float(_dk_tub[0]))}\" × {fmt_inches(float(_dk_tub[1]))}\" tub"
             _dk_notes = [
-                f"Deck top surface — {deck_sides} exposed"
-                f" side(s), {deck_w_in}\" wide",
+                _dk_first,
                 "Includes bullnose edge trim",
             ]
             _add(line_items, 4,
@@ -1382,6 +1505,69 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
                      notes=f"{_name} ${_head_mat:,.2f} allowance | "
                            f"Remove old, install new ${_head_labor:,.2f}")
 
+    # ── Tub glass panel ──
+    # A fixed glass panel over part of the tub's open side (a splash screen,
+    # not a door), detached and reset or replaced as the person chose
+    # (tub_spec glass_panel_action: none, detach_reset, replace), by its SF
+    # and never under the glazier's minimum. Not tied to the tub's own
+    # action: tearing out the surround takes the panel off with the tub left in.
+    _glass_act = tub_spec.get("glass_panel_action") or "none"
+    if _glass_act in ("detach_reset", "replace") and (tub_spec.get("type") or "alcove") != "none":
+        _gw = _count(tub_spec.get("glass_panel_width_in")) or 30
+        _gh = _count(tub_spec.get("glass_panel_height_in")) or 58
+        _gsf = round(_gw * _gh / 144, 1)
+        _frosted = _glass_act == "replace" and bool(tub_spec.get("glass_panel_frosted"))
+        if _glass_act == "detach_reset":
+            _g_rate = TUB_GLASS_PANEL["detach_reset_per_sf"]
+            _g_label = "Tub glass panel - Detach & Reset"
+            _g_note = "Labor only: remove the panel and its channel, store, reset and re-seal"
+        else:
+            _g_rate = TUB_GLASS_PANEL["replace_per_sf"] + (TUB_GLASS_PANEL["frosted_per_sf"] if _frosted else 0)
+            _g_label = "Tub glass panel - R&R"
+            _g_note = ("Remove old, new 1/4\" tempered " + ("frosted " if _frosted else "")
+                       + "glass panel with its channel, installed and sealed")
+        _g_cost = _gsf * _g_rate
+        _g_min = TUB_GLASS_PANEL["minimum"]
+        _g_note = f'{_gw:g}" x {_gh:g}" = {_gsf:g} SF | {_g_note}'
+        if _g_cost < _g_min:
+            _g_cost = _g_min
+            _g_note += f" | Minimum charge ${_g_min:,.2f}"
+        _add(line_items, 5, _g_label, 1, "EA", round(_g_cost * labor_mult, 2), "fixture", notes=_g_note)
+
+    # ── Tub sliding glass doors ──
+    # A sliding door set across the tub's open side, detached and reset or
+    # replaced (tub_spec glass_door_action). A framed set is priced per set,
+    # by grade when new; frameless by its SF, never under the glazier's
+    # minimum. Like the panel, not tied to the tub's own action.
+    _door_act = tub_spec.get("glass_door_action") or "none"
+    if _door_act in ("detach_reset", "replace") and (tub_spec.get("type") or "alcove") != "none":
+        if tub_spec.get("glass_door_frameless"):
+            _dw = _count(tub_spec.get("glass_door_width_in")) or 60
+            _dh = _count(tub_spec.get("glass_door_height_in")) or 58
+            _dsf = round(_dw * _dh / 144, 1)
+            if _door_act == "detach_reset":
+                _d_cost = _dsf * TUB_GLASS_DOORS["frameless_detach_reset_per_sf"]
+                _d_note = "Labor only: take the doors and their roller bar down, store, reset and re-seal"
+            else:
+                _d_cost = _dsf * TUB_GLASS_DOORS["frameless_per_sf"]
+                _d_note = "Remove old set, new frameless sliding glass doors with their roller bar, installed and sealed"
+            _d_note = f'Frameless {_dw:g}" x {_dh:g}" = {_dsf:g} SF | {_d_note}'
+            _d_min = TUB_GLASS_PANEL["minimum"]
+            if _d_cost < _d_min:
+                _d_cost = _d_min
+                _d_note += f" | Minimum charge ${_d_min:,.2f}"
+        elif _door_act == "detach_reset":
+            _d_cost = TUB_GLASS_DOORS["detach_reset"]
+            _d_note = "Framed set | Labor only: take the doors and tracks down, store, reset and re-seal"
+        else:
+            _grade = tub_spec.get("glass_door_grade")
+            _grade = _grade if _grade in TUB_GLASS_DOOR_GRADES else "mid"
+            _d_cost = TUB_GLASS_DOORS[_grade]
+            _d_note = (f"Framed set, {TUB_GLASS_DOOR_LOOKS[_grade]} | "
+                       "Remove old set, new sliding glass doors with their tracks, installed and sealed")
+        _d_label = "Tub sliding doors - " + ("Detach & Reset" if _door_act == "detach_reset" else "R&R")
+        _add(line_items, 5, _d_label, 1, "EA", round(_d_cost * labor_mult, 2), "fixture", notes=_d_note)
+
     # Shower (consolidated: body → 1 item, door → 1 item, max 2 items)
     if estimate.replace_shower:
         stype = shower_spec.get("type", "one_piece")
@@ -1535,7 +1721,7 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
                 shower_total += drain_cost
                 shower_parts.append(
                     f"Linear drain ({_drain_grade}): ${drain_cost:,.2f}")
-            else:
+            elif not shower_floor_pan(shower_spec):
                 curb_cost = round(
                     SHOWER_CUSTOM_EXTRAS["curb"]
                     * labor_mult, 2)
@@ -1782,8 +1968,9 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
                  panel_count, "EA", panel_cost, "fixture",
                  notes=f"{panel_sf} SF tempered glass, installed")
 
-    # --- Shower curb tile ---
-    if estimate.replace_shower and shower_spec.get("type") in CUSTOM_TILE_SHOWER_TYPES:
+    # --- Shower curb tile (none on a prefab base: its threshold is the base's) ---
+    if (estimate.replace_shower and shower_spec.get("type") in CUSTOM_TILE_SHOWER_TYPES
+            and not shower_floor_pan(shower_spec)):
         curb_h = shower_spec.get("curb_height", 4) or 0
         if curb_h > 0:
             s_w = shower_spec.get("width_in", 36) or 36
@@ -1885,13 +2072,17 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
                 continue
 
             # ── Cabinet Vanity path (existing logic) ──
-            v_width = van.get("width", 36)
+            # Any width, one sink or two; an open knee space under a long top
+            # has no cabinet, the cabinet priced by its own width
+            v_width = vanity_width_in(van)
+            v_knee = vanity_knee_space_in(van)
+            v_cab_width = v_width - v_knee
             v_source = van.get("source", "stock_rta")
             v_prices = VANITY_PRICES.get(
                 v_source, VANITY_PRICES["stock_rta"])
             _v_pick = picks.each("vanity")
             v_price = apply_material_handling(
-                v_prices.get(v_width, v_prices.get(36, 500)) if _v_pick is None else _v_pick)
+                vanity_cabinet_price(v_prices, v_cab_width) if _v_pick is None else _v_pick)
             src_label = v_source.replace('_', ' ') if _v_pick is None else picks.name("vanity")
 
             # --- Countertop: by the inch, a picked top, or none when the picked vanity comes with its top ---
@@ -1958,7 +2149,7 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
             toe_kick_price = 0
             _v_mounting = van.get("mounting", "freestanding")
             if _v_mounting == "freestanding":
-                toe_kick_lf = round(v_width / 12, 1)  # width in inches → LF
+                toe_kick_lf = round(v_cab_width / 12, 1)  # the cabinet's, inches → LF
                 toe_kick_price = round(
                     toe_kick_lf * VANITY_EXTRAS["toe_kick_per_lf"] * labor_mult, 2)
 
@@ -1974,8 +2165,12 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
             if sink_count > 1:
                 parts.append(f"Sinks: {sink_count} (double-sink vanity)")
             parts += [
-                f"Cabinet: {src_label} ({v_width}\") "
+                f"Cabinet: {src_label} ({fmt_inches(v_cab_width)}\") "
                 f"${v_price:,.2f}{' allowance' if _v_pick is None else ''}",
+            ]
+            if v_knee:
+                parts.append(f"Knee space: {fmt_inches(v_knee)}\" open under the top, no cabinet")
+            parts += [
                 top_note,
                 f"Install: ${install_price:,.2f}",
             ]
@@ -2025,9 +2220,12 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
                 parts.append("Mirror: not included")
 
             _van_title_sinks = f" ({sink_count} sinks)" if sink_count > 1 else ""
+            if v_knee:
+                _van_title_sinks = (f" ({sink_count} sink{'s' if sink_count > 1 else ''}, "
+                                    f"{fmt_inches(v_knee)}\" knee space)")
             _add(line_items, 5,
                  f"Vanity{label} complete"
-                 f" - {src_label} ({v_width}\"){_van_title_sinks}",
+                 f" - {src_label} ({fmt_inches(v_width)}\"){_van_title_sinks}",
                  1, "EA", combined, "fixture",
                  notes=" | ".join(parts))
 
@@ -2124,9 +2322,12 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
             if not _dv or not isinstance(_dv, dict):
                 continue
             _dr_sink_t = _dv.get("sink_type", "cabinet")
-            _dr_v_width = _dv.get("width", 36)
-            # Find the smallest defined tier >= width (round up to next size)
-            _dr_v_cost = _dr_van_costs.get(_dr_v_width)
+            # The cabinet's width: a knee space has none to take out
+            _dr_v_width = vanity_cabinet_width_in(_dv)
+            # Find the smallest defined tier >= width (round up to next size);
+            # a price book's keys are whole inches
+            _dr_v_cost = (_dr_van_costs.get(int(_dr_v_width))
+                          if float(_dr_v_width).is_integer() else None)
             if _dr_v_cost is None:
                 _sorted_keys = sorted(_dr_van_costs.keys())
                 _dr_v_cost = None
@@ -2144,7 +2345,7 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
             _dr_label = {
                 "pedestal_sink": "Detach & Reset - Pedestal sink",
                 "wall_mount_sink": "Detach & Reset - Wall-mount sink",
-            }.get(_dr_sink_t, f"Detach & Reset - Vanity & sink ({_dr_v_width}\")")
+            }.get(_dr_sink_t, f"Detach & Reset - Vanity & sink ({fmt_inches(vanity_width_in(_dv))}\")")
             # Toe kick for freestanding cabinet vanity D&R
             _dr_mounting = _dv.get("mounting", "freestanding")
             _dr_toe_kick = 0
@@ -2233,33 +2434,40 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
         _add(line_items, 2, "GFCI outlet installation", gfci_count, "EA",
              ELECTRICAL_RATES["gfci_outlet_each"] * labor_mult, "electrical")
 
-    # Lights: one line per kind (a 3-light vanity bar, recessed cans, sconces…)
-    for _lg in light_groups(estimate):
+    # Lights: one line per kind and place (a 3-light vanity bar, the cans over
+    # the vanity, the can in the shower, sconces…)
+    _light_groups = light_groups(estimate)
+    # Cans priced at the several-cans rate when the job has several, wherever each is
+    _cans_installed = sum(g["count"] for g in _light_groups
+                          if g["type"] == "recessed" and g["action"] != "detach_reset")
+    for _lg in _light_groups:
         _lt, _ln = _lg["type"], _lg["count"]
         _lbl = LIGHT_TYPES[_lt]["label"]
         _bulbs = f" ({_lg['bulbs']}-light)" if _lg.get("bulbs") else ""
+        _where = f" - {_lg['location']}" if _lg.get("location") else ""
         if _lg["action"] == "detach_reset":
-            _add(line_items, 2, f"Detach & Reset - {_lbl}{_bulbs}", _ln, "EA",
+            _add(line_items, 2, f"Detach & Reset - {_lbl}{_bulbs}{_where}", _ln, "EA",
                  DETACH_RESET_COSTS["vanity_light"] * labor_mult, "electrical",
                  notes="Labor only: careful removal, store, reinstall")
         elif _lt == "recessed":
-            if _ln > 1:
-                _add(line_items, 2, f"Recessed light installation ({_ln} cans)", _ln, "EA",
+            _cans = f"{_ln} can{'s' if _ln != 1 else ''}"
+            if _cans_installed > 1:
+                _add(line_items, 2, f"Recessed light installation ({_cans}){_where}", _ln, "EA",
                      ELECTRICAL_RATES["recessed_light_multi"] * labor_mult, "electrical",
                      notes="Cut ceiling, install housing + trim + wire per can")
             else:
-                _add(line_items, 2, "Recessed light installation (1 can)", 1, "EA",
+                _add(line_items, 2, f"Recessed light installation (1 can){_where}", 1, "EA",
                      ELECTRICAL_RATES["recessed_light_install"] * labor_mult, "electrical")
         else:
             _install = ELECTRICAL_RATES[LIGHT_TYPES[_lt]["rate"]] * labor_mult
             _vl_pick = picks.each("vanity_light") if _lt == "vanity_bar" else None
             if _vl_pick is None:
-                _add(line_items, 2, f"{_lbl} installation{_bulbs}", _ln, "EA",
+                _add(line_items, 2, f"{_lbl} installation{_bulbs}{_where}", _ln, "EA",
                      _install, "electrical")
             else:
                 _vl_price = apply_material_handling(_vl_pick)
                 _vl_install = round(_install, 2)
-                _add(line_items, 2, f"Vanity light - {picks.name('vanity_light')} (supply + install)",
+                _add(line_items, 2, f"Vanity light - {picks.name('vanity_light')} (supply + install){_where}",
                      _ln, "EA", _vl_price + _vl_install, "fixture",
                      notes=f"Fixture: ${_vl_price:,.2f} | Install: ${_vl_install:,.2f}")
 
@@ -2295,7 +2503,8 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
     # Phase 6: Finish (Paint, Trim, Caulk)
     # ────────────────────────────────────────
     walls = estimate.walls_spec or {}
-    paint_grade = walls.get("paint_grade")  # None if not specified
+    # Painted walls are painted however the grade was left: mid unless chosen
+    paint_grade = walls.get("paint_grade") or "mid"
     wall_finish = walls.get("wall_finish", "paint" if walls.get("paint_walls") else None)
     paint_ceiling = walls.get("paint_ceiling", False)
     pg_mult = PAINT_GRADE_MULTIPLIER.get(paint_grade, 1.0) if paint_grade else 1.0
@@ -2310,7 +2519,7 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
     _room_names = [r.get("name", "Bathroom")
                    for r in _sketch_rooms_p6 if not r.get("parentRoomId")]
     _room_label = _room_names[0] if _room_names else (
-        (estimate.designation or "").replace("_", " ").title() or "Bathroom"
+        bathroom_type_label(estimate.designation) or "Bathroom"
     )
     _wall_paint_added = False  # track to prevent duplicate
 
@@ -2452,6 +2661,33 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
                  f"Wall tile - {wt_name} ({tile_sz}, {tile_pat})",
                  round(tile_wall_sf, 1), "SF", tile_cost, "tile",
                  notes=wt_note)
+            _add_decorative_tile(line_items, "walls", walls, labor_mult)
+
+    # ── Niches in the walls: one line per kind and size, each priced by its edge ──
+    for _ng in niche_groups(estimate):
+        _nt, _nn = _ng["type"], _ng["count"]
+        _nw, _nh = _ng["width"], _ng["height"]
+        _nf = niche_size_factor(_nw, _nh)
+        _nsz = niche_size_label(_nw, _nh)
+        _nlbl = NICHE_TYPES[_nt]["label"] + (f" {_nsz}" if _nsz else "")
+        _nsize = ""
+        if _nsz:
+            _nsize = (f" | {niche_edge_lf(_nw, _nh):g} LF of edge: x {_nf:g} a 12″ × 12″ niche"
+                      if _nf > 1 else " | Up to 4 LF of edge: one 12″ × 12″ niche")
+        _n_tile = round(WALL_NICHE_PRICES["tile"] * labor_mult * _nf, 2)
+        if _nt == "tile":
+            _add(line_items, 4, _nlbl, _nn, "EA", _n_tile, "tile",
+                 notes=f"Tile, trim and labor to tile the niche: sides, sill and head{_nsize}")
+        elif _nt == "tile_foam":
+            _n_foam = round(WALL_NICHE_PRICES["foam_insert"] * labor_mult * _nf, 2)
+            _add(line_items, 4, _nlbl, _nn, "EA", round(_n_foam + _n_tile, 2), "tile",
+                 notes=f"Foam niche set and sealed: ${_n_foam:,.2f} | Tile, trim and labor: ${_n_tile:,.2f}{_nsize}")
+        else:
+            _n_build = round(WALL_NICHE_PRICES["drywall_build"] * labor_mult * _nf, 2)
+            _n_paint = round(WALL_NICHE_PRICES["paint"] * wc_paint_rate_mult * _nf, 2)
+            _add(line_items, 6, _nlbl, _nn, "EA", round(_n_build + _n_paint, 2), "finish",
+                 notes=f"Framed, drywall returns beaded and finished: ${_n_build:,.2f} | "
+                       f"Painted ({wc_paint_grade}): ${_n_paint:,.2f}{_nsize}")
 
     # ── Seal & prime (repaired drywall areas only) ──
     seal_prime_wall_sf = walls.get("seal_prime_wall_sf", 0) or 0
@@ -2512,23 +2748,50 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
              PAINT_RATES["ceiling_per_sf"] * wc_paint_rate_mult,
              "finish")
 
-    # ── Door/window trim paint ──
-    _door_trim = walls.get("door_trim_count", 0) or 0
-    _win_trim = walls.get("window_trim_count", 0) or 0
-    if _door_trim > 0:
+    # ── Door/window trim: new casing and paint, one side each ──
+    # (walls_spec door_trim_action: replace = new casing and paint, the
+    # default; paint; none). The sketch gives the doors and their casing's LF.
+    _door_trim = int(_count(walls.get("door_trim_count")))
+    # Of them, pairs of doors: their trim and jamb painted at the large rate
+    _door_double = min(int(_count(walls.get("door_trim_double_count"))), _door_trim)
+    _door_single = _door_trim - _door_double
+    _win_trim = int(_count(walls.get("window_trim_count")))
+    _door_action = walls.get("door_trim_action") or "replace"
+    _trim_paint_rate = DOOR_TRIM["paint_per_side"] * pg_mult * MOISTURE_RESISTANT_PAINT_MULT * labor_mult
+    _trim_paint_rate_large = DOOR_TRIM["paint_per_side_large"] * pg_mult * MOISTURE_RESISTANT_PAINT_MULT * labor_mult
+    if _door_trim > 0 and _door_action == "replace":
+        _casing_lf = round(_count(walls.get("door_trim_lf"))
+                           or _door_single * DOOR_CASING_LF_DEFAULT + _door_double * DOOR_CASING_LF_DOUBLE_DEFAULT, 1)
+        _doors_label = f"{_door_trim} door{'s' if _door_trim != 1 else ''}"
+        if _door_double:
+            _doors_label += f", {_door_double} double"
         _add(line_items, 6,
-             f"Door trim paint ({_door_trim} pc)",
-             _door_trim, "EA",
-             round(30.00 * labor_mult, 2),
+             f"Door casing - remove & install new ({_doors_label})",
+             _casing_lf, "LF",
+             DOOR_TRIM["casing_per_lf"] * labor_mult,
              "finish",
-             notes="Prep, prime & paint door trim casing")
+             notes="2 1/4\" casing, one side each: old casing off, new casing nailed and caulked; painted below")
+    if _door_single > 0 and _door_action in ("replace", "paint"):
+        _add(line_items, 6,
+             f"Door trim & jamb painting ({wc_paint_grade})",
+             _door_single, "EA",
+             _trim_paint_rate,
+             "finish",
+             notes="Per side: prep, prime and 2 coats on the casing and jamb")
+    if _door_double > 0 and _door_action in ("replace", "paint"):
+        _add(line_items, 6,
+             f"Double door trim & jamb painting ({wc_paint_grade})",
+             _door_double, "EA",
+             _trim_paint_rate_large,
+             "finish",
+             notes="Per side, a pair of doors: prep, prime and 2 coats on the casing and the wide jamb")
     if _win_trim > 0:
         _add(line_items, 6,
-             f"Window trim paint ({_win_trim} pc)",
+             f"Window trim & jamb painting ({wc_paint_grade})",
              _win_trim, "EA",
-             round(30.00 * labor_mult, 2),
+             _trim_paint_rate,
              "finish",
-             notes="Prep, prime & paint window trim casing")
+             notes="Per side: prep, prime and 2 coats on the casing and jamb")
 
     # ── Paint prep: masking + floor protection ──
     _any_paint = _wall_paint_added or paint_ceiling or (full_paint_ceil_sf > 0)
@@ -2620,18 +2883,16 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
                            'detach_reset_vanity', False)):
             sk_vanities = [f for f in sketch_fixtures
                            if f.get("type") == "vanity"]
+            # The cabinet's: the baseboard runs on under a knee space
             if sk_vanities:
                 for sv in sk_vanities:
-                    v_w = round(
-                        sv.get("dimensions", {})
-                        .get("width", 36) / 12, 1)
+                    v_w = round(_sketch_vanity_cabinet_in(sv, 36) / 12, 1)
                     deductions.append(("vanity", v_w))
             else:
                 van_items = ((estimate.vanity_spec or {})
                              .get("items", []))
                 for vi in (van_items or [{}]):
-                    v_w = round(
-                        (vi.get("width") or 36) / 12, 1)
+                    v_w = round(vanity_cabinet_width_in(vi) / 12, 1)
                     deductions.append(("vanity", v_w))
 
         total_deduct = sum(d[1] for d in deductions)
@@ -2663,9 +2924,10 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
                  bb_lf, "LF",
                  bb_rate * labor_mult, "finish",
                  notes=bb_notes)
+            # Bath paint on the trim too (semi-gloss, moisture-resistant)
             bb_pg_mult = (PAINT_GRADE_MULTIPLIER.get(
-                paint_grade, 1.0) if paint_grade else 1.0)
-            _add(line_items, 6, "Baseboard painting",
+                paint_grade, 1.0) if paint_grade else 1.0) * MOISTURE_RESISTANT_PAINT_MULT
+            _add(line_items, 6, f"Baseboard painting ({wc_paint_grade})",
                  bb_lf, "LF",
                  PAINT_RATES["trim_per_lf"]
                  * bb_pg_mult * labor_mult, "finish")
@@ -2679,11 +2941,15 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
                      qr_rate * labor_mult, "finish",
                      notes="Covers floor-to-baseboard gap;"
                            " moisture seal at floor transition")
+                # Its own paint rate since 2026-11-13; an estimate
+                # pinned to an older book keeps the trim rate
+                qr_paint = (PAINT_RATES["quarter_round_per_lf"]
+                            if in_active_book("PAINT_RATES.quarter_round_per_lf")
+                            else PAINT_RATES["trim_per_lf"])
                 _add(line_items, 6,
-                     "Quarter round painting",
+                     f"Quarter round painting ({wc_paint_grade})",
                      bb_lf, "LF",
-                     PAINT_RATES["trim_per_lf"]
-                     * bb_pg_mult * labor_mult, "finish")
+                     qr_paint * bb_pg_mult * labor_mult, "finish")
 
     # ────────────────────────────────────────
     # Phase 7: Accessories + Punch/Cleanup
@@ -2775,9 +3041,14 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
         _add(line_items, 1, "Cast iron tub disposal surcharge", 1, "EA",
              HIDDEN_COSTS["cast_iron_disposal"], "demo")
 
-    if needs_lead_rrp:
+    if job is not None and not job.carries:
+        if needs_lead_rrp:
+            job_elsewhere.append("lead RRP")
+    elif needs_lead_rrp or (job is not None and job.any_other("lead_rrp")):
         _add(line_items, 1, "Lead paint RRP compliance (pre-1978)", 1, "LS",
-             HIDDEN_COSTS["lead_rrp"], "demo")
+             HIDDEN_COSTS["lead_rrp"], "demo",
+             notes=job.whole_job if job is not None else None)
+    if needs_lead_rrp:
         warnings.append(
             "Property built before 1978 - EPA RRP rule applies. "
             "Certified renovator required.")
@@ -2790,12 +3061,16 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
                "Finish (Paint & Trim), which re-protects the new floor "
                "later, specifically from paint drips/overspray.")
 
-    if hc.get("mobilization", False):
+    if job is not None and not job.carries:
+        if hc.get("mobilization", False):
+            job_elsewhere.append("mobilization")
+    elif hc.get("mobilization", False) or (job is not None and job.any_other("mobilization")):
         _add(line_items, 1, "Mobilization / setup", 1, "LS",
              HIDDEN_COSTS["mobilization"], "demo",
-             notes="Equipment transport to job site"
-                   " (tile saw, demo tools, scaffold,"
-                   " mixing station)")
+             notes=("Equipment transport to job site"
+                    " (tile saw, demo tools, scaffold,"
+                    " mixing station)")
+             + (f" | {job.whole_job}" if job is not None else ""))
 
     # Phase 3: Substrate — drywall patch/replacement (hidden cost)
     #   Skip when repair_drywall_walls is set — Path A already covers it.
@@ -2830,9 +3105,9 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
 
     trim_paint_lf = hc.get("trim_paint_lf") or 0
     if hc.get("trim_paint") and trim_paint_lf > 0:
-        _add(line_items, 6, "Trim paint (post-install touch-up)",
+        _add(line_items, 6, "Trim paint, moisture-resistant (post-install touch-up)",
              trim_paint_lf, "LF",
-             HIDDEN_COSTS["trim_paint_per_lf"] * labor_mult, "finish")
+             HIDDEN_COSTS["trim_paint_per_lf"] * MOISTURE_RESISTANT_PAINT_MULT * labor_mult, "finish")
 
     # Phase 7: Accessories, cleanup, punch list, permit
     _add(line_items, 7, "Final cleaning (move-in ready)", 1, "LS",
@@ -2968,23 +3243,35 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
         or _layout_rough
     )
     est_state = estimate.state or ""
-    permit_info = get_permit_info(est_state, has_rough_change)
+    # One permit for the whole job: it covers every bathroom's rough-in
+    _job_rough = has_rough_change or (job is not None and job.any_other("rough_change"))
+    permit_info = get_permit_info(est_state, _job_rough)
+    _permit_note = permit_info["note"] + (f" | {job.whole_job}" if job is not None else "")
 
-    if hc.get("permit", False):
+    if job is not None and not job.carries:
+        if hc.get("permit", False) and (permit_info["required"] or permit_info["group"] in ("B", "C")):
+            job_elsewhere.append("permit")
+    elif hc.get("permit", False) or (job is not None and job.any_other("permit")):
         if permit_info["required"]:
             _add(line_items, 7,
                  "Building permit (required)",
                  1, "EA", HIDDEN_COSTS["permit_fee"], "misc",
-                 notes=permit_info["note"])
+                 notes=_permit_note)
         elif permit_info["group"] in ("B", "C"):
             # Stricter jurisdictions: include as allowance
             _add(line_items, 7,
                  "Permit allowance (verify required)",
                  1, "EA", HIDDEN_COSTS["permit_fee"], "misc",
-                 notes=permit_info["note"])
+                 notes=_permit_note)
         else:
             # Group A like-for-like exempt: no cost, just note
             warnings.append(permit_info["note"])
+
+    if job_elsewhere:
+        # What the bathroom carrying the job costs has for this one too
+        _add(line_items, 1, elsewhere_line(job_elsewhere, job.carrier_name),
+             1, "LS", 0, "demo",
+             notes=f"One for the whole job ({job.bathrooms} bathrooms), on the {job.carrier_name} estimate")
 
     # (Ceiling paint handled in Phase 6 via walls_spec.paint_ceiling)
 
@@ -3130,7 +3417,52 @@ def calculate_estimate(estimate, layout_changes=None) -> Dict[str, Any]:
         "adjustment_factor": round(adjustment_factor, 6) if adjustment_factor else None,
         "methodology_notes": " | ".join(method_parts),
         "warning_flags": warnings,
+        # What this bathroom brings to a job of several (job_share)
+        "job_inputs": {
+            "debris_cy": round(debris_cy, 2),
+            "rough_change": bool(has_rough_change),
+            "permit": bool(hc.get("permit", False)),
+            "mobilization": bool(hc.get("mobilization", False)),
+            "lead_rrp": bool(needs_lead_rrp),
+        },
     }
+
+
+def _count(value) -> float:
+    """A number typed on the estimate, 0 when it's blank or not a number"""
+    try:
+        return max(0.0, float(value or 0))
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _add_decorative_tile(
+    items: List[Dict],
+    surface: str,
+    spec: Dict[str, Any],
+    labor_mult: float,
+    run_in: float = 0,
+):
+    """
+    A tiled surface's decorative tile, on top of its field tile (which counts
+    the area already): border / listello strips per LF and accent inserts
+    each. A tub surround or shower walls (run_in, their length around in
+    inches) take border rows, each all the way around; walls and floor take
+    the border's LF as typed.
+    """
+    rows = _count(spec.get("deco_border_rows")) if run_in else 0
+    border_lf = rows * run_in / 12 if run_in else _count(spec.get("deco_border_lf"))
+    inserts = int(_count(spec.get("deco_inserts")))
+    if border_lf > 0:
+        how = (f"{rows:g} row{'s' if rows != 1 else ''} around, {run_in / 12:.1f} LF each | "
+               if run_in else "")
+        _add(items, 4, f"Decorative tile border / listello - {surface}",
+             round(border_lf, 1), "LF", round(DECORATIVE_TILE["border_per_lf"] * labor_mult, 2), "tile",
+             notes=f"{how}Border, listello or liner strip set in the field tile: material + labor")
+    if inserts > 0:
+        _add(items, 4, f"Decorative tile inserts - {surface}",
+             inserts, "EA", round(DECORATIVE_TILE["insert_each"] * labor_mult, 2), "tile",
+             notes="Accent insert set into the field tile, the field cut around it: insert allowance + labor")
 
 
 def _add(

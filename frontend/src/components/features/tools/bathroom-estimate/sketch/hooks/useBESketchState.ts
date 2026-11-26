@@ -34,8 +34,11 @@ import {
   DEFAULT_INSULATION_COSTS,
 } from '@/types/bathroomSketch';
 import { generateTileZones } from '../utils/beTileZoneGenerator';
-import { wallAreaSF as roomWallSF } from '../utils/beGeometry';
-import { findClosedWallLoop } from '../utils/beWallLoop';
+import { roomsFromWalls } from '../utils/beRoomDetect';
+import { roomWallAreaSF } from '../utils/beGeometry';
+import { wallStripAreaSF } from '../utils/wallFinish';
+import { joinWalls, offsetWall, splitWall, splitWallTwice } from '../utils/wallSplit';
+import { removeRoomWithWalls } from '../utils/roomDelete';
 
 let _idCounter = 0;
 function generateId(prefix: string): string {
@@ -92,6 +95,67 @@ function recalcNetAreas(rooms: BERoom[]): BERoom[] {
       .reduce((sum, r) => sum + r.floorAreaSF, 0);
     return { ...room, netFloorAreaSF: Math.round((room.floorAreaSF - childArea) * 100) / 100 };
   });
+}
+
+/** A room on this outline, its areas and lengths measured */
+function measuredRoom(
+  boundary: BEPoint[], wallIds: string[], ppf: number,
+  name: string, roomType: BERoomType, parentRoomId?: string,
+): BERoom {
+  let perimeterPx = 0;
+  let areaPx2 = 0;
+  for (let i = 0; i < boundary.length; i++) {
+    const j = (i + 1) % boundary.length;
+    perimeterPx += calcDistance(boundary[i], boundary[j]);
+    areaPx2 += boundary[i].x * boundary[j].y - boundary[j].x * boundary[i].y;
+  }
+  const floorAreaSF = Math.abs(areaPx2) / 2 / (ppf * ppf);
+  const perimeterLF = pxToInches(perimeterPx, ppf) / 12;
+  return {
+    id: generateId('room'),
+    name,
+    roomType,
+    boundary,
+    wallIds,
+    parentRoomId,
+    heightInches: 96,
+    floorAreaSF: Math.round(floorAreaSF * 100) / 100,
+    netFloorAreaSF: Math.round(floorAreaSF * 100) / 100,
+    wallAreaSF: roomWallAreaSF(perimeterLF),
+    perimeterLF: Math.round(perimeterLF * 100) / 100,
+  };
+}
+
+/**
+ * Every area the walls close as a room, however the walls got there
+ * (drawn, dragged, given a length): utils/beRoomDetect.
+ */
+function withWallRooms(d: BESketchData): BESketchData {
+  const ppf = d.settings.pixelsPerFoot;
+  const found = roomsFromWalls(d.walls, d.rooms, ppf, d.fixtures);
+  if (!found.length) return d;
+  const made = found.map((f) => measuredRoom(f.boundary, f.wallIds, ppf, f.name, f.roomType, f.parentRoomId));
+  return { ...d, rooms: recalcNetAreas([...d.rooms, ...made]) };
+}
+
+/**
+ * Drywall repair and insulation drawn along a wall, measured less the doors,
+ * openings and windows in them (utils/wallFinish wallStripAreaSF). The same
+ * data back when nothing moved.
+ */
+function withWallStripAreas(d: BESketchData): BESketchData {
+  const ppf = d.settings.pixelsPerFoot;
+  let changed = false;
+  const measure = <Z extends { surface: 'wall' | 'ceiling'; boundary: BEPoint[]; areaSF: number }>(z: Z, heightIn: number): Z => {
+    if (z.surface !== 'wall' || z.boundary.length < 2) return z;
+    const areaSF = wallStripAreaSF(z.boundary, heightIn, d.walls, d.fixtures, ppf);
+    if (areaSF === z.areaSF) return z;
+    changed = true;
+    return { ...z, areaSF };
+  };
+  const drywallRepairZones = (d.drywallRepairZones ?? []).map((z) => measure(z, z.repairHeightInches ?? 96));
+  const insulationZones = (d.insulationZones ?? []).map((z) => measure(z, z.heightInches ?? 96));
+  return changed ? { ...d, drywallRepairZones, insulationZones } : d;
 }
 
 // ── Undo/Redo history ──
@@ -172,52 +236,8 @@ export function useBESketchState(initialData?: BESketchData) {
         thickness: 4,
         heightInches: 96,
       };
-      mutate((d) => {
-        const newWalls = [...d.walls, wall];
-        // Auto-detect closed loop → create Room
-        const loop = findClosedWallLoop(newWalls);
-        if (loop && loop.boundary.length >= 3) {
-          // Check if a room with these walls already exists
-          const existingWallIds = new Set(d.rooms.flatMap((r) => r.wallIds));
-          const alreadyUsed = loop.wallIds.some((id) => existingWallIds.has(id));
-          if (!alreadyUsed) {
-            const ppf = d.settings.pixelsPerFoot;
-            let perimeterPx = 0;
-            for (let i = 0; i < loop.boundary.length; i++) {
-              const next = loop.boundary[(i + 1) % loop.boundary.length];
-              perimeterPx += calcDistance(loop.boundary[i], next);
-            }
-            let areaPx2 = 0;
-            for (let i = 0; i < loop.boundary.length; i++) {
-              const j = (i + 1) % loop.boundary.length;
-              areaPx2 += loop.boundary[i].x * loop.boundary[j].y;
-              areaPx2 -= loop.boundary[j].x * loop.boundary[i].y;
-            }
-            areaPx2 = Math.abs(areaPx2) / 2;
-            const floorAreaSF = areaPx2 / (ppf * ppf);
-            const perimeterLF = pxToInches(perimeterPx, ppf) / 12;
-            const wallAreaSF = roomWallSF(perimeterLF, 96);
-
-            const parentRoomId = findParentRoom(d.rooms, loop.boundary);
-            const room: BERoom = {
-              id: generateId('room'),
-              name: parentRoomId ? 'Closet' : 'Bathroom',
-              roomType: parentRoomId ? 'closet' : 'bathroom',
-              boundary: loop.boundary,
-              wallIds: loop.wallIds,
-              parentRoomId,
-              heightInches: 96,
-              floorAreaSF: Math.round(floorAreaSF * 100) / 100,
-              netFloorAreaSF: Math.round(floorAreaSF * 100) / 100,
-              wallAreaSF: Math.round(wallAreaSF * 100) / 100,
-              perimeterLF: Math.round(perimeterLF * 100) / 100,
-            };
-            const newRooms = recalcNetAreas([...d.rooms, room]);
-            return { ...d, walls: newWalls, rooms: newRooms };
-          }
-        }
-        return { ...d, walls: newWalls };
-      });
+      // A wall that closes an area makes it a room
+      mutate((d) => withWallRooms({ ...d, walls: [...d.walls, wall] }));
       return wall.id;
     },
     [mutate],
@@ -225,7 +245,8 @@ export function useBESketchState(initialData?: BESketchData) {
 
   const updateWall = useCallback(
     (id: string, updates: Partial<BEWall>) => {
-      mutate((d) => ({
+      // Dragged or given a length, it may close an area: a room
+      mutate((d) => withWallRooms({
         ...d,
         walls: d.walls.map((w) => (w.id === id ? { ...w, ...updates } : w)),
       }));
@@ -240,6 +261,74 @@ export function useBESketchState(initialData?: BESketchData) {
     },
     [mutate, selectedId],
   );
+
+  // ── Break a wall, as Xactimate does (utils/wallSplit) ──
+
+  /** Cut a wall in two `atIn` inches from its start: the new piece's id (the one to its end), or null */
+  const splitWallAt = useCallback(
+    (wallId: string, atIn: number): string | null => {
+      const id = generateId('wall');
+      if (!splitWall(data, wallId, atIn, id)) return null;
+      mutate((d) => splitWall(d, wallId, atIn, id) ?? d);
+      return id;
+    },
+    [data, mutate],
+  );
+
+  /** Cut a wall at two points (inches from its start): the middle piece's id, or null */
+  const splitWallBetween = useCallback(
+    (wallId: string, aIn: number, bIn: number): string | null => {
+      const middle = generateId('wall');
+      const end = generateId('wall');
+      if (!splitWallTwice(data, wallId, aIn, bIn, middle, end)) return null;
+      mutate((d) => splitWallTwice(d, wallId, aIn, bIn, middle, end) ?? d);
+      return middle;
+    },
+    [data, mutate],
+  );
+
+  /** A wall and the one in line with it at one end, one wall again (it keeps its id) */
+  const joinWallWith = useCallback(
+    (wallId: string, otherId: string) => {
+      mutate((d) => joinWalls(d, wallId, otherId) ?? d);
+      if (selectedId === otherId) setSelectedId(wallId);
+    },
+    [mutate, selectedId],
+  );
+
+  /** Move a wall square to itself, px toward its left normal (utils/wallSplit wallNormal) */
+  const offsetWallBy = useCallback(
+    (wallId: string, offsetPx: number) => {
+      const ids: [string, string] = [generateId('wall'), generateId('wall')];
+      mutate((d) => offsetWall(d, wallId, offsetPx, ids));
+    },
+    [mutate],
+  );
+
+  // Dragged: each move from where the drag began, one undo step for all of it
+  const offsetDragRef = useRef<{ base: BESketchData; wallId: string; ids: [string, string]; moved: boolean } | null>(null);
+  const beginWallOffset = useCallback(
+    (wallId: string) => {
+      offsetDragRef.current = { base: data, wallId, ids: [generateId('wall'), generateId('wall')], moved: false };
+    },
+    [data],
+  );
+  const dragWallOffset = useCallback(
+    (offsetPx: number) => {
+      const g = offsetDragRef.current;
+      if (!g || (!g.moved && Math.abs(offsetPx) < 0.01)) return;
+      if (!g.moved) {
+        pushHistory(g.base);
+        g.moved = true;
+      }
+      setData(offsetWall(g.base, g.wallId, offsetPx, g.ids));
+      setIsDirty(true);
+    },
+    [pushHistory],
+  );
+  const endWallOffset = useCallback(() => {
+    offsetDragRef.current = null;
+  }, []);
 
   // ── Room CRUD ──
 
@@ -262,7 +351,7 @@ export function useBESketchState(initialData?: BESketchData) {
       const floorAreaSF = areaPx2 / (ppf * ppf);
       const perimeterLF = pxToInches(perimeterPx, ppf) / 12;
       const heightInches = 96;
-      const wallAreaSF = roomWallSF(perimeterLF, heightInches);
+      const wallAreaSF = roomWallAreaSF(perimeterLF, heightInches);
 
       mutate((d) => {
         // Auto-detect parent room
@@ -302,7 +391,7 @@ export function useBESketchState(initialData?: BESketchData) {
           heightInches,
           floorAreaSF: Math.round(floorAreaSF * 100) / 100,
           netFloorAreaSF: Math.round(floorAreaSF * 100) / 100,
-          wallAreaSF: Math.round(wallAreaSF * 100) / 100,
+          wallAreaSF,
           perimeterLF: Math.round(perimeterLF * 100) / 100,
         };
         const newRooms = recalcNetAreas([...d.rooms, room]);
@@ -334,7 +423,7 @@ export function useBESketchState(initialData?: BESketchData) {
 
       mutate((d) => {
         const room = d.rooms.find((r) => r.id === id);
-        const wallAreaSF = roomWallSF(perimeterLF, room?.heightInches || 96);
+        const wallAreaSF = roomWallAreaSF(perimeterLF, room?.heightInches);
 
         // Sync walls to match new boundary edges
         let newWalls = d.walls;
@@ -358,7 +447,7 @@ export function useBESketchState(initialData?: BESketchData) {
                 boundary,
                 floorAreaSF: Math.round(floorAreaSF * 100) / 100,
                 netFloorAreaSF: Math.round(floorAreaSF * 100) / 100,
-                wallAreaSF: Math.round(wallAreaSF * 100) / 100,
+                wallAreaSF,
                 perimeterLF: Math.round(perimeterLF * 100) / 100,
               }
             : r,
@@ -370,7 +459,7 @@ export function useBESketchState(initialData?: BESketchData) {
   );
 
   const updateRoomMeta = useCallback(
-    (id: string, updates: Partial<Pick<BERoom, 'name' | 'roomType' | 'heightInches'>>) => {
+    (id: string, updates: Partial<Pick<BERoom, 'name' | 'roomType' | 'heightInches' | 'floorBorderInsetIn' | 'floorDecoInserts'>>) => {
       mutate((d) => ({
         ...d,
         rooms: d.rooms.map((r) => (r.id === id ? { ...r, ...updates } : r)),
@@ -390,7 +479,7 @@ export function useBESketchState(initialData?: BESketchData) {
           ...d,
           walls: d.walls.map((w) => (own.has(w.id) ? { ...w, heightInches } : w)),
           rooms: d.rooms.map((r) => (r.id === id
-            ? { ...r, heightInches, wallAreaSF: Math.round(roomWallSF(r.perimeterLF, heightInches) * 100) / 100 }
+            ? { ...r, heightInches, wallAreaSF: roomWallAreaSF(r.perimeterLF, heightInches) }
             : r)),
         };
       });
@@ -400,11 +489,10 @@ export function useBESketchState(initialData?: BESketchData) {
 
   const removeRoom = useCallback(
     (id: string) => {
+      // Its walls go with it, but for what another room still stands on (utils/roomDelete)
       mutate((d) => {
-        const filtered = d.rooms.filter((r) => r.id !== id);
-        // Re-parent children: clear parentRoomId for any child rooms
-        const updated = filtered.map((r) => r.parentRoomId === id ? { ...r, parentRoomId: undefined } : r);
-        return { ...d, rooms: recalcNetAreas(updated), fixtures: d.fixtures.filter((f) => f.roomId !== id) };
+        const next = removeRoomWithWalls(d, id, () => generateId('wall'));
+        return { ...next, rooms: recalcNetAreas(next.rooms) };
       });
       if (selectedId === id) setSelectedId(null);
     },
@@ -421,6 +509,7 @@ export function useBESketchState(initialData?: BESketchData) {
       wallId?: string,
       properties?: Partial<BEFixtureProperties>,
       overrideDimensions?: BEDimensions,
+      rotation = 0,
     ) => {
       const defaults = BE_FIXTURE_DEFAULTS[type];
       const fixture: BEFixture = {
@@ -428,7 +517,7 @@ export function useBESketchState(initialData?: BESketchData) {
         type,
         position,
         dimensions: overrideDimensions ? { ...overrideDimensions } : { ...defaults },
-        rotation: 0,
+        rotation,
         roomId,
         wallId,
         properties: properties ?? {},
@@ -806,9 +895,13 @@ export function useBESketchState(initialData?: BESketchData) {
 
   const loadSketch = useCallback((newData: BESketchData) => {
     historyRef.current = { past: [], future: [] };
-    setData(newData);
+    // Walls saved closed without a room (before rooms came from any closed
+    // walls) get theirs now, to be saved
+    const withRooms = newData.settings?.pixelsPerFoot && newData.walls?.length
+      ? withWallRooms(newData) : newData;
+    setData(withRooms);
     setSelectedId(null);
-    setIsDirty(false);
+    setIsDirty(withRooms !== newData);
   }, []);
 
   // ── Auto-regenerate tile zones when fixtures or rooms change ──
@@ -816,12 +909,29 @@ export function useBESketchState(initialData?: BESketchData) {
     id: f.id, type: f.type, pos: f.position, dim: f.dimensions, props: f.properties,
   })));
   const roomSignature = JSON.stringify(data.rooms.map((r) => ({ id: r.id, boundary: r.boundary, area: r.floorAreaSF })));
+  // The walls tell a shower in its own room (its door side may be tiled too)
+  const wallSignature = JSON.stringify(data.walls.map((w) => [w.id, w.start, w.end]));
 
   useEffect(() => {
-    const newZones = generateTileZones(data.fixtures, data.rooms, data.settings.pixelsPerFoot);
+    const newZones = generateTileZones(data.fixtures, data.rooms, data.settings.pixelsPerFoot, data.walls);
     setData((prev) => ({ ...prev, tileZones: newZones }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fixtureSignature, roomSignature, data.settings.pixelsPerFoot]);
+  }, [fixtureSignature, roomSignature, wallSignature, data.settings.pixelsPerFoot]);
+
+  // ── Drywall repair and insulation along walls: less the openings in them,
+  // whenever the walls, the doors and windows or the strips move ──
+  const stripSignature = JSON.stringify([
+    data.walls.map((w) => [w.id, w.start, w.end]),
+    (data.drywallRepairZones ?? []).map((z) => [z.id, z.surface, z.boundary, z.repairHeightInches, z.areaSF]),
+    (data.insulationZones ?? []).map((z) => [z.id, z.surface, z.boundary, z.heightInches, z.areaSF]),
+  ]);
+  useEffect(() => {
+    if (withWallStripAreas(data) === data) return;
+    setData((prev) => withWallStripAreas(prev));
+    // The estimate's drywall and insulation follow: a change to save
+    setIsDirty(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stripSignature, fixtureSignature, data.settings.pixelsPerFoot]);
 
   return {
     // Data
@@ -839,6 +949,13 @@ export function useBESketchState(initialData?: BESketchData) {
     addWall,
     updateWall,
     removeWall,
+    splitWallAt,
+    splitWallBetween,
+    joinWallWith,
+    offsetWallBy,
+    beginWallOffset,
+    dragWallOffset,
+    endWallOffset,
 
     // Room ops
     addRoom,

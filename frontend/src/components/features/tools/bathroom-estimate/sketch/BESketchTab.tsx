@@ -12,7 +12,7 @@
  *   />
  */
 
-import React, { useState, useRef, useCallback, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useRef, useCallback, useEffect, useMemo, Suspense, lazy } from 'react';
 import { Button, Dropdown, Segmented, message, Spin, Tooltip, Grid, Drawer } from 'antd';
 import {
   CheckOutlined,
@@ -21,18 +21,28 @@ import {
   MinusOutlined,
   PlusOutlined,
 } from '@ant-design/icons';
-import type { BESketchData, BESketchTool } from '@/types/bathroomSketch';
+import type { BERoom, BESketchData, BESketchTool } from '@/types/bathroomSketch';
 import { BATHTUB_SURROUND_DEFAULTS, MIRROR_HEIGHT_IN, SHOWER_DOOR_HEIGHT_IN } from '@/types/bathroomSketch';
 import { soffitAreas } from './utils/soffit';
-import { cabinetsFromSketch, lightsFromSketch, type FixtureRow } from '../fixtureRows';
+import { cabinetsFromSketch, lightsFromSketch, nichesFromSketch, type FixtureRow } from '../fixtureRows';
 import { mirrorsFromSketch, type MirrorRow } from '../mirrorRows';
 import { findFixtureWallSides } from './utils/beTileZoneGenerator';
-import { outlineMeasures, showerDoorPosition, wallAreaSF as roomWallSF } from './utils/beGeometry';
-import { roomWallFinishTotals } from './utils/wallFinish';
+import { roomWallAreaSF, showerDoorPosition, showerDoorWidthIn, turningCorners } from './utils/beGeometry';
+import { kneeSpaceIn } from './utils/vanityLayout';
+import { tubDeckBySide } from './utils/tubDeck';
+import { lightLocation } from './utils/lightLocation';
+import {
+  DOOR_HEIGHT_IN, WINDOW_HEIGHT_IN, openingDoorPosition, roomWallFinishTotals, showerFrontOpening, showerFrontTiled, showerGlassFrontSpans,
+  showerNicheCount,
+} from './utils/wallFinish';
+import { floorBorderLF, wallBorderLF, wallDecoInserts, wallHasDeco } from './utils/decoTile';
 import { useBESketchState } from './hooks/useBESketchState';
+import { captureSketchImage } from './sketchCapture';
 import BESketchToolbar, { MARK_TOOLS, type BESketchView } from './BESketchToolbar';
 import BESketchCanvas from './BESketchCanvas';
 import BESketchSidebar from './BESketchSidebar';
+import { tubGlassPanelOf } from './bathroom3dModel';
+import { SketchEstimateContext } from './sketchEstimateContext';
 import BELayoutPicker from './BELayoutPicker';
 import { findSelection, selectionTitle } from './BESketchInspector';
 import { bathroomEstimateService } from '@/services/bathroomEstimateService';
@@ -72,6 +82,11 @@ function toolHint(tool: BESketchTool, surface: 'wall' | 'ceiling', touch: boolea
         ? 'Tap each corner, then the first corner again.'
         : 'Click each corner, double-click to finish. Shift-drag for a rectangle.';
     case 'wall': return 'Drag from one end of the wall to the other.';
+    case 'split':
+      // A tap reaches the canvas as a click; a drag along a wall needs a mouse
+      return touch
+        ? 'Tap a wall to split it there.'
+        : 'Click a wall to split it there, or drag along it to split out a piece to move out or in.';
     case 'damage_zone': return 'Drag over the damaged area.';
     case 'drywall_repair':
     case 'insulation':
@@ -83,6 +98,7 @@ function toolHint(tool: BESketchTool, surface: 'wall' | 'ceiling', touch: boolea
 const TOOL_NAMES: Partial<Record<BESketchTool, string>> = {
   room: 'Room',
   wall: 'Wall',
+  split: 'Split',
   ...Object.fromEntries(MARK_TOOLS.map((t) => [t.key, t.label])),
 };
 
@@ -127,6 +143,8 @@ export interface SketchFixtureSync {
   // Specs
   bathtub_spec?: Record<string, any>;
   shower_spec?: Record<string, any>;
+  /** Decorative tile marked on the sketch round the floor */
+  floor_spec?: Record<string, any>;
   vanity_spec?: Record<string, any>;
   toilet_spec?: Record<string, any>;
 
@@ -138,6 +156,8 @@ export interface SketchFixtureSync {
   sketch_cabinets?: FixtureRow[];
   /** The mirrors drawn on the plan, by width (merged into accessories_spec.mirrors by the page) */
   sketch_mirrors?: MirrorRow[];
+  /** The niches drawn on the plan, by kind (merged into accessories_spec.niches by the page) */
+  sketch_niches?: FixtureRow[];
 
   // Drywall repair (from sketch drywall zones)
   hidden_costs?: Record<string, any>;
@@ -199,32 +219,52 @@ export function buildSketchSync(data: BESketchData): SketchFixtureSync {
     // Floor SF: the whole room (primary + additional rooms). The calculator
     // takes the tub, shower and vanity footprints off for the tile and its
     // underlayment, and uses the whole room for the ceiling and paint prep;
-    // taking them off here too took them off twice. Measured from the room's
-    // outline: its bounding box overcounts a room that isn't a rectangle.
-    const outline = outlineMeasures(bathroom.boundary, ppf);
-    let totalFloorSF = outline.floorSF;
+    // taking them off here too took them off twice.
+    // An L or any shape but a rectangle: its own area, not the box around it
+    // (a corner that turns nowhere, a split wall's, leaves a rectangle one)
+    const b = bathroom.boundary;
+    let totalFloorSF = turningCorners(b) > 4 && bathroom.floorAreaSF > 0
+      ? bathroom.floorAreaSF
+      : widthFt * depthFt;
 
     // Wall SF: primary room + additional rooms, minus door/window openings
     const heightFt = (bathroom.heightInches || 96) / 12;
     sync.height_ft = Math.round(heightFt * 100) / 100;
-    const grossWallSF = roomWallSF(outline.perimeterLF, bathroom.heightInches || 96);
+    // An outline notched in (part of a wall pushed in) has more wall than the
+    // box round it: its own perimeter then. Any other shape keeps the box's.
+    const boxPerimeterFt = 2 * (widthFt + depthFt);
+    const ownPerimeterFt = Math.round((b.reduce((s, p, i) => {
+      const q = b[(i + 1) % b.length];
+      return s + Math.hypot(q.x - p.x, q.y - p.y);
+    }, 0) / ppf) * 4) / 4;
+    const perimeterFt = ownPerimeterFt > boxPerimeterFt + 0.5 ? ownPerimeterFt : boxPerimeterFt;
+    const grossWallSF = perimeterFt * heightFt;
 
     // Deduct door/window openings from wall area
     let doorWindowDeductSF = 0;
     for (const fix of fixtures) {
       if (fix.type !== 'door' && fix.type !== 'window') continue;
+      // Its face in the wall: as wide as it is on the plan, as tall as its opening
+      // (the plan's depth is a door's swing or a window's strip, not its height)
       const fW = fix.dimensions.width / 12;  // ft
-      const fH = fix.dimensions.height / 12; // ft
+      const fH = (fix.properties.openingHeightIn ?? (fix.type === 'door' ? DOOR_HEIGHT_IN : WINDOW_HEIGHT_IN)) / 12;
       doorWindowDeductSF += fW * fH;
     }
-    let totalWallSF = Math.max(0, grossWallSF - doorWindowDeductSF);
+    // A shower's glass front along a room's edge is no wall (a shower room
+    // closed off with a wall where its door and glass stand)
+    const glassFrontSF = (rm: BERoom) => {
+      const frontIn = rm.boundary.reduce((sum, p, i) => sum + showerGlassFrontSpans(
+        { start: p, end: rm.boundary[(i + 1) % rm.boundary.length] }, fixtures, ppf,
+      ).reduce((s, g) => s + (g.x1 - g.x0), 0), 0);
+      return (frontIn / 12) * ((rm.heightInches || 96) / 12);
+    };
+    let totalWallSF = Math.max(0, grossWallSF - doorWindowDeductSF - glassFrontSF(bathroom));
 
     // Add additional rooms (non-sub-rooms)
     for (const rm of rooms) {
       if (rm.id === bathroom.id || rm.parentRoomId) continue;
       totalFloorSF += rm.netFloorAreaSF || rm.floorAreaSF || 0;
-      // From the outline: sketches saved before 2026-11-08 store a wall area 12× too small
-      if (rm.boundary.length >= 3) totalWallSF += roomWallSF(outlineMeasures(rm.boundary, ppf).perimeterLF, rm.heightInches || 96);
+      totalWallSF += Math.max(0, roomWallAreaSF(rm.perimeterLF, rm.heightInches) - glassFrontSF(rm));
     }
 
     sync.floor_sf = Math.round(totalFloorSF * 10) / 10;
@@ -247,6 +287,11 @@ export function buildSketchSync(data: BESketchData): SketchFixtureSync {
         coveredWallSF += (sW + 2 * sD) * sTileH;
       } else {
         coveredWallSF += (sW + sD) * sTileH;
+      }
+      // A shower room's front wall, when tiled inside (4 tiled walls), either side of its opening
+      const front = showerFrontOpening(showerFix, walls, fixtures, ppf);
+      if (front && showerFrontTiled(showerFix, walls, fixtures, ppf)) {
+        coveredWallSF += Math.max(0, sW - front.widthIn / 12) * sTileH;
       }
     }
 
@@ -299,7 +344,29 @@ export function buildSketchSync(data: BESketchData): SketchFixtureSync {
     // Determine wall_finish mode
     const hasAnyTile = tileWallSF > 0;
     const hasAnyPaint = paintWallSF > 0;
+    // Its doors' and openings' trim, one side each, two legs and a head of casing
+    // (a shower room's opening tiled inside is tiled round, not cased); its windows' trim
+    const showerEntries = new Set(fixtures
+      .filter((f) => f.type === 'shower' && showerFrontTiled(f, walls, fixtures, ppf))
+      .map((s) => showerFrontOpening(s, walls, fixtures, ppf)?.openingId)
+      .filter(Boolean));
+    const trimDoors = fixtures.filter((f) => f.type === 'door' && !showerEntries.has(f.id));
+    const trimWindows = fixtures.filter((f) => f.type === 'window');
+    const casingLF = trimDoors.reduce((sum, d) => sum
+      + (2 * ((d.properties.openingHeightIn ?? DOOR_HEIGHT_IN) + 2) + d.dimensions.width + 5) / 12, 0);
     const wallsSpecBase: Record<string, any> = {
+      // Sent whenever the plan has doors, none to case included (each a shower
+      // room's entry tiled round), so trim the plan no longer has comes off;
+      // a plan with no doors leaves the count typed on the estimate alone
+      ...(fixtures.some((f) => f.type === 'door')
+        ? {
+          door_trim_count: trimDoors.length,
+          // Of them, pairs of doors: their trim painted as a double door's
+          door_trim_double_count: trimDoors.filter((d) => d.properties.doubleDoor && !d.properties.noSlab).length,
+          door_trim_lf: Math.round(casingLF * 10) / 10,
+        }
+        : {}),
+      ...(trimWindows.length ? { window_trim_count: trimWindows.length } : {}),
       ...(existingTileWallSF > 0 ? { existing_tile_wall_sf: existingTileWallSF } : {}),
       // Always sent, so a soffit taken off the plan comes off the estimate
       ...soffitAreas(fixtures, bathroom, ppf),
@@ -334,9 +401,11 @@ export function buildSketchSync(data: BESketchData): SketchFixtureSync {
     exhaust_fan_cfm: 80,
     exhaust_fan_switch: 'standard',
   };
-  sync.sketch_lights = lightsFromSketch(fixtures);
+  // Each light by kind and place: lights of a kind in different places are lines of their own
+  sync.sketch_lights = lightsFromSketch(fixtures, (f) => lightLocation(f, fixtures, rooms, ppf));
   sync.sketch_cabinets = cabinetsFromSketch(fixtures);
   sync.sketch_mirrors = mirrorsFromSketch(fixtures);
+  sync.sketch_niches = nichesFromSketch(fixtures);
   // demo_floor is a user decision — don't auto-set from sketch
   sync.demo_walls = !!(shower || bathtub);
 
@@ -386,6 +455,7 @@ export function buildSketchSync(data: BESketchData): SketchFixtureSync {
     }
     const cornerCount = Math.max(0, deckSides - 1);
     const deckSF = Math.round((deckLen * deckW + cornerCount * deckW * deckW) / 144 * 100) / 100;
+    const deckBySide = tubDeckBySide(bathtub);
 
     // Calculate front panel SF
     const deckH = p.deckHeight ?? 0;
@@ -404,10 +474,20 @@ export function buildSketchSync(data: BESketchData): SketchFixtureSync {
       surround_height_in: surrHeight,
       surround_wall_count: surrWallCount,
       tiled_with_wall_sf: surroundInTile[bathtub.id] ?? 0,
-      deck_tile: deckW > 0 && deckSides > 0,
-      deck_tile_sf: deckSF,
-      deck_width_in: deckW,
-      deck_tile_sides: deckSides,
+      // A drop-in's decks side by side: the platform less the tub, each side its own width
+      ...(deckBySide ? {
+        deck_tile: deckBySide.deckSF > 0,
+        deck_tile_sf: deckBySide.deckSF,
+        deck_width_in: Math.max(...Object.values(deckBySide.sides)),
+        deck_tile_sides: Object.values(deckBySide.sides).filter((v) => v > 0).length,
+        deck_side_widths_in: deckBySide.sides,
+        deck_tub_in: [deckBySide.tubLengthIn, deckBySide.tubDepthIn],
+      } : {
+        deck_tile: deckW > 0 && deckSides > 0,
+        deck_tile_sf: deckSF,
+        deck_width_in: deckW,
+        deck_tile_sides: deckSides,
+      }),
       front_panel_tile: !!p.hasFrontPanel,
       front_panel_sf: frontPanelSF,
       deck_height_in: deckH,
@@ -416,22 +496,32 @@ export function buildSketchSync(data: BESketchData): SketchFixtureSync {
 
   if (shower) {
     const p = shower.properties;
+    // In its own room: the door is the opening's, the wall either side its front
+    const opening = showerFrontOpening(shower, walls, fixtures, ppf);
     sync.shower_spec = {
       type: (p.showerWallCount ?? 3) > 0 ? 'custom_tile' : 'one_piece',
       width_in: shower.dimensions.width,
       depth_in: shower.dimensions.height,
       tile_height_in: p.showerTileHeight ?? 96,
-      niches: p.nicheCount ?? 0,
+      // Its own niches; a niche drawn in its walls is on the estimate as a niche of its own
+      niches: showerNicheCount(shower, fixtures, ppf),
       bench: !!p.hasBench,
       bench_position: p.benchPosition ?? 'left',
       bench_length: p.benchLength ?? 36,
       curb_height: p.curbHeight ?? 4,
       door_type: p.showerDoorType ?? 'none',
-      door_width_in: p.showerDoorWidth ?? Math.round(shower.dimensions.width * 0.5),
+      door_width_in: opening ? Math.round(opening.widthIn) : showerDoorWidthIn(p, shower.dimensions.width),
       door_height_in: p.showerDoorHeight ?? SHOWER_DOOR_HEIGHT_IN,
-      door_position: showerDoorPosition(p),
-      fixed_panel_config: p.fixedPanelConfig ?? 'none',
+      door_position: opening ? openingDoorPosition(opening.span) : showerDoorPosition(p),
+      fixed_panel_config: opening ? 'none' : p.fixedPanelConfig ?? 'none',
+      // A shower room's front wall: tiled inside either side of the opening,
+      // and its returns, when it's one of the tiled walls (the 4th)
+      front_opening_in: opening ? Math.round(opening.widthIn) : 0,
+      front_opening_height_in: opening ? Math.round(opening.heightIn) : 0,
+      front_tiled: showerFrontTiled(shower, walls, fixtures, ppf),
       layout: p.showerLayout ?? 'alcove',
+      // Its floor: tiled, or a prefab base (a pan) in place of the tile, mud bed and curb
+      floor_type: p.showerFloorType ?? 'tile',
       wall_material: p.showerWallMaterial ?? 'tile',
       tiled_with_wall_sf: surroundInTile[shower.id] ?? 0,
     };
@@ -446,6 +536,8 @@ export function buildSketchSync(data: BESketchData): SketchFixtureSync {
           sink_type: sinkType,
           width: v.dimensions.width,
           sinks: v.properties.sinkCount ?? 1,
+          // An open knee space under the top: the cabinet is the rest (backend vanities.py)
+          knee_space_in: sinkType === 'cabinet' ? kneeSpaceIn(v.dimensions.width, v.properties.kneeSpaceWidth) : 0,
           mirror_width: mirrorForVanity ? mirrorForVanity.dimensions.width : undefined,
           mirror_height: mirrorForVanity ? (mirrorForVanity.properties.mirrorHeight ?? MIRROR_HEIGHT_IN) : undefined,
           has_mirror: !!mirrorForVanity,
@@ -491,11 +583,14 @@ export function buildSketchSync(data: BESketchData): SketchFixtureSync {
       sync.repair_drywall_ceiling_sf = Math.round(ceilDwSF * 10) / 10;
     }
 
-    // Full paint: if ANY wall/ceiling drywall repair, paint entire area minus tub/shower
-
-    // Calculate paintable wall SF: total wall SF minus bathtub/shower wall areas
+    // Full paint: any wall drywall repair repaints the whole paintable wall.
+    // That's the plan's own paint area (its doors, windows, wall tile and the
+    // part behind a tub or shower already out); with no outline to measure,
+    // the room's walls less the tub surround and the shower.
     let fullPaintWallSF = 0;
-    if (hasWallDw && bathroom) {
+    if (hasWallDw && bathroom && typeof sync.paint_wall_sf === 'number') {
+      fullPaintWallSF = Math.round(sync.paint_wall_sf * 10) / 10;
+    } else if (hasWallDw && bathroom) {
       let deductSF = 0;
       // Deduct bathtub surround area
       const bathtubFix = fixtures.find(f => f.type === 'bathtub');
@@ -523,10 +618,8 @@ export function buildSketchSync(data: BESketchData): SketchFixtureSync {
         if (sWalls >= 3) perim += sD;
         deductSF += (perim * sTileH) / 144;
       }
-      // The room's walls from its outline: the wall area stored on rooms saved
-      // before 2026-11-08 is 12× too small, which left nothing to paint here
-      const roomWalls = roomWallSF(outlineMeasures(bathroom.boundary, ppf).perimeterLF, bathroom.heightInches || 96);
-      fullPaintWallSF = Math.max(0, Math.round((roomWalls - deductSF) * 10) / 10);
+      const roomWallSF = roomWallAreaSF(bathroom.perimeterLF, bathroom.heightInches);
+      fullPaintWallSF = Math.max(0, Math.round((roomWallSF - deductSF) * 10) / 10);
     }
 
     // Ceiling: use floor SF as ceiling area
@@ -591,6 +684,31 @@ export function buildSketchSync(data: BESketchData): SketchFixtureSync {
     };
   }
 
+  // ── Decorative tile marked on the sketch → the surfaces it's on ──
+  // (only where the sketch marks it, so a figure typed on the form stays)
+  const round1 = (n: number) => Math.round(n * 10) / 10;
+  const decoWalls = walls.filter((w) => wallHasDeco(w, ppf));
+  if (decoWalls.length) {
+    sync.walls_spec = {
+      ...(sync.walls_spec ?? {}),
+      deco_border_lf: round1(decoWalls.reduce((sum, w) => sum + wallBorderLF(w, fixtures, ppf), 0)),
+      deco_inserts: decoWalls.reduce((sum, w) => sum + wallDecoInserts(w, ppf), 0),
+    };
+  }
+  const decoRooms = rooms.filter((r) => r.floorBorderInsetIn != null || r.floorDecoInserts != null);
+  if (decoRooms.length) {
+    sync.floor_spec = {
+      deco_border_lf: round1(decoRooms.reduce((sum, r) => sum + floorBorderLF(r, fixtures, ppf), 0)),
+      deco_inserts: decoRooms.reduce((sum, r) => sum + (r.floorDecoInserts ?? 0), 0),
+    };
+  }
+  for (const [kind, spec] of [['bathtub', 'bathtub_spec'], ['shower', 'shower_spec']] as const) {
+    const fix = fixtures.find((f) => f.type === kind);
+    const p = fix?.properties;
+    if (!p || (p.decoBorderRows == null && p.decoInserts == null)) continue;
+    sync[spec] = { ...(sync[spec] ?? {}), deco_border_rows: p.decoBorderRows ?? 0, deco_inserts: p.decoInserts ?? 0 };
+  }
+
   return sync;
 }
 
@@ -605,6 +723,10 @@ const BESketchTab: React.FC<BESketchTabProps> = ({
   baselineName,
   reloadKey = 0,
 }) => {
+  // The estimate's tub glass panel, placed on the plan
+  const tubGlassPanel = useMemo(() => tubGlassPanelOf(estimateData), [estimateData]);
+  const sketchEstimate = useMemo(() => ({ tubGlassPanel }), [tubGlassPanel]);
+
   const api = useBESketchState();
   const lastLoadedRef = useRef<string | null>(null);
 
@@ -716,90 +838,7 @@ const BESketchTab: React.FC<BESketchTabProps> = ({
 
   // ── Expose sketch capture for PDF export ──
   useEffect(() => {
-    (window as any).__beSketchCapture = () => {
-      const stage = stageRef.current;
-      if (!stage) return undefined;
-      const d = api.data;
-      if (!d.rooms.length && !d.fixtures.length && !d.walls.length) return undefined;
-      try {
-        // Compute content bounding box from data
-        const allX: number[] = [];
-        const allY: number[] = [];
-        const ppf = d.settings.pixelsPerFoot;
-        d.rooms.forEach(r => r.boundary.forEach(p => { allX.push(p.x); allY.push(p.y); }));
-        d.walls.forEach(w => { allX.push(w.start.x, w.end.x); allY.push(w.start.y, w.end.y); });
-        d.fixtures.forEach(f => {
-          const hw = (f.dimensions.width / 12) * ppf / 2;
-          const hh = (f.dimensions.height / 12) * ppf / 2;
-          allX.push(f.position.x - hw, f.position.x + hw);
-          allY.push(f.position.y - hh, f.position.y + hh);
-        });
-        // Include tile zones and damage zones in bounding box
-        (d.tileZones ?? []).forEach((z: any) => (z.boundary ?? []).forEach((p: any) => { allX.push(p.x); allY.push(p.y); }));
-        (d.damageZones ?? []).forEach((z: any) => (z.boundary ?? []).forEach((p: any) => { allX.push(p.x); allY.push(p.y); }));
-        if (!allX.length) return undefined;
-        const pad = 40;
-        // Not clamped at 0: the plan can be drawn left of or above the
-        // canvas origin, and the capture redraws each layer, so it's there too
-        const minX = Math.min(...allX) - pad;
-        const minY = Math.min(...allY) - pad;
-        const maxX = Math.max(...allX) + pad;
-        const maxY = Math.max(...allY) + pad;
-        const cropW = maxX - minX;
-        const cropH = maxY - minY;
-
-        // Save current state
-        const oldScale = { x: stage.scaleX(), y: stage.scaleY() };
-        const oldPos = { x: stage.x(), y: stage.y() };
-        const oldW = stage.width();
-        const oldH = stage.height();
-
-        // Expand stage to cover all content
-        const needW = Math.max(oldW, maxX + pad);
-        const needH = Math.max(oldH, maxY + pad);
-        stage.scale({ x: 1, y: 1 });
-        stage.position({ x: 0, y: 0 });
-        stage.width(needW);
-        stage.height(needH);
-
-        // Hide the grid and the dimension tags. By name: with the grid off,
-        // the first layer is the rooms, which the picture needs.
-        const hiddenLayers: any[] = [];
-        stage.getLayers().forEach((layer: any) => {
-          if ((layer.name() === 'grid' || layer.name() === 'dimensions') && layer.visible()) {
-            layer.visible(false);
-            hiddenLayers.push(layer);
-          }
-        });
-        const overlays = document.querySelectorAll<HTMLElement>('[data-sketch-overlay]');
-        overlays.forEach(el => { el.style.display = 'none'; });
-
-        // Synchronous full redraw at new size
-        stage.draw();
-
-        // Capture content region
-        const dataUrl = stage.toDataURL({
-          pixelRatio: 2,
-          x: minX,
-          y: minY,
-          width: cropW,
-          height: cropH,
-        });
-        console.log('[SketchCapture]', { minX, minY, cropW, cropH, needW, needH, oldW, oldH });
-
-        // Restore everything
-        stage.width(oldW);
-        stage.height(oldH);
-        stage.scale(oldScale);
-        stage.position(oldPos);
-        hiddenLayers.forEach(l => l.visible(true));
-        overlays.forEach(el => { el.style.display = ''; });
-        stage.draw();
-        return dataUrl.replace(/^data:image\/png;base64,/, '');
-      } catch (e) {
-        return undefined;
-      }
-    };
+    (window as any).__beSketchCapture = () => captureSketchImage(stageRef.current, api.data);
     return () => { delete (window as any).__beSketchCapture; };
   }, [api.data]);
 
@@ -846,7 +885,7 @@ const BESketchTab: React.FC<BESketchTabProps> = ({
       onFixtureSync(sync);
     }
     // Walls too: their tile regions set the tile, paint and demo areas
-  }, [api.data.fixtures, api.data.rooms, api.data.walls, api.isDirty, onFixtureSync]);
+  }, [api.data.fixtures, api.data.rooms, api.data.walls, api.data.drywallRepairZones, api.data.insulationZones, api.isDirty, onFixtureSync]);
 
   // ── Save handler ──
   const handleSave = useCallback(async () => {
@@ -897,6 +936,7 @@ const BESketchTab: React.FC<BESketchTabProps> = ({
           <BESketchCanvas
             api={api} width={canvasSize.width} height={canvasSize.height} stageRef={stageRef} onZoomChange={setZoomLevel}
             zoom={zoomLevel} baseline={baselineSketch} baselineName={baselineName}
+            tubGlassPanel={tubGlassPanel}
           />
 
           {hint && (
@@ -998,7 +1038,9 @@ const BESketchTab: React.FC<BESketchTabProps> = ({
 
         {/* Desktop: the panel beside the canvas */}
         {!isMobile && !sidebarCollapsed && (
-          <BESketchSidebar api={api} width={PANEL_WIDTH} />
+          <SketchEstimateContext.Provider value={sketchEstimate}>
+            <BESketchSidebar api={api} width={PANEL_WIDTH} />
+          </SketchEstimateContext.Provider>
         )}
       </div>
 
@@ -1012,7 +1054,9 @@ const BESketchTab: React.FC<BESketchTabProps> = ({
           height="70vh"
           styles={{ body: { padding: 0 } }}
         >
-          <BESketchSidebar api={api} width="100%" sheet />
+          <SketchEstimateContext.Provider value={sketchEstimate}>
+            <BESketchSidebar api={api} width="100%" sheet />
+          </SketchEstimateContext.Provider>
         </Drawer>
       )}
     </div>

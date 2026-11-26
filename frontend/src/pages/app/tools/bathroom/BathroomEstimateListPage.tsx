@@ -29,14 +29,23 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { bathroomEstimateService } from '@/services/bathroomEstimateService';
 import type { BathroomEstimate, BathroomProjectType } from '@/types/bathroomEstimate';
+import { bathroomName } from '@/types/bathroomEstimate';
 import { PROJECT_TYPE_LABELS } from '@/components/features/tools/bathroom-estimate/BEGroupBar';
 import {
   BATHROOM_PRICES_PATH,
   BATHROOM_PRODUCT_LIBRARY_PATH,
   bathroomEstimatePath,
 } from '@/components/features/tools/bathroom-estimate/paths';
+import { exportEstimatePdfWithPictures } from '@/components/features/tools/bathroom-estimate/bathroomPdf';
 
 const { Title, Text } = Typography;
+
+/** "Master Bathroom · full", a name typed in as typed; empty without either */
+const bathLabelOf = (record: BathroomEstimate): string => {
+  const name = record.designation?.trim() ? bathroomName(record.designation) : '';
+  const fn = (record.bath_function || '').replace(/_/g, ' ');
+  return [name, fn].filter(Boolean).join(' · ');
+};
 const { useBreakpoint } = Grid;
 
 const STATUS_COLORS: Record<string, string> = {
@@ -103,6 +112,18 @@ const BathroomEstimateList: React.FC = () => {
     return count > 1 ? `Delete this job and all ${count} of its estimates?` : 'Delete this estimate?';
   };
 
+  // An estimate's PDF with its plan as its Sketch tab draws it (and an option's 3D view)
+  const exportListPdf = async (estimateId: string) => {
+    const done = message.loading('Making the PDF…', 0);
+    try {
+      await exportEstimatePdfWithPictures(estimateId);
+    } catch {
+      message.error('Could not make the PDF');
+    } finally {
+      done();
+    }
+  };
+
   const cloneMutation = useMutation({
     mutationFn: (id: string) => bathroomEstimateService.clone(id),
     onSuccess: (result) => {
@@ -166,11 +187,7 @@ const BathroomEstimateList: React.FC = () => {
     {
       title: 'Bathroom',
       key: 'bathroom',
-      render: (_: any, record: BathroomEstimate) => {
-        const d = (record.designation || '').replace(/_/g, ' ');
-        const f = (record.bath_function || '').replace(/_/g, ' ');
-        return `${d} ${f}`.trim() || '-';
-      },
+      render: (_: any, record: BathroomEstimate) => bathLabelOf(record) || '-',
     },
     {
       title: 'Type',
@@ -227,7 +244,7 @@ const BathroomEstimateList: React.FC = () => {
           <Button
             size="small"
             icon={<FilePdfOutlined />}
-            onClick={() => bathroomEstimateService.exportPdf(record.id, { address: record.property_address })}
+            onClick={() => exportListPdf(record.id)}
             disabled={record.status === 'draft'}
           />
           <Button
@@ -247,9 +264,7 @@ const BathroomEstimateList: React.FC = () => {
   ];
 
   const renderMobileItem = (record: BathroomEstimate) => {
-    const desc = (record.designation || '').replace(/_/g, ' ');
-    const func = (record.bath_function || '').replace(/_/g, ' ');
-    const bathLabel = `${desc} ${func}`.trim();
+    const bathLabel = bathLabelOf(record);
 
     return (
       <List.Item
@@ -264,7 +279,7 @@ const BathroomEstimateList: React.FC = () => {
                   icon: <FilePdfOutlined />,
                   label: 'Export PDF',
                   disabled: record.status === 'draft',
-                  onClick: () => bathroomEstimateService.exportPdf(record.id, { address: record.property_address }),
+                  onClick: () => exportListPdf(record.id),
                 },
                 {
                   key: 'clone',

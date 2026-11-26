@@ -61,19 +61,28 @@ import type {
   BathroomEstimateHistory,
   BathroomPricingInfo,
 } from '@/types/bathroomEstimate';
-import { PHASE_LABELS, isCustomTileShower, memberName } from '@/types/bathroomEstimate';
+import { PHASE_LABELS, TUB_DOOR_GRADES, isCustomTileShower, memberName } from '@/types/bathroomEstimate';
 import BESketchTab, { buildSketchSync } from '@/components/features/tools/bathroom-estimate/sketch/BESketchTab';
 import type { SketchFixtureSync } from '@/components/features/tools/bathroom-estimate/sketch/BESketchTab';
 import { fitFixturesToProducts } from '@/components/features/tools/bathroom-estimate/sketch/utils/productFit';
 import BESelectionsPanel from '@/components/features/tools/bathroom-estimate/BESelectionsPanel';
 import BEGroupBar from '@/components/features/tools/bathroom-estimate/BEGroupBar';
+import BEBathroomBar from '@/components/features/tools/bathroom-estimate/BEBathroomBar';
+import BathroomTypeSelect from '@/components/features/tools/bathroom-estimate/BathroomTypeSelect';
 import BEGroupCompareDrawer from '@/components/features/tools/bathroom-estimate/BEGroupCompareDrawer';
 import BELayoutChanges from '@/components/features/tools/bathroom-estimate/BELayoutChanges';
 import BEFixtureRows from '@/components/features/tools/bathroom-estimate/BEFixtureRows';
 import BEMirrorRows from '@/components/features/tools/bathroom-estimate/BEMirrorRows';
+import BEDecorativeTileFields from '@/components/features/tools/bathroom-estimate/BEDecorativeTileFields';
 import { mergeMirrorsFromSketch } from '@/components/features/tools/bathroom-estimate/mirrorRows';
-import { CABINET_KINDS, LIGHT_KINDS, mergeFromSketch, withLightRows } from '@/components/features/tools/bathroom-estimate/fixtureRows';
-import { exportProposalWith3D, optionRender } from '@/components/features/tools/bathroom-estimate/bathroomPdf';
+import { CABINET_KINDS, LIGHT_KINDS, NICHE_DEFAULT_SIZE, NICHE_KINDS, mergeFromSketch, withLightRows } from '@/components/features/tools/bathroom-estimate/fixtureRows';
+import { LIGHT_LOCATIONS } from '@/components/features/tools/bathroom-estimate/sketch/utils/lightLocation';
+import { exportBathroomsPdfWith3D, exportEstimatePdfWithPictures, exportProposalWith3D } from '@/components/features/tools/bathroom-estimate/bathroomPdf';
+import BEPdfBathroomsModal, { sharingBathrooms } from '@/components/features/tools/bathroom-estimate/BEPdfBathroomsModal';
+import type { PdfBathroomsPick } from '@/components/features/tools/bathroom-estimate/BEPdfBathroomsModal';
+import { showerRoomFrontSF } from '@/components/features/tools/bathroom-estimate/showerRoom';
+import { roomWallAreaSF } from '@/components/features/tools/bathroom-estimate/sketch/utils/beGeometry';
+import { keepTextOnEscape } from '@/utils/keepTextOnEscape';
 import PriceBookNotice from '@/components/features/tools/unit-prices/PriceBookNotice';
 // The shared tokens and ui-* pieces the ported tools draw with, then the bathroom's own
 import '@/components/features/tools/cabinet-estimate/cabinetEstimate.css';
@@ -165,6 +174,14 @@ const BathroomEstimateDetail: React.FC = () => {
     queryFn: () => bathroomEstimateService.getPricingInfo(id),
   });
 
+  // The job's bathrooms (BEBathroomBar shows them): Project Info says what they share
+  const { data: jobBathrooms } = useQuery({
+    queryKey: ['bathroom-job', id],
+    queryFn: () => bathroomEstimateService.getBathrooms(id!),
+    enabled: !!id,
+  });
+  const multiBath = (jobBathrooms?.length ?? 0) > 1;
+
   // Cost Guide rows and scenario totals, computed from the live rate tables.
   const costGuide = useMemo(() => {
     const p = pricingInfo?.plumbing_rates ?? FALLBACK_PLUMBING_RATES;
@@ -229,7 +246,9 @@ const BathroomEstimateDetail: React.FC = () => {
     onSuccess: () => {
       unsavedRef.current = false;
       message.success('Saved');
-      queryClient.invalidateQueries({ queryKey: ['bathroom-estimate', id] });
+      // The house's facts go to the job's other bathrooms too
+      queryClient.invalidateQueries({ queryKey: ['bathroom-estimate'] });
+      queryClient.invalidateQueries({ queryKey: ['bathroom-job'] });
       queryClient.invalidateQueries({ queryKey: ['bathroom-layout-changes', id] });
     },
     onError: () => message.error('Save failed'),
@@ -238,9 +257,15 @@ const BathroomEstimateDetail: React.FC = () => {
   const calculateMutation = useMutation({
     mutationFn: (payload: BathroomEstimateUpdate) =>
       bathroomEstimateService.calculate(id!, payload),
-    onSuccess: () => {
+    onSuccess: (priced) => {
       unsavedRef.current = false;
       message.success('Calculated successfully');
+      queryClient.invalidateQueries({ queryKey: ['bathroom-job'] });
+      if (priced?.job_updated?.length) {
+        // Another bathroom's estimate on the job: its dumpster, permit or trip moved
+        message.info(`Also updated: ${priced.job_updated.join(', ')} (the job's shared costs)`, 6);
+        queryClient.invalidateQueries({ queryKey: ['bathroom-estimate'] });
+      }
       queryClient.invalidateQueries({ queryKey: ['bathroom-estimate', id] });
       // Job facts are shared, so the job's other estimates may have changed
       queryClient.invalidateQueries({ queryKey: ['bathroom-estimate-group'] });
@@ -345,22 +370,87 @@ const BathroomEstimateDetail: React.FC = () => {
   }, [form, calculateMutation]);
 
   // ── PDFs ──
-  // The plan as drawn, and on an option its 3D view too (drawn here, which takes a moment)
+  // The plan as its Sketch tab draws it (as saved), and on an option its 3D
+  // view too (drawn here, which takes a moment)
   const exportEstimatePdf = useCallback(async (opts: { show_breakdown_prices: boolean; show_signature: boolean }) => {
+    if (!estimate) return;
     const capture = (window as any).__beSketchCapture;
     const sketchImage = typeof capture === 'function' ? capture() : undefined;
-    const done = estimate?.kind === 'option' ? message.loading('Drawing the 3D view for the PDF…', 0) : undefined;
+    const done = message.loading(estimate.kind === 'option' ? 'Drawing the plan and the 3D view for the PDF…' : 'Making the PDF…', 0);
     try {
-      await bathroomEstimateService.exportPdf(id!, {
-        ...opts,
-        sketch_image: sketchImage,
-        render_image: await optionRender(estimate),
-        address: estimate?.property_address,
-      });
+      await exportEstimatePdfWithPictures(estimate, { ...opts, sketchImage });
+    } catch {
+      message.error('Could not make the PDF');
     } finally {
-      done?.();
+      done();
     }
-  }, [estimate, id]);
+  }, [estimate]);
+
+  // Allowance warnings first (each bathroom's, named, when several); then `run`
+  const validateThen = useCallback(async (ids: string[], names: Record<string, string>, run: () => void) => {
+    let warnings: string[] = [];
+    try {
+      const results = await Promise.all(ids.map((eid) => bathroomEstimateService.validateForExport(eid)));
+      warnings = results.flatMap((r, i) => r.warnings.map((w) =>
+        (ids.length > 1 && names[ids[i]] ? `${names[ids[i]]}: ${w}` : w)));
+    } catch {
+      run();
+      return;
+    }
+    if (!warnings.length) {
+      run();
+      return;
+    }
+    Modal.confirm({
+      title: 'Material Allowance Warnings',
+      content: (
+        <ul style={{ paddingLeft: 16, margin: '8px 0' }}>
+          {warnings.map((w, i) => <li key={i}>{w}</li>)}
+        </ul>
+      ),
+      okText: 'Export Anyway',
+      cancelText: 'Cancel',
+      onOk: run,
+    });
+  }, []);
+
+  // A job of several bathrooms: the PDF shows them all, or one on its own
+  const [pdfVariant, setPdfVariant] = useState<{ show_breakdown_prices: boolean; show_signature: boolean; label: string } | null>(null);
+  const pickBathrooms = !!estimate && !isCurrentLayout && !estimate.hidden_costs?.price_alone
+    && sharingBathrooms(jobBathrooms ?? []).length > 1;
+
+  const startPdf = useCallback((opts: { show_breakdown_prices: boolean; show_signature: boolean; label: string }) => {
+    if (pickBathrooms) {
+      setPdfVariant(opts);
+      return;
+    }
+    validateThen([id!], {}, () => {
+      exportEstimatePdf({ show_breakdown_prices: opts.show_breakdown_prices, show_signature: opts.show_signature });
+    });
+  }, [pickBathrooms, validateThen, id, exportEstimatePdf]);
+
+  const exportPickedBathrooms = useCallback(async (pick: PdfBathroomsPick) => {
+    const variant = pdfVariant;
+    if (!estimate || !variant) return;
+    setPdfVariant(null);
+    const capture = (window as any).__beSketchCapture;
+    const sketchImage = typeof capture === 'function' ? capture() : undefined;
+    validateThen(pick.estimateIds, pick.names, async () => {
+      const done = message.loading('Making the PDF…', 0);
+      try {
+        await exportBathroomsPdfWith3D(estimate, pick.estimateIds, {
+          show_breakdown_prices: variant.show_breakdown_prices,
+          show_signature: variant.show_signature,
+          sketchImage,
+          suffix: pick.mode === 'all' ? 'all_bathrooms' : pick.names[pick.estimateIds[0]],
+        });
+      } catch {
+        message.error('Could not make the PDF');
+      } finally {
+        done();
+      }
+    });
+  }, [estimate, pdfVariant, validateThen]);
 
   const exportProposal = useCallback(async () => {
     const done = message.loading('Drawing each estimate in 3D for the proposal…', 0);
@@ -548,6 +638,10 @@ const BathroomEstimateDetail: React.FC = () => {
     if (sync.toilet_spec) {
       updates.toilet_spec = { ...(current.toilet_spec || {}), ...sync.toilet_spec };
     }
+    // Decorative tile marked round the floor on the sketch
+    if (sync.floor_spec) {
+      updates.floor_spec = { ...(current.floor_spec || {}), ...sync.floor_spec };
+    }
     if (sync.electrical_spec || sync.sketch_lights) {
       const elec = { ...(current.electrical_spec || {}), ...(sync.electrical_spec || {}) };
       if (sync.sketch_lights) elec.lights = mergeFromSketch(current.electrical_spec?.lights, sync.sketch_lights);
@@ -563,6 +657,12 @@ const BathroomEstimateDetail: React.FC = () => {
       updates.accessories_spec = {
         ...(updates.accessories_spec ?? current.accessories_spec ?? {}),
         mirrors: mergeMirrorsFromSketch(current.accessories_spec?.mirrors, sync.sketch_mirrors),
+      };
+    }
+    if (sync.sketch_niches) {
+      updates.accessories_spec = {
+        ...(updates.accessories_spec ?? current.accessories_spec ?? {}),
+        niches: mergeFromSketch(current.accessories_spec?.niches, sync.sketch_niches),
       };
     }
     if (sync.walls_spec) {
@@ -719,53 +819,6 @@ const BathroomEstimateDetail: React.FC = () => {
     return { phase: Number(phase), label, total, count: items.length };
   }).filter(p => p.count > 0);
 
-  // ── PDF menu ──
-  // Each estimate PDF asks the backend which brands and models are still
-  // missing first, and lets the export go ahead anyway.
-  const pdfItem = (key: string, label: string, opts: { show_breakdown_prices: boolean; show_signature: boolean }) => ({
-    key,
-    label,
-    icon: <FilePdfOutlined />,
-    onClick: async () => {
-      const doExport = () => exportEstimatePdf(opts);
-      try {
-        const result = await bathroomEstimateService.validateForExport(id!);
-        if (result.warnings.length > 0) {
-          Modal.confirm({
-            title: 'Material allowance warnings',
-            content: (
-              <ul style={{ paddingLeft: 16, margin: '8px 0' }}>
-                {result.warnings.map((w: string, i: number) => <li key={i}>{w}</li>)}
-              </ul>
-            ),
-            okText: 'Export anyway',
-            cancelText: 'Cancel',
-            onOk: doExport,
-          });
-        } else {
-          doExport();
-        }
-      } catch { doExport(); }
-    },
-  });
-  const pdfItems = [
-    pdfItem('pdf-detailed', 'PDF - Detailed (with signature)', { show_breakdown_prices: true, show_signature: true }),
-    pdfItem('pdf-detailed-nosig', 'PDF - Detailed (no signature)', { show_breakdown_prices: true, show_signature: false }),
-    { type: 'divider' as const },
-    pdfItem('pdf-clean', 'PDF - Clean (with signature)', { show_breakdown_prices: false, show_signature: true }),
-    pdfItem('pdf-clean-nosig', 'PDF - Clean (no signature)', { show_breakdown_prices: false, show_signature: false }),
-    // The customer's side-by-side of the whole job; never for the carrier
-    ...((estimate?.group_members?.length ?? 0) > 1 ? [
-      { type: 'divider' as const },
-      {
-        key: 'pdf-proposal',
-        label: 'Customer proposal (all estimates)',
-        icon: <FilePdfOutlined />,
-        onClick: () => exportProposal(),
-      },
-    ] : []),
-  ];
-
   // ── To estimate ──
   // Into a Scopit estimate, from what was last calculated. The current
   // layout isn't priced, so it has nothing to send.
@@ -833,7 +886,38 @@ const BathroomEstimateDetail: React.FC = () => {
             <Dropdown
               trigger={isPhone ? ['click'] : undefined}
               disabled={estimate?.status === 'draft'}
-              menu={{ items: pdfItems }}
+              menu={{
+                items: [
+                  ...([
+                    { key: 'pdf-detailed', label: 'PDF - Detailed (with signature)', variant: 'Detailed, with signature', show_breakdown_prices: true, show_signature: true },
+                    { key: 'pdf-detailed-nosig', label: 'PDF - Detailed (no signature)', variant: 'Detailed, no signature', show_breakdown_prices: true, show_signature: false },
+                    { key: 'pdf-clean', label: 'PDF - Clean (with signature)', variant: 'Clean, with signature', show_breakdown_prices: false, show_signature: true },
+                    { key: 'pdf-clean-nosig', label: 'PDF - Clean (no signature)', variant: 'Clean, no signature', show_breakdown_prices: false, show_signature: false },
+                  ].flatMap((v, i) => [
+                    ...(i === 2 ? [{ type: 'divider' as const }] : []),
+                    {
+                      key: v.key,
+                      label: v.label,
+                      icon: <FilePdfOutlined />,
+                      onClick: () => startPdf({
+                        show_breakdown_prices: v.show_breakdown_prices,
+                        show_signature: v.show_signature,
+                        label: v.variant,
+                      }),
+                    },
+                  ])),
+                  // The customer's side-by-side of the whole job; never for the carrier
+                  ...((estimate?.group_members?.length ?? 0) > 1 ? [
+                    { type: 'divider' as const },
+                    {
+                      key: 'pdf-proposal',
+                      label: 'Customer proposal (all estimates)',
+                      icon: <FilePdfOutlined />,
+                      onClick: () => exportProposal(),
+                    },
+                  ] : []),
+                ],
+              }}
             >
               <Button icon={<FilePdfOutlined />} aria-label={isPhone ? 'PDF' : undefined}>
                 {!isPhone && <>PDF <DownOutlined /></>}
@@ -854,7 +938,7 @@ const BathroomEstimateDetail: React.FC = () => {
               <Button
                 icon={<CopyOutlined />}
                 onClick={() => cloneMutation.mutate()}
-                title="Copy this estimate into a new job, e.g. another bathroom"
+                title="Copy this bathroom as another one (at this address or claim, another bathroom of this job)"
               >
                 Clone
               </Button>
@@ -900,6 +984,15 @@ const BathroomEstimateDetail: React.FC = () => {
 
       {estimate && (
         <>
+          <BEBathroomBar estimate={estimate} onOpen={openMember} guardUnsaved={guardUnsaved} />
+          <BEPdfBathroomsModal
+            open={!!pdfVariant}
+            variant={pdfVariant?.label ?? ''}
+            estimateId={estimate.id}
+            bathrooms={jobBathrooms ?? []}
+            onCancel={() => setPdfVariant(null)}
+            onExport={exportPickedBathrooms}
+          />
           <BEGroupBar
             estimate={estimate}
             onOpen={openMember}
@@ -990,6 +1083,12 @@ const BathroomEstimateDetail: React.FC = () => {
             label: 'Project Info',
             children: (
               <Card className="be-tab-card">
+                {multiBath && (
+                  <Text type="secondary" style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>
+                    Customer, claim and property are the house&rsquo;s: changed here, they change on
+                    every bathroom of this job. The bathroom&rsquo;s type and size are its own.
+                  </Text>
+                )}
                 {/* Customer & claim: shared by every estimate of the job */}
                 <Divider orientation="left">Customer &amp; Claim</Divider>
                 <Row gutter={16}>
@@ -1045,6 +1144,7 @@ const BathroomEstimateDetail: React.FC = () => {
                       {/* The rates are set for MD / VA / DC; any state can be typed */}
                       <AutoComplete
                         maxLength={5}
+                        onKeyDown={keepTextOnEscape}
                         options={['MD', 'VA', 'DC'].map((v) => ({ value: v }))}
                         filterOption={(input, option) => (option?.value ?? '').toUpperCase().startsWith(input.toUpperCase())}
                       />
@@ -1065,9 +1165,13 @@ const BathroomEstimateDetail: React.FC = () => {
                       <InputNumber style={{ width: '100%' }} min={1800} max={2030} />
                     </Form.Item>
                   </Col>
+                </Row>
+                <Divider orientation="left">This bathroom</Divider>
+                <Row gutter={16}>
                   <Col xs={12} sm={12} md={6}>
-                    <Form.Item label="Bathroom Type" name="designation">
-                      <Select options={selectOpts(pricingInfo?.designations)} allowClear />
+                    <Form.Item label="Bathroom" name="designation"
+                      tooltip="Pick a type, or type a name of its own (e.g. Basement bath): it names the bathroom on the job, the PDF and the rebuild estimate">
+                      <BathroomTypeSelect aria-label="Bathroom type or name" />
                     </Form.Item>
                   </Col>
                   <Col xs={12} sm={12} md={6}>
@@ -1076,7 +1180,6 @@ const BathroomEstimateDetail: React.FC = () => {
                     </Form.Item>
                   </Col>
                 </Row>
-                <Divider orientation="left">Dimensions</Divider>
                 <Row gutter={16}>
                   <Col xs={12} sm={8} md={4}>
                     <Form.Item label="Length (ft)" name="length_ft">
@@ -1120,7 +1223,7 @@ const BathroomEstimateDetail: React.FC = () => {
                         {allRooms.map((r: any) => {
                           const name = (r.name || r.roomType || 'Room').replace(/_/g, ' ');
                           const fl = Math.round((r.netFloorAreaSF || r.floorAreaSF || 0) * 10) / 10;
-                          const wl = Math.round((r.wallAreaSF || 0) * 10) / 10;
+                          const wl = Math.round(roomWallAreaSF(r.perimeterLF, r.heightInches) * 10) / 10;
                           const isPrimary = r.id === primary?.id;
                           return (
                             <div key={r.id} style={{ color: isPrimary ? '#262626' : '#595959' }}>
@@ -1294,13 +1397,19 @@ const BathroomEstimateDetail: React.FC = () => {
                   <Col xs={24} lg={12}>
                     <Text strong style={{ display: 'block', marginBottom: 4 }}>Lights</Text>
                     <Form.Item name={['electrical_spec', 'lights']} noStyle>
-                      <BEFixtureRows kinds={LIGHT_KINDS} noun="light" />
+                      <BEFixtureRows kinds={LIGHT_KINDS} noun="light" locations={LIGHT_LOCATIONS} />
                     </Form.Item>
                   </Col>
                   <Col xs={24} lg={12}>
                     <Text strong style={{ display: 'block', marginBottom: 4 }}>Wall cabinets</Text>
                     <Form.Item name={['accessories_spec', 'cabinets']} noStyle>
                       <BEFixtureRows kinds={CABINET_KINDS} noun="cabinet" typeWidth={250} />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} lg={12}>
+                    <Text strong style={{ display: 'block', marginBottom: 4 }}>Wall niches</Text>
+                    <Form.Item name={['accessories_spec', 'niches']} noStyle>
+                      <BEFixtureRows kinds={NICHE_KINDS} noun="niche" typeWidth={200} actions={false} sized={NICHE_DEFAULT_SIZE} />
                     </Form.Item>
                   </Col>
                 </Row>
@@ -1547,6 +1656,23 @@ const BathroomEstimateDetail: React.FC = () => {
                           <Select options={selectOpts(pricingInfo?.shower_types)} allowClear />
                         </Form.Item>
                       </Col>
+                      <Col xs={12} sm={12} md={4}>
+                        <Form.Item
+                          label="Floor"
+                          name={['shower_spec', 'floor_type']}
+                          tooltip="A pan (a fiberglass or acrylic base) takes the place of the floor tile, mud bed, liner and tiled curb. The sketch sets it."
+                          getValueProps={(v?: string) => ({ value: v || 'tile' })}
+                        >
+                          <Select
+                            aria-label="Shower floor type"
+                            options={[
+                              { value: 'tile', label: 'Tile' },
+                              { value: 'fiberglass_pan', label: 'Fiberglass pan' },
+                              { value: 'acrylic_pan', label: 'Acrylic pan' },
+                            ]}
+                          />
+                        </Form.Item>
+                      </Col>
                       <Col xs={12} sm={12} md={6}>
                         <Form.Item label="Door Type" name={['shower_spec', 'door_type']}>
                           <Select options={selectOpts(pricingInfo?.shower_door_types)} allowClear />
@@ -1673,6 +1799,7 @@ const BathroomEstimateDetail: React.FC = () => {
                         </Form.Item>
                       </Col>
                     </Row>
+                    <BEDecorativeTileFields surface="shower" />
                   </Panel>
                   <Panel header="Bathtub" key="bathtub">
                     <Row gutter={16}>
@@ -1719,6 +1846,112 @@ const BathroomEstimateDetail: React.FC = () => {
                         </Col>
                       ))}
                     </Row>
+                    <Form.Item noStyle shouldUpdate={(prev, cur) =>
+                      prev?.bathtub_spec?.glass_panel_action !== cur?.bathtub_spec?.glass_panel_action
+                    }>
+                      {() => {
+                        const glass = form.getFieldValue(['bathtub_spec', 'glass_panel_action']) || 'none';
+                        return (
+                          <Row gutter={16} align="bottom">
+                            <Col xs={24} sm={12} md={8}>
+                              <Form.Item label="Glass Panel" name={['bathtub_spec', 'glass_panel_action']}
+                                tooltip="A fixed glass panel over part of the tub (a splash screen, not a door)"
+                                getValueProps={(v?: string) => ({ value: v || 'none' })}>
+                                <Radio.Group>
+                                  <Radio.Button value="none">None</Radio.Button>
+                                  <Radio.Button value="detach_reset">D&R</Radio.Button>
+                                  <Radio.Button value="replace">R&R</Radio.Button>
+                                </Radio.Group>
+                              </Form.Item>
+                            </Col>
+                            {glass !== 'none' && (
+                              <>
+                                <Col xs={12} sm={6} md={4}>
+                                  <Form.Item label="Width" name={['bathtub_spec', 'glass_panel_width_in']}>
+                                    <InputNumber style={{ width: '100%' }} min={12} max={72} placeholder="30" addonAfter="in" />
+                                  </Form.Item>
+                                </Col>
+                                <Col xs={12} sm={6} md={4}>
+                                  <Form.Item label="Height" name={['bathtub_spec', 'glass_panel_height_in']}>
+                                    <InputNumber style={{ width: '100%' }} min={12} max={96} placeholder="58" addonAfter="in" />
+                                  </Form.Item>
+                                </Col>
+                                {glass === 'replace' && (
+                                  <Col xs={12} sm={6} md={4}>
+                                    <Form.Item name={['bathtub_spec', 'glass_panel_frosted']} valuePropName="checked">
+                                      <Checkbox>Frosted Glass</Checkbox>
+                                    </Form.Item>
+                                  </Col>
+                                )}
+                              </>
+                            )}
+                          </Row>
+                        );
+                      }}
+                    </Form.Item>
+                    <Form.Item noStyle shouldUpdate={(prev, cur) =>
+                      prev?.bathtub_spec?.glass_door_action !== cur?.bathtub_spec?.glass_door_action ||
+                      prev?.bathtub_spec?.glass_door_frameless !== cur?.bathtub_spec?.glass_door_frameless
+                    }>
+                      {() => {
+                        const doors = form.getFieldValue(['bathtub_spec', 'glass_door_action']) || 'none';
+                        const frameless = !!form.getFieldValue(['bathtub_spec', 'glass_door_frameless']);
+                        return (
+                          <Row gutter={16} align="bottom">
+                            <Col xs={24} sm={12} md={8}>
+                              <Form.Item label="Sliding Doors" name={['bathtub_spec', 'glass_door_action']}
+                                tooltip="Sliding glass doors across the tub, in place of a curtain"
+                                getValueProps={(v?: string) => ({ value: v || 'none' })}>
+                                <Radio.Group onChange={(e) => {
+                                  // Doors take the curtain's place
+                                  if (e.target.value !== 'none') form.setFieldValue(['bathtub_spec', 'curtain_rod'], false);
+                                }}>
+                                  <Radio.Button value="none">None</Radio.Button>
+                                  <Radio.Button value="detach_reset">D&R</Radio.Button>
+                                  <Radio.Button value="replace">R&R</Radio.Button>
+                                </Radio.Group>
+                              </Form.Item>
+                            </Col>
+                            {doors !== 'none' && (
+                              <>
+                                <Col xs={24} sm={12} md={6}>
+                                  <Form.Item label="Frame" name={['bathtub_spec', 'glass_door_frameless']}
+                                    getValueProps={(v?: boolean) => ({ value: v ? 'frameless' : 'framed' })}
+                                    getValueFromEvent={(e) => e.target.value === 'frameless'}>
+                                    <Radio.Group>
+                                      <Radio.Button value="framed">Framed</Radio.Button>
+                                      <Radio.Button value="frameless">Frameless</Radio.Button>
+                                    </Radio.Group>
+                                  </Form.Item>
+                                </Col>
+                                {!frameless && doors === 'replace' && (
+                                  <Col xs={24} sm={12} md={8}>
+                                    <Form.Item label="Grade" name={['bathtub_spec', 'glass_door_grade']}
+                                      getValueProps={(v?: string) => ({ value: v || 'mid' })}>
+                                      <Select options={TUB_DOOR_GRADES} />
+                                    </Form.Item>
+                                  </Col>
+                                )}
+                                {frameless && (
+                                  <>
+                                    <Col xs={12} sm={6} md={4}>
+                                      <Form.Item label="Width" name={['bathtub_spec', 'glass_door_width_in']}>
+                                        <InputNumber style={{ width: '100%' }} min={24} max={96} placeholder="60" addonAfter="in" />
+                                      </Form.Item>
+                                    </Col>
+                                    <Col xs={12} sm={6} md={4}>
+                                      <Form.Item label="Height" name={['bathtub_spec', 'glass_door_height_in']}>
+                                        <InputNumber style={{ width: '100%' }} min={24} max={96} placeholder="58" addonAfter="in" />
+                                      </Form.Item>
+                                    </Col>
+                                  </>
+                                )}
+                              </>
+                            )}
+                          </Row>
+                        );
+                      }}
+                    </Form.Item>
                     <Form.Item noStyle shouldUpdate={(prev, cur) =>
                       prev?.bathtub_spec?.type !== cur?.bathtub_spec?.type ||
                       prev?.bathtub_spec?.surround_tile !== cur?.bathtub_spec?.surround_tile
@@ -1800,6 +2033,7 @@ const BathroomEstimateDetail: React.FC = () => {
                                   </Form.Item>
                                 </Col>
                               </Row>
+                              <BEDecorativeTileFields surface="tub_surround" />
                           </div>
                         </>
                       )}
@@ -1853,8 +2087,18 @@ const BathroomEstimateDetail: React.FC = () => {
                                   {isCabinet && (
                                     <>
                                       <Col xs={12} sm={8} md={4}>
-                                        <Form.Item label="Width" {...restField} name={[name, 'width']}>
-                                          <Select options={numOpts(pricingInfo?.vanity_widths)} allowClear />
+                                        <Form.Item label="Width" {...restField} name={[name, 'width']} tooltip="Any width, one sink or two: a long vanity is priced past 72&quot; by the inch">
+                                          <InputNumber aria-label="Vanity width, inches" min={12} max={192} suffix={'"'} style={{ width: '100%' }} />
+                                        </Form.Item>
+                                      </Col>
+                                      <Col xs={12} sm={8} md={4}>
+                                        <Form.Item
+                                          label="Knee space"
+                                          {...restField}
+                                          name={[name, 'knee_space_in']}
+                                          tooltip="Open under the top, no cabinet (a makeup area): the cabinet is priced for the rest of the width, the top for all of it"
+                                        >
+                                          <InputNumber aria-label="Vanity knee space, inches" min={0} max={180} suffix={'"'} placeholder="None" style={{ width: '100%' }} />
                                         </Form.Item>
                                       </Col>
                                       <Col xs={12} sm={8} md={4}>
@@ -1959,6 +2203,11 @@ const BathroomEstimateDetail: React.FC = () => {
                         </Form.Item>
                       </Col>
                     </Row>
+                    {/* A plank floor has no decorative tile */}
+                    <Form.Item noStyle shouldUpdate={(prev, cur) => prev?.floor_spec?.material !== cur?.floor_spec?.material}>
+                      {({ getFieldValue }) => getFieldValue(['floor_spec', 'material']) !== 'lvt_spc'
+                        && <BEDecorativeTileFields surface="floor" />}
+                    </Form.Item>
                   </Panel>
                   <Panel header="Walls & Paint / Tile" key="walls">
                     <Form.Item noStyle shouldUpdate={(prev, cur) =>
@@ -2010,8 +2259,26 @@ const BathroomEstimateDetail: React.FC = () => {
                         </Form.Item>
                       </Col>
                       <Col xs={12} sm={6} md={3}>
-                        <Form.Item label="Door Trim" name={['walls_spec', 'door_trim_count']}>
+                        <Form.Item label="Doors" name={['walls_spec', 'door_trim_count']}
+                          tooltip="Doors and openings whose trim is done, one side each. The sketch counts them.">
                           <InputNumber style={{ width: '100%' }} min={0} max={10} placeholder="0" />
+                        </Form.Item>
+                      </Col>
+                      <Col xs={12} sm={6} md={3}>
+                        <Form.Item label="Of them double" name={['walls_spec', 'door_trim_double_count']}
+                          tooltip="Pairs of doors among them: a double door's trim and jamb are painted at Xactimate's large rate. The sketch counts them.">
+                          <InputNumber aria-label="Double doors" style={{ width: '100%' }} min={0} max={10} placeholder="0" />
+                        </Form.Item>
+                      </Col>
+                      <Col xs={12} sm={8} md={5}>
+                        <Form.Item label="Door Trim" name={['walls_spec', 'door_trim_action']}
+                          tooltip="New casing put up and painted, or the trim painted only. Bath paint is always moisture-resistant."
+                          getValueProps={(v?: string) => ({ value: v || 'replace' })}>
+                          <Select options={[
+                            { value: 'replace', label: 'Install & paint' },
+                            { value: 'paint', label: 'Paint only' },
+                            { value: 'none', label: 'None' },
+                          ]} />
                         </Form.Item>
                       </Col>
                       <Col xs={12} sm={6} md={3}>
@@ -2040,8 +2307,9 @@ const BathroomEstimateDetail: React.FC = () => {
                             {showPaint && (
                               <Row gutter={16} style={{ marginBottom: 8 }}>
                                 <Col xs={12} sm={12} md={6}>
-                                  <Form.Item label="Paint Grade" name={['walls_spec', 'paint_grade']}>
-                                    <Select options={selectOpts(pricingInfo?.paint_grades)} allowClear />
+                                  <Form.Item label="Paint Grade" name={['walls_spec', 'paint_grade']}
+                                    tooltip="Bathroom paint is always moisture-resistant; the grade goes on top">
+                                    <Select options={selectOpts(pricingInfo?.paint_grades)} allowClear placeholder="Mid (moisture-resistant)" />
                                   </Form.Item>
                                 </Col>
                                 {finish === 'paint_and_tile' && (
@@ -2079,6 +2347,7 @@ const BathroomEstimateDetail: React.FC = () => {
                                 </Col>
                               </Row>
                             )}
+                            {showTile && <BEDecorativeTileFields surface="walls" />}
                           </>
                         );
                       }}
@@ -2316,6 +2585,8 @@ const BathroomEstimateDetail: React.FC = () => {
                       prev?.shower_spec?.width_in !== cur?.shower_spec?.width_in ||
                       prev?.shower_spec?.depth_in !== cur?.shower_spec?.depth_in ||
                       prev?.shower_spec?.tile_height_in !== cur?.shower_spec?.tile_height_in ||
+                      prev?.shower_spec?.front_tiled !== cur?.shower_spec?.front_tiled ||
+                      prev?.shower_spec?.front_opening_in !== cur?.shower_spec?.front_opening_in ||
                       prev?.bathtub_spec?.surround_tile_sf !== cur?.bathtub_spec?.surround_tile_sf ||
                       prev?.bathtub_spec?.surround_tile !== cur?.bathtub_spec?.surround_tile ||
                       prev?.replace_shower !== cur?.replace_shower ||
@@ -2337,6 +2608,8 @@ const BathroomEstimateDetail: React.FC = () => {
                             const sd = vals.shower_spec?.depth_in || 0;
                             const sh = vals.shower_spec?.tile_height_in || 0;
                             if (sw && sd && sh) wetSF += (sw + 2 * sd) * sh / 144;
+                            // A shower room's door side, when it's one of the tiled walls
+                            wetSF += showerRoomFrontSF(vals.shower_spec);
                           }
                         }
                         if (vals.bathtub_spec?.surround_tile) {
@@ -2656,7 +2929,16 @@ const BathroomEstimateDetail: React.FC = () => {
                     </Row>
                     <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 4 }}>
                       Dumpster, floor protection, caulking, and final clean are always included in the estimate.
+                      With other bathrooms on the job, one of them has the dumpster, permit, trip and lead RRP for all.
                     </Text>
+                    <Form.Item name={['hidden_costs', 'price_alone']} valuePropName="checked" style={{ margin: '8px 0 0' }}>
+                      <Checkbox>
+                        Price on its own{' '}
+                        <Tooltip title="Not one of this job's bathrooms (a copy, or a second try at the same bathroom): it keeps its own dumpster, permit and trip, and the job's other bathrooms leave it out.">
+                          <QuestionCircleOutlined style={{ color: 'var(--color-neutral-500)' }} />
+                        </Tooltip>
+                      </Checkbox>
+                    </Form.Item>
                   </Panel>
                   <Panel header="Overview & O&P" key="overview">
                     <Row gutter={16}>
@@ -2766,6 +3048,17 @@ const BathroomEstimateDetail: React.FC = () => {
             label: `Result${estimate?.total ? ` ($${Math.round(estimate.total).toLocaleString('en-US')})` : ''}`,
             children: (
               <Card className="be-tab-card">
+                {estimate?.job && (
+                  <Alert
+                    type="info"
+                    showIcon
+                    style={{ marginBottom: 12 }}
+                    message={`${estimate.job.this}: one of ${estimate.job.bathrooms.length} bathrooms on this job (${estimate.job.bathrooms.join(', ')})`}
+                    description={estimate.job.carries
+                      ? 'This estimate has the dumpster (sized for every bathroom), permit, trip and lead RRP for the whole job.'
+                      : `The ${estimate.job.carrier} estimate has the dumpster, permit, trip and lead RRP for the whole job; this one leaves them off.`}
+                  />
+                )}
                 {estimate?.kind === 'option' && (
                   <BELayoutChanges
                     estimateId={estimate.id}

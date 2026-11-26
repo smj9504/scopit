@@ -69,6 +69,13 @@ PRICE_TABLES = [
     TableSpec(
         "SHOWER_PAN_COSTS", "Custom Tile Shower", kind=MIXED, share=_SUBSTRATE,
     ),
+    TableSpec(
+        "SHOWER_BASE", "Custom Tile Shower", kind=MIXED, title="Shower base (pan)",
+        kinds={"material": MATERIAL, "install": LABOR},
+        units={"material": "EA", "install": "EA"},
+        labels={"material": "Fiberglass / acrylic base + drain, 36\" x 36\"", "install": "Base install"},
+        note="A pan floor under a tiled shower: a bigger base's material by its area over 9 SF.",
+    ),
     # ── Tile ──
     TableSpec("TILE_MATERIAL_RATES", "Tile", kind=MATERIAL, unit="SF",
               labels={"lvt_spc": "LVT / SPC"}, note="Tile material per SF, before waste."),
@@ -77,6 +84,16 @@ PRICE_TABLES = [
     TableSpec("TILE_EXTRAS", "Tile", kind=MIXED, share=_TILE, skip=("waste_factor",)),
     TableSpec("TILE_BASEBOARD_PRICES", "Tile", kind=MIXED, share=_TILE, unit="LF",
               note="Tile base per LF, material and labor."),
+    TableSpec("DECORATIVE_TILE", "Tile", kind=MIXED, share=_TILE, title="Decorative",
+              labels={"border_per_lf": "Border / listello", "insert_each": "Accent insert"},
+              note="On top of the field tile: a border strip per LF, an insert each."),
+    TableSpec("WALL_NICHE_PRICES", "Tile", kind=MIXED, share=_TILE, title="Wall niches",
+              units={"tile": "EA", "foam_insert": "EA", "drywall_build": "EA", "paint": "EA"},
+              shares={"drywall_build": _FINISH, "paint": _FINISH},
+              labels={"tile": "Tile a niche (tile, trim & labor)", "foam_insert": "Foam niche insert, set & sealed",
+                      "drywall_build": "Drywall niche, framed & finished", "paint": "Paint a niche"},
+              note="Each 12″ × 12″ niche (Xactimate's: 4 LF of edge); a bigger one is priced at its edge over 4 LF. "
+                   "A tiled one is the tile (plus the foam insert if it's one); a drywall one is built and painted."),
     # ── Bathtub ──
     TableSpec("BATHTUB_PRICES", "Bathtub", kind=MATERIAL),
     TableSpec("BATHTUB_INSTALL", "Bathtub", kind=LABOR),
@@ -87,6 +104,27 @@ PRICE_TABLES = [
     ),
     TableSpec("TUB_FAUCET_PRICES", "Bathtub", kind=MATERIAL,
               note="Faucet material; its labor is Plumbing · Tub faucet install."),
+    TableSpec(
+        "TUB_GLASS_PANEL", "Bathtub", kind=MIXED, share=0.58, title="Glass panel",
+        kinds={"frosted_per_sf": MATERIAL, "detach_reset_per_sf": LABOR, "minimum": LABOR},
+        labels={"replace_per_sf": "New, per SF", "frosted_per_sf": "Frosted glass, per SF",
+                "detach_reset_per_sf": "Detach & reset, per SF", "minimum": "Minimum charge"},
+        units={"minimum": "EA"},
+        note="A fixed glass panel on the tub, per SF of glass; never under the minimum.",
+    ),
+    TableSpec(
+        "TUB_GLASS_DOORS", "Bathtub", kind=MIXED, share=0.58, title="Sliding doors",
+        kinds={"detach_reset": LABOR, "frameless_detach_reset_per_sf": LABOR},
+        labels={"standard": "Framed set, standard (chrome)",
+                "mid": "Framed set, chrome with obscure glass",
+                "high": "Framed set, bronze or brass",
+                "premium": "Framed set, bronze or brass with frosted or mirrored glass",
+                "frameless_per_sf": "Frameless, per SF",
+                "detach_reset": "Framed set, detach & reset",
+                "frameless_detach_reset_per_sf": "Frameless, detach & reset, per SF"},
+        note="Sliding glass doors across the tub; replacing takes the old set out. "
+             "Frameless never under the glass panel's minimum.",
+    ),
     # ── Shower ──
     TableSpec("SHOWER_DOOR_PRICES", "Shower Door", kind=MATERIAL, size_format='{}" opening',
               labels={"any": "Any size"}),
@@ -139,8 +177,17 @@ PRICE_TABLES = [
               kinds={"flange_repair": MIXED}, shares={"flange_repair": _PLUMBING}),
     # ── Paint, trim, accessories ──
     TableSpec("PAINT_RATES", "Paint & Trim", kind=MIXED, share=_FINISH,
+              labels={"quarter_round_per_lf": "Quarter round - seal & paint"},
               note="Mid grade; the paint grade and bath-paint premium multiply it."),
     TableSpec("PAINT_PREP", "Paint & Trim", kind=MIXED, share=_FINISH),
+    TableSpec(
+        "DOOR_TRIM", "Paint & Trim", kind=MIXED, share=_FINISH, title="Door trim",
+        units={"paint_per_side": "EA", "paint_per_side_large": "EA"},
+        labels={"casing_per_lf": "Casing, remove & install new, per LF",
+                "paint_per_side": "Trim & jamb paint, per side",
+                "paint_per_side_large": "Trim & jamb paint, double door, per side"},
+        note="One side of a door or window; the paint grade and bath-paint premium multiply the paint.",
+    ),
     TableSpec("BASEBOARD_PRICES", "Paint & Trim", kind=MIXED, share=_FINISH, unit="LF"),
     TableSpec("QUARTER_ROUND_PRICES", "Paint & Trim", kind=MIXED, share=_FINISH, unit="LF"),
     TableSpec("ACCESSORY_PRICES", "Accessories", kind=MIXED, share=_ACCESSORY,

@@ -8,12 +8,14 @@
 
 import * as THREE from 'three';
 import type { BathroomLooks, BathroomModel, FixtureSolid, Pt, TileLook, WallOpeningSolid, WallSolid } from './bathroom3dModel';
+import { vanityLayout } from './utils/vanityLayout';
+import { tubDeckBySide } from './utils/tubDeck';
 import type { TileTextureCache } from './bathroom3dTextures';
 import { MIRROR_HEIGHT_IN, SHOWER_DOOR_HEIGHT_IN, SOFFIT_BOTTOM_IN } from '@/types/bathroomSketch';
 import { DEFAULT_BAR_BULBS, cabinetKind, lightKindOf } from '../fixtureRows';
-import { drainOf, faucetEdge, faucetOf, type Edge } from './utils/plumbingPoints';
-import { getShowerUnitPolygon, showerDoorPosition, showerDoorSpan, showerFrontPanels } from './utils/beGeometry';
-import { subtractRects, type FaceRect } from './utils/wallFinish';
+import { drainOf, faucetEdge, faucetOf, tubGlassPanelSide, type Edge } from './utils/plumbingPoints';
+import { getShowerUnitPolygon, showerDoorPosition, showerDoorSpan, showerDoorWidthIn, showerFrontPanels } from './utils/beGeometry';
+import { openingDoorPosition, subtractRects, type FaceRect } from './utils/wallFinish';
 
 const COLORS = {
   ground: '#e9e6df',
@@ -173,6 +175,14 @@ function facePanel(r: FaceRect, z: number, material: THREE.Material, repeat?: [n
   return new THREE.Mesh(geometry, material);
 }
 
+/** facePanel turned to face -z: the wall's face away from its room. */
+function backFacePanel(r: FaceRect, z: number, material: THREE.Material, repeat?: [number, number]): THREE.Mesh {
+  const mesh = facePanel(r, z, material, repeat);
+  mesh.geometry.setIndex([0, 2, 1, 0, 3, 2]);
+  mesh.geometry.computeVertexNormals();
+  return mesh;
+}
+
 function tileMaterial(look: TileLook, textures: TileTextureCache): { material: THREE.MeshStandardMaterial; repeat: [number, number] } {
   const { texture, repeatIn } = textures.get(look);
   return { material: mat('#ffffff', { map: texture, roughness: look.roughness }), repeat: repeatIn };
@@ -202,22 +212,32 @@ function wallFrame(w: WallSolid) {
   return { a, b, flip, mirror };
 }
 
+/** Decorative border tile: a warm accent against the field tile */
+const BORDER_COLOR = '#a0784c';
+
 function buildOpening(
   o: WallOpeningSolid,
   flip: boolean,
   thick: number,
   roomSide: boolean,
   add: (obj: THREE.Object3D) => void,
-  m: { trim: THREE.MeshStandardMaterial; door: THREE.MeshStandardMaterial; glass: THREE.MeshStandardMaterial; metal: THREE.MeshStandardMaterial },
+  m: {
+    trim: THREE.MeshStandardMaterial; door: THREE.MeshStandardMaterial; glass: THREE.MeshStandardMaterial;
+    metal: THREE.MeshStandardMaterial; showerTile: THREE.MeshStandardMaterial;
+  },
 ) {
+  // A shower's glass front: no wall there, nothing to line or case
+  if (o.kind === 'open') return;
   const { x0, x1, y0, y1 } = o.rect;
   const w = x1 - x0;
   const h = y1 - y0;
-  // Jambs and head lining the opening, and casing on the room side
-  add(boxAt(0.75, h, thick, m.trim, x0 + 0.375, y0 + h / 2, -thick / 2));
-  add(boxAt(0.75, h, thick, m.trim, x1 - 0.375, y0 + h / 2, -thick / 2));
-  add(boxAt(w, 0.75, thick, m.trim, x0 + w / 2, y1 - 0.375, -thick / 2));
-  if (roomSide) {
+  // Jambs and head lining the opening, and casing on the room side; a tiled
+  // shower room's entry is tiled round instead, and not cased
+  const lining = o.tiledRound ? m.showerTile : m.trim;
+  add(boxAt(0.75, h, thick, lining, x0 + 0.375, y0 + h / 2, -thick / 2));
+  add(boxAt(0.75, h, thick, lining, x1 - 0.375, y0 + h / 2, -thick / 2));
+  add(boxAt(w, 0.75, thick, lining, x0 + w / 2, y1 - 0.375, -thick / 2));
+  if (roomSide && !o.tiledRound) {
     add(boxAt(2.5, h + 2.5, 0.75, m.trim, x0 - 1.25, y0 + (h + 2.5) / 2, 0.375));
     add(boxAt(2.5, h + 2.5, 0.75, m.trim, x1 + 1.25, y0 + (h + 2.5) / 2, 0.375));
     add(boxAt(w + 5, 2.5, 0.75, m.trim, x0 + w / 2, y1 + 1.25, 0.375));
@@ -230,20 +250,31 @@ function buildOpening(
     return;
   }
 
-  // The door, open into the side its plan symbol swings to
+  // An opening with no door: its jambs and casing only
+  if (o.noSlab) return;
+
+  // The door, open into the side its plan symbol swings to; a pair, a leaf
+  // hinged at each jamb, both open the same way
   const hingeAtStart = flip ? !o.hingeAtStart : o.hingeAtStart;
-  const leafW = w - 1.75;
   const leafH = h - 1;
   const side = o.swingsIn ? 1 : -1;
-  const pivot = new THREE.Group();
-  pivot.position.set(hingeAtStart ? x0 + 0.875 : x1 - 0.875, y0, o.swingsIn ? 0 : -thick);
-  const dir = hingeAtStart ? 1 : -1;
-  const leaf = boxAt(leafW, leafH, 1.375, m.door, (dir * leafW) / 2, leafH / 2, side * 0.7);
-  pivot.add(leaf);
-  pivot.add(post(0.45, 0.4, m.metal, dir * (leafW - 2.5), 36, side * 2.4));
-  pivot.add(boxAt(4, 0.6, 0.6, m.metal, dir * (leafW - 4), 36.2, side * 2.6));
-  pivot.rotation.y = -dir * side * OPEN_DOOR_RAD;
-  add(pivot);
+  const hangLeaf = (atStart: boolean, leafW: number) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(atStart ? x0 + 0.875 : x1 - 0.875, y0, o.swingsIn ? 0 : -thick);
+    const dir = atStart ? 1 : -1;
+    pivot.add(boxAt(leafW, leafH, 1.375, m.door, (dir * leafW) / 2, leafH / 2, side * 0.7));
+    pivot.add(post(0.45, 0.4, m.metal, dir * (leafW - 2.5), 36, side * 2.4));
+    pivot.add(boxAt(4, 0.6, 0.6, m.metal, dir * (leafW - 4), 36.2, side * 2.6));
+    pivot.rotation.y = -dir * side * OPEN_DOOR_RAD;
+    add(pivot);
+  };
+  if (o.double) {
+    const leafW = (w - 1.75) / 2 - 0.125;
+    hangLeaf(true, leafW);
+    hangLeaf(false, leafW);
+  } else {
+    hangLeaf(hingeAtStart, w - 1.75);
+  }
 }
 
 function buildWall(
@@ -273,11 +304,51 @@ function buildWall(
     add(boxAt(p.x1 - p.x0, p.y1 - p.y0, T, paint, (p.x0 + p.x1) / 2, (p.y0 + p.y1) / 2, bodyZ));
   }
 
+  // Niches: the wall left behind each one, its back and sides lined with the
+  // tile round it (the shower's, the tub surround's or the wall's) or painted.
+  // One in the far face (a shower room off the bathroom) is the same turned round.
+  const roomFace = bodyZ + T / 2;
+  const backFace = bodyZ - T / 2;
+  for (const n of w.niches) {
+    const r = mirror(n.rect);
+    const nw = r.x1 - r.x0;
+    const nh = r.y1 - r.y0;
+    const cx = (r.x0 + r.x1) / 2;
+    const cy = (r.y0 + r.y1) / 2;
+    const d = n.depthIn;
+    const rest = T - d;
+    const inRoomFace = n.face !== 'back';
+    // From the face it's in, into the wall
+    const face = inRoomFace ? roomFace : backFace;
+    const into = inRoomFace ? -1 : 1;
+    if (rest > 0.01) add(boxAt(nw, nh, rest, paint, cx, cy, face + into * (d + rest / 2)));
+    const look = n.lining === 'shower' ? looks.showerTile : n.lining === 'tub' ? looks.surroundTile : looks.wallTile;
+    let back: { material: THREE.MeshStandardMaterial; repeat?: [number, number] } = { material: paint };
+    let sides: THREE.MeshStandardMaterial = paint;
+    if (n.lining !== 'paint') {
+      back = tileMaterial(look, textures);
+      own(back.material);
+      sides = own(mat(look.color, { roughness: look.roughness }));
+    }
+    const backZ = face + into * (d - 0.02);
+    add(inRoomFace ? facePanel(r, backZ, back.material, back.repeat) : backFacePanel(r, backZ, back.material, back.repeat));
+    const midZ = face + (into * d) / 2;
+    add(boxAt(0.25, nh, d, sides, r.x0 + 0.125, cy, midZ));
+    add(boxAt(0.25, nh, d, sides, r.x1 - 0.125, cy, midZ));
+    add(boxAt(nw, 0.25, d, sides, cx, r.y0 + 0.125, midZ));
+    add(boxAt(nw, 0.25, d, sides, cx, r.y1 - 0.125, midZ));
+  }
+
   // Tile to install (or there today), on the room side
   if (w.tile.length) {
     const { material, repeat } = tileMaterial(looks.wallTile, textures);
     own(material);
     for (const r of w.tile.map(mirror)) add(facePanel(r, faceZ + 0.06, material, repeat));
+  }
+  // Decorative border rows across it, just proud of the tile
+  if (w.borders.length) {
+    const accent = own(mat(BORDER_COLOR, { roughness: 0.35 }));
+    for (const r of w.borders.map(mirror)) add(facePanel(r, faceZ + 0.12, accent));
   }
 
   // Behind a tub or shower: its tile, or its prefab surround
@@ -295,11 +366,27 @@ function buildWall(
     }
     add(facePanel(mirror(s.rect), faceZ + (key === 'prefab' ? 0.25 : 0.08), entry.material, entry.repeat));
   }
+  // The far face's: a tub or shower on the other side of the wall from its
+  // room (a shower room off the bathroom, its front tiled inside too). Not
+  // ghosted with the wall: from that side it's the face looked at; from the
+  // room the wall stands in front of it.
+  const backMaterials = new Map<string, { material: THREE.MeshStandardMaterial; repeat?: [number, number] }>();
+  for (const s of w.backSurrounds) {
+    const key = s.finish === 'prefab' ? 'prefab' : typeOf.get(s.fixtureId) === 'bathtub' ? 'tub' : 'shower';
+    let entry = backMaterials.get(key);
+    if (!entry) {
+      entry = key === 'prefab'
+        ? { material: mat(looks.prefab, { roughness: 0.22 }) }
+        : tileMaterial(key === 'shower' ? looks.showerTile : looks.surroundTile, textures);
+      backMaterials.set(key, entry);
+    }
+    add(backFacePanel(mirror(s.rect), backFace - (key === 'prefab' ? 0.25 : 0.08), entry.material, entry.repeat));
+  }
 
   // Baseboard wherever the wall is painted down to the floor
   const trim = own(mat(COLORS.trim, { roughness: 0.5 }));
   if (w.inward) {
-    const covered = w.tile.concat(w.surrounds.map((s) => s.rect), w.openings.filter((o) => o.kind === 'door').map((o) => o.rect));
+    const covered = w.tile.concat(w.surrounds.map((s) => s.rect), w.openings.filter((o) => o.kind !== 'window').map((o) => o.rect));
     for (const r of subtractRects([{ x0: 0, x1: w.lengthIn, y0: 0, y1: BASEBOARD_IN }], covered).map(mirror)) {
       add(boxAt(r.x1 - r.x0, r.y1 - r.y0, 0.6, trim, (r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2, 0.3));
     }
@@ -310,6 +397,7 @@ function buildWall(
     door: own(mat(COLORS.door, { roughness: 0.45 })),
     glass: own(mat(COLORS.glass, { roughness: 0.05, transparent: true, opacity: 0.28, depthWrite: false })),
     metal: own(metalMaterial(looks)),
+    showerTile: own(mat(looks.showerTile.color, { roughness: looks.showerTile.roughness })),
   };
   for (const o of w.openings) {
     buildOpening({ ...o, rect: mirror(o.rect) }, flip, T, !!w.inward, add, openingMaterials);
@@ -404,13 +492,27 @@ function buildVanity(f: FixtureSolid, kit: FixtureKit, g: THREE.Group) {
   const boxTop = top - topT;
   const front = D / 2 - 1.25;
   const body = mat(looks.vanityBox, { roughness: 0.55 });
-  g.add(boxAt(W, boxTop - bottom, front + D / 2, body, 0, (bottom + boxTop) / 2, (front - D / 2) / 2));
-  if (!floating) g.add(boxAt(W - 1, bottom, front + D / 2 - 3, mat('#cfc8bc'), 0, bottom / 2, (front - 3 - D / 2) / 2));
+  // The cabinet under its part of the top; an open knee space beside it (utils/vanityLayout)
+  const lay = vanityLayout(W, sinks, f.fixture.properties.kneeSpaceWidth, f.fixture.properties.kneeSpaceSide ?? 'left');
+  const cabX0 = lay.cabinet[0] - W / 2;
+  const cabX1 = lay.cabinet[1] - W / 2;
+  const CW = cabX1 - cabX0;
+  const cabX = (cabX0 + cabX1) / 2;
+  g.add(boxAt(CW, boxTop - bottom, front + D / 2, body, cabX, (bottom + boxTop) / 2, (front - D / 2) / 2));
+  if (!floating) g.add(boxAt(CW - 1, bottom, front + D / 2 - 3, mat('#cfc8bc'), cabX, bottom / 2, (front - 3 - D / 2) / 2));
+  if (lay.knee) {
+    // Open under the top: an apron along its front, an end panel at its far end
+    const k0 = lay.knee[0] - W / 2;
+    const k1 = lay.knee[1] - W / 2;
+    const outer = lay.knee[0] === 0 ? k0 + 0.375 : k1 - 0.375;
+    g.add(boxAt(k1 - k0, 3, 0.75, body, (k0 + k1) / 2, boxTop - 1.5, front - 0.375));
+    if (!floating) g.add(boxAt(0.75, boxTop, front + D / 2, body, outer, boxTop / 2, (front - D / 2) / 2));
+  }
 
   // Doors under a false drawer front, with pulls
   const faceMat = mat(looks.vanityBox, { roughness: 0.5 });
   const insetMat = mat(`#${new THREE.Color(looks.vanityBox).offsetHSL(0, 0, -0.04).getHexString()}`, { roughness: 0.55 });
-  const doors = W <= 24 ? 1 : W <= 48 ? 2 : W <= 60 ? 3 : 4;
+  const doors = CW <= 24 ? 1 : CW <= 48 ? 2 : CW <= 60 ? 3 : 4;
   const drawerH = 6;
   const panel = (x0: number, x1: number, y0: number, y1: number, pullAt: 'center' | 'left' | 'right') => {
     const pw = x1 - x0 - 0.25;
@@ -423,17 +525,17 @@ function buildVanity(f: FixtureSolid, kit: FixtureKit, g: THREE.Group) {
     const vertical = pullAt !== 'center';
     g.add(boxAt(vertical ? 0.5 : 4, vertical ? 4 : 0.5, 0.6, kit.metal, px, vertical ? y1 - 4 : cy, front + 1.1));
   };
-  panel(-W / 2, W / 2, boxTop - drawerH - 0.5, boxTop - 0.5, 'center');
+  panel(cabX0, cabX1, boxTop - drawerH - 0.5, boxTop - 0.5, 'center');
   for (let i = 0; i < doors; i++) {
-    const x0 = -W / 2 + (W * i) / doors;
-    const x1 = -W / 2 + (W * (i + 1)) / doors;
+    const x0 = cabX0 + (CW * i) / doors;
+    const x1 = cabX0 + (CW * (i + 1)) / doors;
     panel(x0, x1, bottom + 0.5, boxTop - drawerH - 0.75, i % 2 === 0 ? 'right' : 'left');
   }
 
   // The top with its sinks cut in, the bowls under it, a faucet behind each
-  const sinkX = sinks === 2 ? [-W / 4, W / 4] : [0];
+  const sinkX = lay.sinks.map((x) => x - W / 2);
   const sinkZ = -D / 2 + 0.36 * D + 0.5;
-  const rx = Math.min(8, W / (2 * sinks) - 2.5);
+  const rx = Math.max(3, Math.min(8, CW / (2 * sinkX.length) - 2.5));
   const rz = Math.min(6, D * 0.25);
   g.add(new THREE.Mesh(
     prism(roundedRect(W + 1, D + 0.75, 0.4, 0, 0.375), boxTop, top, sinkX.map((x) => ellipse(rx, rz, x, sinkZ))),
@@ -507,7 +609,12 @@ function buildBathtub(f: FixtureSolid, kit: FixtureKit, g: THREE.Group) {
     basin = ellipse(0.34 * W, 0.34 * D, ...local(0.46, 0.46));
   } else if (deck) {
     outline = [local(0, 0), local(1, 0), local(1, 1), local(0, 1)];
-    basin = roundedRect(0.7 * W, 0.8 * D, 6, ...local(0.5, 0.5));
+    // Its decks side by side leave the tub where they do; else a fixed inset
+    const bySide = tubDeckBySide(f.fixture);
+    basin = bySide
+      ? roundedRect(bySide.tubLengthIn, bySide.tubDepthIn, Math.min(6, bySide.tubDepthIn / 4),
+        ...local((bySide.tub.x0 + bySide.tub.x1) / 2 / W, (bySide.tub.y0 + bySide.tub.y1) / 2 / D))
+      : roundedRect(0.7 * W, 0.8 * D, 6, ...local(0.5, 0.5));
   } else {
     outline = [local(0, 0), local(1, 0), local(1, 1), local(0, 1)];
     basin = roundedRect(W - 7, D - 6.5, 5, 0, 0.5);
@@ -546,12 +653,47 @@ function buildBathtub(f: FixtureSolid, kit: FixtureKit, g: THREE.Group) {
   }
   g.add(fixtureFaucet);
 
-  if (kit.looks.tubShower && sub === 'standard_alcove') {
+  if (kit.looks.tubShower && sub === 'standard_alcove' && !kit.looks.tubGlassDoors) {
     const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, W, 16), kit.metal);
     rod.rotation.z = Math.PI / 2;
     rod.position.set(0, GLASS_TOP_IN + 2, D / 2 - 1);
     // Just the rod: a flat curtain panel read as a wall
     g.add(rod);
+  }
+
+  // A fixed glass panel standing on the front rim from the end set on the plan
+  // (the faucet's, unset), in its channel
+  const glassPanel = kit.looks.tubGlassPanel;
+  if (glassPanel && (sub === 'standard_alcove' || sub === 'drop_in')) {
+    const span = Math.min(1, glassPanel.widthIn / W);
+    const fromLeft = tubGlassPanelSide(f.fixture) === 'left';
+    const [a, b] = fromLeft ? [local(0, 1), local(span, 1)] : [local(1 - span, 1), local(1, 1)];
+    const top = Math.min(f.ceilingIn, rim + glassPanel.heightIn);
+    const inset: Pt = [0, -1.5];
+    g.add(panelAlong(a, b, rim, top, 0.375, kit.glass, inset));
+    g.add(panelAlong(a, b, rim, rim + 0.75, 0.9, kit.metal, inset));
+    // The channel up the wall it's fixed to
+    const wallEnd = fromLeft ? a : b;
+    g.add(boxAt(0.9, top - rim, 0.9, kit.metal, wallEnd[0] + (fromLeft ? 0.45 : -0.45), (rim + top) / 2, wallEnd[1] + inset[1]));
+  }
+
+  // Sliding doors across the front rim: two panels overlapping in the middle,
+  // one track behind the other; a framed set has its tracks and side rails,
+  // a frameless one only its roller bar on top
+  const doors = kit.looks.tubGlassDoors;
+  if (doors && (sub === 'standard_alcove' || sub === 'drop_in')) {
+    const top = Math.min(f.ceilingIn, rim + doors.heightIn);
+    const overlap = Math.min(3, W / 10) / W;
+    g.add(panelAlong(local(0, 1), local(0.5 + overlap, 1), rim + 0.5, top - 1, 0.25, kit.glass, [0, -2.2]));
+    g.add(panelAlong(local(0.5 - overlap, 1), local(1, 1), rim + 0.5, top - 1, 0.25, kit.glass, [0, -1]));
+    g.add(panelAlong(local(0, 1), local(1, 1), top - 1, top + (doors.frameless ? 0 : 0.5), doors.frameless ? 0.8 : 2, kit.metal, [0, -1.6]));
+    if (!doors.frameless) {
+      g.add(panelAlong(local(0, 1), local(1, 1), rim, rim + 0.75, 2, kit.metal, [0, -1.6]));
+      for (const u of [0, 1]) {
+        const [x, z] = local(u, 1);
+        g.add(boxAt(0.9, top - rim, 2, kit.metal, x + (u === 0 ? 0.45 : -0.45), (rim + top) / 2, z - 1.6));
+      }
+    }
   }
 }
 
@@ -629,11 +771,13 @@ function buildShower(f: FixtureSolid, kit: FixtureKit, g: THREE.Group) {
     const along = (t: number): Pt => [front[0][0] + (front[1][0] - front[0][0]) * t, front[0][1] + (front[1][1] - front[0][1]) * t];
     const frontLen = Math.hypot(front[1][0] - front[0][0], front[1][1] - front[0][1]);
     const neo = layout === 'neo_angle' || layout === 'neo_angle_right';
-    const position = showerDoorPosition(p);
-    const door: [number, number] = neo ? [0, 1] : showerDoorSpan(position, (p.showerDoorWidth ?? W * 0.5) / W);
+    // In a shower room the door hangs in the wall's opening, the wall the rest of the front
+    const opening = f.showerOpening ?? null;
+    const position = opening ? openingDoorPosition(opening) : showerDoorPosition(p);
+    const door: [number, number] = neo ? [0, 1] : opening ?? showerDoorSpan(position, showerDoorWidthIn(p, W) / W);
     const gap = 0.2 / frontLen;
     const glass: [number, number][] = [[door[0] + gap, door[1] - gap]];
-    if (!neo) {
+    if (!neo && !opening) {
       const panels = showerFrontPanels(p.fixedPanelConfig, door);
       glass.push(...panels);
       const returnMat = mat(kit.looks.showerTile.color, { roughness: kit.looks.showerTile.roughness });
@@ -668,7 +812,7 @@ function buildShower(f: FixtureSolid, kit: FixtureKit, g: THREE.Group) {
   valve.add(boxAt(0.6, 0.6, 3, kit.metal, 0, 48, 1.8));
   g.add(valve);
   g.add(drainAt(local(dp.x, dp.y), baseTop + 0.05, 2));
-  const niches = p.nicheCount ?? 0;
+  const niches = f.nicheCount ?? p.nicheCount ?? 0;
   const nicheMat = mat(COLORS.niche, { roughness: 0.6 });
   for (let i = 0; i < niches; i++) {
     const x = (i - (niches - 1) / 2) * 16;
@@ -839,6 +983,12 @@ export function buildBathroomScene(
     else floor = new THREE.Mesh(geometry, mat(looks.floorPlain, { roughness: 0.7 }));
     floor.receiveShadow = true;
     root.add(floor);
+  }
+
+  // A decorative border round the floor, just proud of it
+  if (model.floorBorders.length) {
+    const accent = mat(BORDER_COLOR, { roughness: 0.35 });
+    for (const [a, b] of model.floorBorders) root.add(panelAlong(a, b, 0.02, 0.08, 2, accent));
   }
 
   const walls = model.walls.map((w) => buildWall(w, model, textures));
