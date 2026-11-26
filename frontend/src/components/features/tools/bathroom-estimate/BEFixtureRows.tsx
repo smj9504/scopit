@@ -1,13 +1,16 @@
 /**
- * Lights or cabinets on the estimate, one row per kind: what it is, how
- * many, and New or D&R. Rows counted from the plan say so and change there;
- * typed rows change here. A form control (value / onChange).
+ * Lights, cabinets or niches on the estimate, one row per kind: what it is,
+ * how many, and New or D&R (none for a niche, which is built); a niche also
+ * its opening, width x height, as it's priced by its size. Rows counted from
+ * the plan say so and change there; typed rows change here. A form control
+ * (value / onChange).
  */
 
 import React from 'react';
-import { Button, InputNumber, Radio, Select, Tag, Tooltip, Typography } from 'antd';
+import { AutoComplete, Button, InputNumber, Radio, Select, Tag, Tooltip, Typography } from 'antd';
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { DEFAULT_BAR_BULBS, type FixtureRow, type ItemAction, type KindInfo } from './fixtureRows';
+import { keepTextOnEscape } from '@/utils/keepTextOnEscape';
 
 const { Text } = Typography;
 
@@ -19,14 +22,20 @@ interface BEFixtureRowsProps {
   noun: string;
   /** Room for the longest kind's name */
   typeWidth?: number;
+  /** New or D&R per row; false for what's only ever built new (a niche) */
+  actions?: boolean;
+  /** Each row's opening, inches (a niche), new rows starting at this size */
+  sized?: { width: number; height: number };
+  /** Each row's place (a light: "Over the tub"), these offered as it's typed */
+  locations?: string[];
 }
 
-const BEFixtureRows: React.FC<BEFixtureRowsProps> = ({ value, onChange, kinds, noun, typeWidth = 180 }) => {
+const BEFixtureRows: React.FC<BEFixtureRowsProps> = ({ value, onChange, kinds, noun, typeWidth = 180, actions = true, sized, locations }) => {
   const rows = value ?? [];
   const set = (i: number, patch: Partial<FixtureRow>) =>
     onChange?.(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const remove = (i: number) => onChange?.(rows.filter((_, j) => j !== i));
-  const add = () => onChange?.([...rows, { type: kinds[0].value, count: 1, action: 'replace' }]);
+  const add = () => onChange?.([...rows, { type: kinds[0].value, count: 1, action: 'replace', ...(sized ?? {}) }]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -57,6 +66,49 @@ const BEFixtureRows: React.FC<BEFixtureRowsProps> = ({ value, onChange, kinds, n
                 onChange={(v) => typeof v === 'number' && set(i, { bulbs: v })}
               />
             )}
+            {sized && (
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                <InputNumber
+                  aria-label={`${noun} opening width, inches`}
+                  size="small"
+                  style={{ width: 68 }}
+                  min={4}
+                  max={120}
+                  value={row.width ?? undefined}
+                  placeholder="W"
+                  disabled={onPlan}
+                  suffix={'"'}
+                  onChange={(v) => typeof v === 'number' && set(i, { width: v })}
+                />
+                <Text type="secondary">×</Text>
+                <InputNumber
+                  aria-label={`${noun} opening height, inches`}
+                  size="small"
+                  style={{ width: 68 }}
+                  min={4}
+                  max={96}
+                  value={row.height ?? undefined}
+                  placeholder="H"
+                  disabled={onPlan}
+                  suffix={'"'}
+                  onChange={(v) => typeof v === 'number' && set(i, { height: v })}
+                />
+              </span>
+            )}
+            {locations && (
+              <AutoComplete
+                aria-label={`${noun} location`}
+                size="small"
+                style={{ width: 150 }}
+                value={row.location ?? ''}
+                disabled={onPlan}
+                placeholder={onPlan ? 'Anywhere' : 'Where (optional)'}
+                options={locations.map((v) => ({ value: v }))}
+                onKeyDown={keepTextOnEscape}
+                filterOption={(input, option) => String(option?.value ?? '').toLowerCase().includes(input.toLowerCase())}
+                onChange={(v: string) => set(i, { location: v.trim() ? v : null })}
+              />
+            )}
             <InputNumber
               aria-label="How many"
               size="small"
@@ -68,14 +120,16 @@ const BEFixtureRows: React.FC<BEFixtureRowsProps> = ({ value, onChange, kinds, n
               prefix="×"
               onChange={(v) => typeof v === 'number' && set(i, { count: v })}
             />
-            <Radio.Group
-              size="small"
-              value={row.action ?? 'replace'}
-              onChange={(e) => set(i, { action: e.target.value as ItemAction })}
-            >
-              <Radio.Button value="replace">New</Radio.Button>
-              <Radio.Button value="detach_reset">D&R</Radio.Button>
-            </Radio.Group>
+            {actions && (
+              <Radio.Group
+                size="small"
+                value={row.action ?? 'replace'}
+                onChange={(e) => set(i, { action: e.target.value as ItemAction })}
+              >
+                <Radio.Button value="replace">New</Radio.Button>
+                <Radio.Button value="detach_reset">D&R</Radio.Button>
+              </Radio.Group>
+            )}
             {onPlan ? (
               <Tooltip title="Counted from the sketch. Add, remove or change it there.">
                 <Tag style={{ marginInlineEnd: 0 }}>Sketch</Tag>

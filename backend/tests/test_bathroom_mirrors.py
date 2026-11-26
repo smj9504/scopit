@@ -5,8 +5,8 @@ Detaching and resetting is priced per mirror by its width, one line per
 width; an estimate saved before mirrors were listed prices as it did, one
 mirror per vanity."""
 
-import sys
 from pathlib import Path
+import sys
 
 import pytest
 
@@ -92,3 +92,30 @@ def test_no_mirror_line_without_d_and_r_and_a_new_mirror_is_torn_out_once_per_mi
     assert not [d for d in mirror_lines(est) if d.startswith("Detach & Reset - Mirror")]
     demo = next(li for li in calculate_estimate(est)["line_items"] if li["phase"] == 1 and "Mirror x" in (li["notes"] or ""))
     assert f"Mirror x2 ${2 * DEMO_RATES['mirror'] * MULT:,.2f}" in demo["notes"]
+
+
+# ── Quarter round: priced as MJ's flooring estimate prices it (owner, 2026-11-13) ──
+# (Scopit has no flooring estimate: its figures, $2.33 supply + install and
+# $1.29 seal & paint a foot, are written out below)
+
+def test_quarter_round_matches_the_flooring_estimate_and_a_pinned_book_keeps_its_paint_rate():
+    from app.domains.unit_prices.tables import use_prices
+
+    est = estimate(walls_spec={"wall_finish": "paint", "paint_grade": "mid", "baseboard_material": "mdf",
+                               "quarter_round": True})
+
+    def quarter_round_lines():
+        return {li["description"]: li for li in calculate_estimate(est)["line_items"]
+                if li["description"].startswith("Quarter round")}
+
+    # The flooring estimate's seal & paint, in a bathroom with the moisture-resistant
+    # bath-paint premium on it (owner, 2026-11-19: bathroom paint is always that)
+    from app.domains.tools.modules.bathroom_estimate.pricing import MOISTURE_RESISTANT_PAINT_MULT as MR
+    painting = "Quarter round painting (moisture-resistant, mid grade)"
+    lines = quarter_round_lines()
+    assert lines["Quarter round - MDF (supply + install)"]["unit_price"] == pytest.approx(2.33 * MULT, abs=0.01)
+    assert lines[painting]["unit_price"] == pytest.approx(1.29 * MR * MULT, abs=0.01)
+    # A book taken before the quarter round had its own paint rate: still the trim rate
+    with use_prices({"PAINT_RATES.trim_per_lf": [0.6, 3.5]}):
+        pinned = quarter_round_lines()
+    assert pinned[painting]["unit_price"] == pytest.approx(4.10 * MR * MULT, abs=0.01)

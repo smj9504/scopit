@@ -43,6 +43,9 @@ Detach & Reset costs), items already near market +5-8% (tile combo
 rates, plumbing fixture-connection labor, demo, paint/trim, materials).
 """
 
+# An Xactimate line item's price, marked up (the owner's one markup)
+from app.domains.unit_prices.xactimate import xact  # noqa: E402
+
 # ──────────────────────────────────────────────
 # Phase 1: Demo & Disposal
 # ──────────────────────────────────────────────
@@ -308,6 +311,38 @@ TILE_EXTRAS = {
     #   ["wall_tile_per_sf"] (§1-1 owns all tile removal).
 }
 
+# Decorative tile on a tiled surface (tub surround, shower walls, wall tile,
+# floor), on top of that surface's field tile, which already counts the area
+# (2026-11-18). A border, listello or liner strip per LF is Xactimate's
+# feature strip add-on, premium grade: relief and listello pieces, not a
+# plain accent color field tile. An accent insert (a deco piece set into the
+# field, often on point) has no Xactimate line: 6 minutes of tile setter
+# (TIL LAB $128.61/hr) cutting the field around it plus a $12 insert
+# allowance. Both my defaults, awaiting the owner's OK.
+DECORATIVE_TILE = {
+    "border_per_lf": xact(16.92),               # TIL FSTRIP+
+    "insert_each": xact(128.61 * 0.1 + 12.00),  # TIL LAB 0.1 hr + insert allowance
+}
+
+# A niche in a wall (niches.py), each, by kind, from Xactimate's lines. Each
+# price is for a 12" x 12" niche (TIL NICHE's: 4 LF of bullnose round its
+# edge); a bigger one is priced at its edge length over 4 LF (niches.size_factor).
+#   tile           TIL NICHE: the tile, trim and labor to tile a niche (framed
+#                  in the stud bay; its backer and waterproofing go with the wall's)
+#   foam_insert    TIL NICHEFC: a pre-formed foam niche set and sealed, on top
+#                  of tiling it
+#   drywall_build  no Xactimate line: 2 hours of drywall installer (DRY
+#                  $116.43/hr) framing it in, hanging, beading and finishing its
+#                  returns, plus $20 of blocking, bead and mud. My default,
+#                  awaiting the owner's OK.
+#   paint          PNT NICHE: paint a wall niche (a drywall one)
+WALL_NICHE_PRICES = {
+    "tile": xact(293.55),                       # TIL NICHE
+    "foam_insert": xact(138.59),                # TIL NICHEFC
+    "drywall_build": xact(116.43 * 2 + 20.00),  # DRY 2 hr + material allowance
+    "paint": xact(30.90),                       # PNT NICHE
+}
+
 # ──────────────────────────────────────────────
 # Phase 6: Fixtures
 # ──────────────────────────────────────────────
@@ -370,6 +405,40 @@ BATHTUB_EXTRAS = {
     "showerhead_install": 104,        # shower head + arm install labor
     "curtain_rod": 79,                # curtain rod + rings + mount (supply + install)
 }
+
+# A fixed glass panel on a tub (a splash screen over part of its open side,
+# not a door), per SF of glass with the glazier's minimum (2026-11-18).
+# Xactimate has no line of its own for it: priced as a custom shower
+# partition. Replacing includes taking the old one out (MSD SDC is "&").
+TUB_GLASS_PANEL = {
+    "replace_per_sf": xact(36.68),       # MSD SDC: 1/4" tempered glass, framed
+    "frosted_per_sf": xact(4.88),        # GLS OBS: obscure (frosted) glass add-on
+    "detach_reset_per_sf": xact(15.96),  # MSD SDC+RS: detach, store, reset
+    "minimum": xact(181.03),             # MSD MN: mirror / shower door labor minimum
+}
+
+# Sliding glass doors across a tub's open side (2026-11-19). A framed set
+# is priced per set by grade, from Xactimate's tub door line; frameless
+# by its SF, as a custom frameless partition, never under the glazier's
+# minimum (TUB_GLASS_PANEL). Replacing includes taking the old set out
+# (TUBDR and SDC+ are "&").
+TUB_GLASS_DOORS = {
+    "standard": xact(524.77),        # MSD TUBDR-: chrome frame
+    "mid": xact(603.50),             # MSD TUBDR: chrome frame, obscure glass
+    "high": xact(713.43),            # MSD TUBDR+: bronze or brass frame
+    "premium": xact(872.68),         # MSD TUBDR++: bronze or brass, frosted or mirrored glass
+    "frameless_per_sf": xact(97.61),  # MSD SDC+: 1/2" frameless glass, per SF
+    "detach_reset": xact(278.31),    # MSD TUBDRRS: a framed set, doors and tracks
+    "frameless_detach_reset_per_sf": xact(15.96),  # MSD SDC+RS
+}
+# A framed set's grade, as the line note names it
+TUB_GLASS_DOOR_LOOKS = {
+    "standard": "chrome frame",
+    "mid": "chrome frame, obscure glass",
+    "high": "bronze or brass frame",
+    "premium": "bronze or brass frame, frosted or mirrored glass",
+}
+TUB_GLASS_DOOR_GRADES = list(TUB_GLASS_DOOR_LOOKS)
 
 # Shower door / enclosure
 # Material price by type × opening width (inches)
@@ -723,6 +792,10 @@ PAINT_RATES = {
     "wall_per_sf": 4.90,              # paint walls (prep + 2 coats; $4-$9/SF HomeWyse 2026)
     "ceiling_per_sf": 5.15,           # ceiling paint (overhead premium)
     "trim_per_lf": 4.10,              # baseboard/trim paint ($2.30-$4.88/LF)
+    # Seal & paint quarter round, as the flooring estimate prices it
+    # (owner, 2026-11-13). An estimate pinned to a book from before it
+    # keeps trim_per_lf until it is repriced (calculator).
+    "quarter_round_per_lf": xact(1.17),  # PNT SHOE
 }
 
 PAINT_PREP = {
@@ -737,9 +810,24 @@ PAINT_GRADE_MULTIPLIER = {
     "premium": 1.30,                  # Sherwin Cashmere, BM Aura
 }
 
-# Bathroom walls and ceilings always take moisture-resistant (mildew-resistant
-# bath) paint: this premium goes on top of the chosen grade
+# Paint in a bathroom is always moisture-resistant (mildew-resistant bath
+# paint, semi-gloss enamel on trim): this premium goes on top of the chosen
+# grade on every paint line, walls, ceilings and trim (owner, 2026-11-19)
 MOISTURE_RESISTANT_PAINT_MULT = 1.20
+
+# A door's or window's trim, one side each (2026-11-19): the casing taken off
+# and new casing put up, and the trim and jamb painted (the grade and the
+# bath-paint premium on top)
+DOOR_TRIM = {
+    "casing_per_lf": xact(3.50),       # FNC C: casing 2 1/4", remove old and install new ("&")
+    "paint_per_side": xact(46.13),     # PNT DORT: paint door/window trim & jamb, 2 coats, per side
+    "paint_per_side_large": xact(54.27),  # PNT DORT>: the same for a double door or a large window
+}
+# A door's casing, one side, when the sketch doesn't give it: a 30" x 80" door,
+# or a 60" x 80" pair
+DOOR_CASING_LF_DEFAULT = 17
+DOOR_CASING_LF_DOUBLE_DEFAULT = 19
+DOOR_TRIM_ACTIONS = ["replace", "paint", "none"]
 
 # 2026-08-26: +6% (Tier B)
 BASEBOARD_PRICES = {
@@ -762,15 +850,14 @@ TILE_BASEBOARD_PRICES = {
     "glass_mosaic": 22.00,            # $16-$25/LF installed
 }
 
-# Quarter round molding pricing (material + labor per LF)
-# Add-on to standard baseboard install; matches baseboard material
-# Sources: Angi 2026 ($3-$7/LF installed), HomeGuide 2026, CountBricks 2026
-# DMV mid-range: thin pin-nailer install, slightly faster than baseboard
-# 2026-08-26: +6-7% (Tier B)
+# Quarter round molding, supply + install per LF (painted on its own line,
+# PAINT_RATES.quarter_round_per_lf). Matches the baseboard material. Since
+# 2026-11-13 the Xactimate line's material + install, +10%, as the flooring
+# estimate prices it (owner): mdf + its paint = flooring's quarter round.
 QUARTER_ROUND_PRICES = {
-    "pvc": 4.05,                      # PVC quarter round (moisture-resistant, bath)
-    "mdf": 3.55,                      # MDF quarter round (budget, paintable)
-    "wood": 4.90,                     # Paint-grade pine quarter round
+    "pvc": xact(1.11 + 1.09),   # FNC QRP: polystyrene, moisture-resistant
+    "mdf": xact(1.02 + 1.10),   # FNC QR: paint grade
+    "wood": xact(1.53 + 1.10),  # FNC QR+: solid wood, stain grade
 }
 
 # Accessories (material + install per piece)
@@ -808,29 +895,29 @@ ACCESSORY_GRADE_MULTIPLIER = {
 # stored, then reinstalled after wall/floor work is completed.
 # All costs are LABOR ONLY (no new material).
 #
-# ⚠ SOURCE CORRECTED 2026-09-18: these are NOT Xactimate D&R codes, despite
-# the earlier attribution. Actual Xactimate lines are far lower (toilet detach
-# $86.53, base cabinet detach $54.23, vanity tear-out $16.05/LF) — this table
-# runs roughly 2.5-4x those. These are RETAIL GC rates.
-# Do NOT submit these figures on an insurance claim as if they were Xactimate
-# pricing; they will be adjusted down. For insurance work, apply a ~0.40
-# factor (see DR_MODE / XACTIMATE_MODE in the v2 reference, not yet built).
-# Sources: Angi, CountBricks, HomeWyse 2025-2026 (retail GC market rates)
-# 2026-08-26: +16-18% (Tier A — this is 100% install/removal labor, same
-# underpriced-install-labor gap the vanity-install research exposed)
+# Toilet and vanity follow Xactimate's own detach & reset lines, marked up
+# (xact(), the owner's rule, 2026-11-13; the flooring estimate uses the same
+# figures). The 2026-09-18 note that Xactimate runs far lower compared the
+# wrong lines: TLTRS (toilet detach & reset, 11/2026) is $395.96, not the
+# $86.53 detach-only line.
+# The rest are retail GC rates (Angi, CountBricks, HomeWyse 2025-2026;
+# 2026-08-26: +16-18%), not Xactimate pricing; mirror was set against
+# carrier lines (below).
 DETACH_RESET_COSTS = {
     # Toilet: disconnect water, remove wax ring, store, reinstall w/ new wax ring
-    "toilet": 225,                    # ~1.5 hrs plumber ($125-$250)
-    # Vanity + sink: disconnect plumbing, remove, store, reinstall & reconnect
-    # Larger vanities need 2-person crew, more time, bigger storage footprint
-    # Sources: Xactimate D&R, Angi 2025-2026, HomeGuide
+    "toilet": xact(395.96),           # PLM TLTRS
+    # Vanity + sink: the vanity and its top lifted as one piece (CAB VANTRS
+    # $90.96/LF: "excludes manipulation of faucet and sink") plus each sink
+    # disconnected from its supplies and p-trap and reset (PLM SNKRS $244.52).
+    # 60" and up taken as a double vanity, two sinks. A pedestal or wall-mount
+    # sink is priced off this table by its width too (calculator).
     "vanity": {
-        24: 241,                      # small single vanity, ~1.5 hrs ($150-$250)
-        30: 274,                      # standard single, ~1.75 hrs ($175-$275)
-        36: 335,                      # standard single, ~2.5 hrs ($200-$350)
-        48: 422,                      # large single, ~3 hrs, may need 2 ppl ($275-$425)
-        60: 517,                      # double vanity, 2-person crew, ~3.5 hrs ($350-$500)
-        72: 614,                      # large double, 2-person crew, ~4 hrs ($400-$600)
+        24: xact(90.96 * 2 + 244.52),
+        30: xact(90.96 * 2.5 + 244.52),
+        36: xact(90.96 * 3 + 244.52),
+        48: xact(90.96 * 4 + 244.52),
+        60: xact(90.96 * 5 + 244.52 * 2),
+        72: xact(90.96 * 6 + 244.52 * 2),
     },
     # Bathtub: disconnect plumbing, remove, store, reinstall
     "bathtub_standard": 548,          # ~4 hrs ($350-$550)
@@ -945,6 +1032,15 @@ SHOWER_PAN_COSTS = {
     "mortar_preslope_per_sf": 9.45,   # mud bed pre-slope ($6-$12/SF)
     "pan_liner": 206,                 # PVC liner + drain assembly
     "curb_waterproof": 83.25,         # curb membrane wrap
+}
+
+# A prefab shower base (a fiberglass or acrylic pan) for a shower's floor
+# (shower_base.py): Xactimate PLM SWRB, a 36" x 36" base, its drain and its
+# install, new (the removal is in the demo). A bigger base's material goes by
+# its area over that one's 9 SF; the install stays the same.
+SHOWER_BASE = {
+    "material": xact(330.48),         # PLM SWRB material: base + shower drain
+    "install": xact(368.97),          # PLM SWRB install labor (plumber)
 }
 
 # ──────────────────────────────────────────────

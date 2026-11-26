@@ -6,9 +6,9 @@
  * the work is (surround, deck, walls, bench, glass).
  */
 
-import React, { useCallback } from 'react';
-import { Button, Input, InputNumber, Select, Switch, Tooltip, message } from 'antd';
-import { ArrowLeftOutlined, DeleteOutlined, RotateRightOutlined } from '@ant-design/icons';
+import React, { useCallback, useContext, useState } from 'react';
+import { AutoComplete, Button, Input, InputNumber, Segmented, Select, Switch, Tooltip, message } from 'antd';
+import { ArrowLeftOutlined, DeleteOutlined, PlusOutlined, RotateRightOutlined } from '@ant-design/icons';
 import type {
   BathtubSubType,
   BEDamageZone,
@@ -29,13 +29,15 @@ import type {
 import {
   BATHTUB_SURROUND_DEFAULTS,
   MIRROR_HEIGHT_IN,
+  NICHE_BOTTOM_IN,
+  NICHE_HEIGHT_IN,
   SHOWER_DOOR_HEIGHT_IN,
   SOFFIT_BOTTOM_IN,
   VANITY_SUBTYPE_DEFAULTS,
 } from '@/types/bathroomSketch';
-import type { BECabinetType, BELightType } from '@/types/bathroomSketch';
+import type { BECabinetType, BELightType, BENicheType } from '@/types/bathroomSketch';
 import type { BESketchStateAPI } from './hooks/useBESketchState';
-import { CABINET_KINDS, DEFAULT_BAR_BULBS, cabinetKind, isWallLight, lightKindOf, lightPlanSize } from '../fixtureRows';
+import { CABINET_KINDS, DEFAULT_BAR_BULBS, NICHE_KINDS, cabinetKind, isWallLight, lightKindOf, lightPlanSize, nicheKind, nichePricing } from '../fixtureRows';
 import { placeFor } from './utils/hangOnWall';
 import {
   drainOf,
@@ -43,12 +45,33 @@ import {
   faucetOf,
   faucetPresets,
   presetOf,
+  takesTubGlassPanel,
+  tubGlassPanelSide,
 } from './utils/plumbingPoints';
+import { SketchEstimateContext } from './sketchEstimateContext';
 import { findFixtureWallSides } from './utils/beTileZoneGenerator';
-import { resizeRoomEdge, showerDoorPosition, wallAreaSF } from './utils/beGeometry';
+import { resizeRoomEdge, roomWallAreaSF, showerDoorPosition } from './utils/beGeometry';
+import { MIN_VANITY_CABINET_IN, kneeSpaceIn } from './utils/vanityLayout';
+import { tubDeckBySide } from './utils/tubDeck';
+import { LIGHT_LOCATIONS, foundLightLocation } from './utils/lightLocation';
+import {
+  DOOR_HEIGHT_IN, SHOWER_ROOM_WALLS, nichesIn, showerFrontOpening, wallNichesOf, wallOpeningsOf, wallStartOnLeft,
+} from './utils/wallFinish';
+import { MIN_PIECE_IN, joinableAt, outwardSign, wallRoom } from './utils/wallSplit';
+import { FLOOR_BORDER_INSET_IN, floorBorderLF } from './utils/decoTile';
 import BEWallFinishEditor from './BEWallFinishEditor';
+import { keepTextOnEscape } from '@/utils/keepTextOnEscape';
 
 // ── Names ──
+
+/** "Width along the wall × height up it. 6 LF of edge: priced as 1.5 × a 12″ × 12″ niche." */
+function nicheSizeHint(width: number, height: number): string {
+  const { edgeLF, factor } = nichePricing(width, height);
+  const price = factor > 1
+    ? `${edgeLF} LF of edge: priced as ${factor} × a 12″ × 12″ niche.`
+    : 'Up to 4 LF of edge: priced as one 12″ × 12″ niche.';
+  return `Width along the wall × height up it. ${price}`;
+}
 
 export const FIXTURE_LABELS: Record<BEFixture['type'], string> = {
   bathtub: 'Bathtub',
@@ -60,6 +83,7 @@ export const FIXTURE_LABELS: Record<BEFixture['type'], string> = {
   mirror: 'Mirror',
   light: 'Light',
   cabinet: 'Cabinet',
+  niche: 'Niche',
   soffit: 'Soffit',
 };
 
@@ -89,10 +113,14 @@ const ROOM_TYPES: { value: string; label: string; name: string }[] = [
   { value: 'closet', label: 'Closet', name: 'Closet' },
   { value: 'toilet_room', label: 'Toilet room', name: 'Toilet Room' },
   { value: 'linen_closet', label: 'Linen closet', name: 'Linen Closet' },
+  { value: 'shower', label: 'Shower', name: 'Shower' },
   { value: 'other', label: 'Other', name: 'Room' },
 ];
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
+
+/** An opening's strip on the plan, inches deep: a wall's thickness, no door to swing */
+const OPENING_DEPTH_IN = 6;
 
 type PanelConfig = 'none' | 'left' | 'right' | 'both';
 
@@ -148,6 +176,7 @@ export function findSelection(data: BESketchStateAPI['data'], id: string | null)
 export function selectionTitle(sel: SketchSelection): string {
   switch (sel.kind) {
     case 'fixture':
+      if (sel.item.type === 'door' && sel.item.properties.noSlab) return 'Opening';
       return sel.item.type === 'light' && sel.item.properties.recessedParentId
         ? 'Recessed can'
         : FIXTURE_LABELS[sel.item.type];
@@ -301,6 +330,31 @@ const PlumbingFields: React.FC<{ fixture: BEFixture; setProps: (p: Partial<BEFix
   );
 };
 
+// ── A tub's fixed glass panel: where it stands; its size and D&R / R&R are on the estimate ──
+
+const TubGlassPanelFields: React.FC<{ fixture: BEFixture; setProps: (p: Partial<BEFixture['properties']>) => void }> = ({ fixture, setProps }) => {
+  const { tubGlassPanel } = useContext(SketchEstimateContext);
+  return (
+    <Group title="Glass panel">
+      {tubGlassPanel ? (
+        <Field
+          label="Fixed at"
+          hint={`${tubGlassPanel.widthIn}" wide. Or click the glass on the plan. Its size, D&R or R&R: Shower & Tub \u2192 Bathtub.`}
+        >
+          <Segmented
+            aria-label="Glass panel end"
+            value={tubGlassPanelSide(fixture)}
+            onChange={(v) => setProps({ glassPanelSide: v as 'left' | 'right' })}
+            options={[{ value: 'left', label: 'Left end' }, { value: 'right', label: 'Right end' }]}
+          />
+        </Field>
+      ) : (
+        <div className="bes-field-hint">None on the estimate. Add one under Shower & Tub {'\u2192'} Bathtub {'\u2192'} Glass Panel.</div>
+      )}
+    </Group>
+  );
+};
+
 // ── Fixture ──
 
 const TUB_TYPES: { value: BathtubSubType; label: string }[] = [
@@ -332,7 +386,7 @@ const FixtureInspector: React.FC<{ fixture: BEFixture; api: BESketchStateAPI }> 
         label="Width, inches"
         value={fixture.dimensions.width}
         min={6}
-        max={120}
+        max={fixture.type === 'vanity' ? 192 : 120}
         onChange={(v) => v && updateFixture(fixture.id, { dimensions: { ...fixture.dimensions, width: v } })}
       />
       <span className="bes-times" aria-hidden="true">×</span>
@@ -376,6 +430,7 @@ const FixtureInspector: React.FC<{ fixture: BEFixture; api: BESketchStateAPI }> 
     const hasDeck = subType === 'drop_in' || subType === 'corner_garden' || subType === 'corner_drop_in' || subType === 'standard_alcove';
     const isAlcove = subType === 'standard_alcove';
     const deckOn = !isAlcove || (p.deckWidth ?? 0) > 0;
+    const deckBySide = tubDeckBySide(fixture);
     // Sides of the deck that aren't against a wall, unless set by hand
     const wPx = (fixture.dimensions.width / 12) * data.settings.pixelsPerFoot;
     const hPx = (fixture.dimensions.height / 12) * data.settings.pixelsPerFoot;
@@ -414,6 +469,8 @@ const FixtureInspector: React.FC<{ fixture: BEFixture; api: BESketchStateAPI }> 
 
         <PlumbingFields fixture={fixture} setProps={setProps} />
 
+        {takesTubGlassPanel(fixture) && <TubGlassPanelFields fixture={fixture} setProps={setProps} />}
+
         <Group title="Surround">
           <Field label="Tile">
             <Switch aria-label="Tile surround" checked={p.hasSurround ?? false} onChange={(v) => setProps({ hasSurround: v })} />
@@ -431,6 +488,12 @@ const FixtureInspector: React.FC<{ fixture: BEFixture; api: BESketchStateAPI }> 
                 hint={p.hasFaucet === false ? 'No valve replacement: the faucet is on another wall.' : undefined}
               >
                 <Switch aria-label="Faucet on the surround" checked={p.hasFaucet ?? true} onChange={(v) => setProps({ hasFaucet: v })} />
+              </Field>
+              <Field label="Border rows" hint="Decorative border rows, each all the way round the surround.">
+                <Num label="Surround border rows" value={p.decoBorderRows ?? 0} min={0} max={10} onChange={(v) => v != null && setProps({ decoBorderRows: v })} />
+              </Field>
+              <Field label="Inserts">
+                <Num label="Surround accent inserts" value={p.decoInserts ?? 0} min={0} max={200} unit="EA" onChange={(v) => v != null && setProps({ decoInserts: v })} />
               </Field>
             </>
           )}
@@ -450,18 +513,53 @@ const FixtureInspector: React.FC<{ fixture: BEFixture; api: BESketchStateAPI }> 
             )}
             {deckOn && (
               <>
-                <Field label="Width">
-                  <Num label="Deck width, inches" value={p.deckWidth ?? 10} min={4} max={24} unit="in" onChange={(v) => v && setProps({ deckWidth: v })} />
-                </Field>
+                {/* A drop-in's platform: a deck of its own width each side (wide ledges at the ends) */}
+                {subType === 'drop_in' && (
+                  <Field
+                    label="By side"
+                    hint={deckBySide
+                      ? `The tub inside: ${deckBySide.tubLengthIn}" × ${deckBySide.tubDepthIn}".`
+                      : 'A width for each side: wide ledges at the ends, a lip at the front.'}
+                  >
+                    <Switch
+                      aria-label="Deck width by side"
+                      checked={!!deckBySide}
+                      onChange={(v) => {
+                        const w = p.deckWidth ?? 10;
+                        setProps({ deckSideWidths: v ? { back: w, front: w, left: w, right: w } : undefined });
+                      }}
+                    />
+                  </Field>
+                )}
+                {deckBySide ? (
+                  (['back', 'front', 'left', 'right'] as const).map((side) => (
+                    <Field key={side} label={side[0].toUpperCase() + side.slice(1)}>
+                      <Num
+                        label={`${side[0].toUpperCase() + side.slice(1)} deck, inches`}
+                        value={deckBySide.sides[side]}
+                        min={0}
+                        max={72}
+                        unit="in"
+                        onChange={(v) => v != null && setProps({ deckSideWidths: { ...deckBySide.sides, [side]: v } })}
+                      />
+                    </Field>
+                  ))
+                ) : (
+                  <Field label="Width">
+                    <Num label="Deck width, inches" value={p.deckWidth ?? 10} min={4} max={24} unit="in" onChange={(v) => v && setProps({ deckWidth: v })} />
+                  </Field>
+                )}
                 <Field label="Height">
                   <Num label="Deck height, inches" value={p.deckHeight ?? 20} min={12} max={36} unit="in" onChange={(v) => v && setProps({ deckHeight: v })} />
                 </Field>
-                <Field
-                  label="Tiled sides"
-                  hint={p.deckTileSides == null ? 'Found from the walls around the tub. Change it to set your own.' : undefined}
-                >
-                  <Num label="Deck tiled sides" value={p.deckTileSides ?? autoSides} min={1} max={4} onChange={(v) => v && setProps({ deckTileSides: v })} />
-                </Field>
+                {!deckBySide && (
+                  <Field
+                    label="Tiled sides"
+                    hint={p.deckTileSides == null ? 'Found from the walls around the tub. Change it to set your own.' : undefined}
+                  >
+                    <Num label="Deck tiled sides" value={p.deckTileSides ?? autoSides} min={1} max={4} onChange={(v) => v && setProps({ deckTileSides: v })} />
+                  </Field>
+                )}
               </>
             )}
             <Field label="Front panel">
@@ -483,6 +581,8 @@ const FixtureInspector: React.FC<{ fixture: BEFixture; api: BESketchStateAPI }> 
     const doorMoves = glassDoor && !layout.startsWith('neo_angle') && doorWidth < fixture.dimensions.width;
     const doorPosition = doorMoves ? showerDoorPosition(p) : 'center';
     const panelConfig = p.fixedPanelConfig ?? 'none';
+    // In its own room: the door hangs in the wall's opening, the wall the rest of the front
+    const opening = showerFrontOpening(fixture, data.walls, data.fixtures, data.settings.pixelsPerFoot);
     const hasGlass = isCornerOrNeo
       || (!!p.showerDoorType && p.showerDoorType !== 'none' && p.showerDoorType !== 'curtain')
       || (p.fixedPanelConfig ?? 'none') !== 'none';
@@ -528,14 +628,31 @@ const FixtureInspector: React.FC<{ fixture: BEFixture; api: BESketchStateAPI }> 
               ]}
             />
           </Field>
-          <Field label="Curb" hint={curb === 0 ? 'Curbless' : undefined}>
+          <Field
+            label="Curb"
+            hint={(p.showerFloorType ?? 'tile') !== 'tile'
+              ? "The pan's own threshold: no floor tile, mud bed or tiled curb on the estimate."
+              : curb === 0 ? 'Curbless' : undefined}
+          >
             <Num label="Curb height, inches" value={curb} min={0} max={8} unit="in" onChange={(v) => setProps({ curbHeight: v ?? 0 })} />
           </Field>
         </Group>
 
         <Group title="Walls">
-          <Field label="Tiled walls">
-            <Num label="Tiled walls" value={p.showerWallCount ?? 3} min={1} max={3} onChange={(v) => v && setProps({ showerWallCount: v })} />
+          {/* In its own room the 4th is the wall with its opening, tiled inside too */}
+          <Field
+            label="Tiled walls"
+            hint={opening
+              ? ((p.showerWallCount ?? 3) >= SHOWER_ROOM_WALLS ? 'Door side too' : '4 tiles the door side')
+              : undefined}
+          >
+            <Num
+              label="Tiled walls"
+              value={Math.min(p.showerWallCount ?? 3, opening ? SHOWER_ROOM_WALLS : 3)}
+              min={1}
+              max={opening ? SHOWER_ROOM_WALLS : 3}
+              onChange={(v) => v && setProps({ showerWallCount: v })}
+            />
           </Field>
           <Field label="Tile height">
             <Num label="Tile height, inches" value={p.showerTileHeight ?? 96} min={48} max={120} unit="in" onChange={(v) => v && setProps({ showerTileHeight: v })} />
@@ -555,8 +672,20 @@ const FixtureInspector: React.FC<{ fixture: BEFixture; api: BESketchStateAPI }> 
               />
             </Field>
           )}
-          <Field label="Niches">
-            <Num label="Niches" value={p.nicheCount ?? 0} min={0} max={4} onChange={(v) => setProps({ nicheCount: v ?? 0 })} />
+          {nichesIn(fixture, data.fixtures, data.settings.pixelsPerFoot).length > 0 ? (
+            <Fact label="Niches">
+              {nichesIn(fixture, data.fixtures, data.settings.pixelsPerFoot).length} on its walls, each priced on its own
+            </Fact>
+          ) : (
+            <Field label="Niches" hint="Or add a Niche and set it in a wall: drawn, it's priced on its own instead.">
+              <Num label="Niches" value={p.nicheCount ?? 0} min={0} max={4} onChange={(v) => setProps({ nicheCount: v ?? 0 })} />
+            </Field>
+          )}
+          <Field label="Border rows" hint="Decorative border rows, each all the way round its tiled walls.">
+            <Num label="Shower border rows" value={p.decoBorderRows ?? 0} min={0} max={10} onChange={(v) => v != null && setProps({ decoBorderRows: v })} />
+          </Field>
+          <Field label="Inserts">
+            <Num label="Shower accent inserts" value={p.decoInserts ?? 0} min={0} max={200} unit="EA" onChange={(v) => v != null && setProps({ decoInserts: v })} />
           </Field>
           <Field label="Bench">
             <Switch aria-label="Shower bench" checked={p.hasBench ?? false} onChange={(v) => setProps({ hasBench: v })} />
@@ -599,7 +728,15 @@ const FixtureInspector: React.FC<{ fixture: BEFixture; api: BESketchStateAPI }> 
               ]}
             />
           </Field>
-          {glassDoor && (
+          {opening && (
+            <Field
+              label="Shower room"
+              hint={`Its front is the wall, with a ${Math.round(opening.widthIn)}" opening the door hangs in (on the plan). The wall is tiled inside, either side and round the opening.`}
+            >
+              <span className="bes-field-value">{Math.round(opening.widthIn)}" opening</span>
+            </Field>
+          )}
+          {glassDoor && !opening && (
             <Field label="Door width">
               <Num
                 label="Door width, inches"
@@ -611,7 +748,7 @@ const FixtureInspector: React.FC<{ fixture: BEFixture; api: BESketchStateAPI }> 
               />
             </Field>
           )}
-          {doorMoves && (
+          {doorMoves && !opening && (
             <Field label="Door position" hint="Looking in from outside. A swing door hinges on the side it's against.">
               <Select
                 aria-label="Door position"
@@ -625,7 +762,7 @@ const FixtureInspector: React.FC<{ fixture: BEFixture; api: BESketchStateAPI }> 
               />
             </Field>
           )}
-          <Field label="Fixed panel">
+          {!opening && <Field label="Fixed panel">
             <Select
               aria-label="Fixed glass panel"
               value={panelConfig}
@@ -637,7 +774,7 @@ const FixtureInspector: React.FC<{ fixture: BEFixture; api: BESketchStateAPI }> 
                 { value: 'both', label: 'Both sides', disabled: doorPosition !== 'center' },
               ]}
             />
-          </Field>
+          </Field>}
           {hasGlass && (
             <Field label="Height" hint="The glass, on the curb. The wall tile has its own height.">
               <Num
@@ -679,8 +816,32 @@ const FixtureInspector: React.FC<{ fixture: BEFixture; api: BESketchStateAPI }> 
         {rotation}
         {subType === 'cabinet' && (
           <>
-            <Field label="Sinks">
+            <Field label="Sinks" hint="One or two, however long the vanity">
               <Num label="Sinks" value={p.sinkCount ?? 1} min={1} max={2} onChange={(v) => v && setProps({ sinkCount: v })} />
+            </Field>
+            <Field
+              label="Knee space"
+              hint={kneeSpaceIn(fixture.dimensions.width, p.kneeSpaceWidth) > 0
+                ? `Open under the top, no cabinet: the cabinet is ${Math.round((fixture.dimensions.width - kneeSpaceIn(fixture.dimensions.width, p.kneeSpaceWidth)) * 100) / 100}" under the sink.`
+                : 'An open stretch under a long top (a makeup area), no cabinet below.'}
+            >
+              <Num
+                label="Knee space, inches"
+                value={p.kneeSpaceWidth ?? 0}
+                min={0}
+                max={Math.max(0, fixture.dimensions.width - MIN_VANITY_CABINET_IN)}
+                unit="in"
+                onChange={(v) => v != null && setProps({ kneeSpaceWidth: v })}
+              />
+              {(p.kneeSpaceWidth ?? 0) > 0 && (
+                <Segmented
+                  aria-label="Knee space side"
+                  size="small"
+                  value={p.kneeSpaceSide ?? 'left'}
+                  onChange={(v) => setProps({ kneeSpaceSide: v as 'left' | 'right' })}
+                  options={[{ label: 'Left', value: 'left' }, { label: 'Right', value: 'right' }]}
+                />
+              )}
             </Field>
             <Field label="Backsplash">
               <Switch aria-label="Backsplash" checked={p.hasBacksplash ?? false} onChange={(v) => setProps({ hasBacksplash: v })} />
@@ -690,6 +851,41 @@ const FixtureInspector: React.FC<{ fixture: BEFixture; api: BESketchStateAPI }> 
             </Field>
           </>
         )}
+      </>
+    );
+  }
+
+  // Where a light is: as typed, else found from what it's over on the plan
+  const lightWhere = fixture.type === 'light' && (() => {
+    const found = foundLightLocation(fixture, data.fixtures, data.rooms, data.settings.pixelsPerFoot);
+    return (
+      <Field
+        label="Location"
+        hint={p.lightLocation
+          ? 'Its own line on the estimate. Clear it to go by where it is on the plan.'
+          : found
+            ? `${found}, from the plan. Type a place to name it yourself.`
+            : 'Nowhere in particular. Type a place to give it a line of its own.'}
+      >
+        <AutoComplete
+          aria-label="Light location"
+          value={p.lightLocation ?? ''}
+          placeholder={found ?? 'Anywhere'}
+          options={LIGHT_LOCATIONS.map((v) => ({ value: v }))}
+          onKeyDown={keepTextOnEscape}
+          filterOption={(input, option) => String(option?.value ?? '').toLowerCase().includes(input.toLowerCase())}
+          onChange={(v: string) => setProps({ lightLocation: v.trim() ? v : undefined })}
+          allowClear
+        />
+      </Field>
+    );
+  })();
+
+  if (fixture.type === 'light' && isRecessedCan) {
+    return (
+      <>
+        {lightWhere}
+        {size}
       </>
     );
   }
@@ -733,6 +929,7 @@ const FixtureInspector: React.FC<{ fixture: BEFixture; api: BESketchStateAPI }> 
             />
           </Field>
         )}
+        {lightWhere}
         {p.lightType === 'recessed_multi' && (
           <Field label="Cans" hint="Spread across the room. Drag any of them to move it.">
             <Num
@@ -819,6 +1016,62 @@ const FixtureInspector: React.FC<{ fixture: BEFixture; api: BESketchStateAPI }> 
     );
   }
 
+  if (fixture.type === 'niche') {
+    const kind = nicheKind(p.nicheType);
+    const bottom = p.nicheBottom ?? NICHE_BOTTOM_IN;
+    const height = p.nicheHeight ?? NICHE_HEIGHT_IN;
+    const ppf = data.settings.pixelsPerFoot;
+    const onWall = data.walls.some((w) => wallNichesOf(w, [fixture], ppf).length > 0);
+    return (
+      <>
+        <Field label="Type" hint="Each priced on the estimate, under Wall niches.">
+          <Select
+            aria-label="Niche type"
+            value={kind.value}
+            onChange={(v: BENicheType) => setProps({ nicheType: v })}
+            options={NICHE_KINDS.map(({ value, label }) => ({ value, label }))}
+          />
+        </Field>
+        <Field label="Opening" hint={nicheSizeHint(fixture.dimensions.width, height)}>
+          <Num
+            pair
+            label="Niche width, inches"
+            value={fixture.dimensions.width}
+            min={6}
+            max={96}
+            onChange={(v) => v && updateFixture(fixture.id, { dimensions: { ...fixture.dimensions, width: v } })}
+          />
+          <span className="bes-times" aria-hidden="true">×</span>
+          <Num
+            pair
+            label="Niche height, inches"
+            value={height}
+            min={6}
+            max={72}
+            unit="in"
+            onChange={(v) => v && setProps({ nicheHeight: v })}
+          />
+        </Field>
+        <Field
+          label="Off the floor"
+          hint={onWall
+            ? `Its bottom; its top is ${feetInches((bottom + height) / 12)} up.`
+            : "Its bottom. It isn't in a wall yet: drag its back (the thick edge) onto one."}
+        >
+          <Num
+            label="Niche bottom off the floor, inches"
+            value={bottom}
+            min={0}
+            max={96}
+            unit="in"
+            onChange={(v) => v != null && setProps({ nicheBottom: v })}
+          />
+        </Field>
+        {rotation}
+      </>
+    );
+  }
+
   if (fixture.type === 'soffit') {
     const room = data.rooms.find((r) => r.id === fixture.roomId) ?? data.rooms.find((r) => !r.parentRoomId);
     const ceiling = room?.heightInches || 96;
@@ -873,6 +1126,113 @@ const FixtureInspector: React.FC<{ fixture: BEFixture; api: BESketchStateAPI }> 
     );
   }
 
+  if (fixture.type === 'door') {
+    const ppf = data.settings.pixelsPerFoot;
+    const rad = ((fixture.rotation || 0) * Math.PI) / 180;
+    // Its box's long side on the wall is the opening; the box itself is a door's swing or an opening's strip
+    const wall = data.walls.find((w) => w.id === fixture.wallId)
+      ?? data.walls.find((w) => wallOpeningsOf(w, [fixture], ppf).length > 0);
+    const onWall = wall ? wallOpeningsOf(wall, [fixture], ppf)[0] : undefined;
+    const wallLen = wall ? Math.round((Math.hypot(wall.end.x - wall.start.x, wall.end.y - wall.start.y) / ppf) * 12) : 0;
+    // Slab or no slab, its side on the wall stays put: the box grows or shrinks away from the wall
+    const setSlab = (slab: boolean) => {
+      const oldDepth = fixture.dimensions.height;
+      const newDepth = slab ? (p.doubleDoor ? fixture.dimensions.width / 2 : fixture.dimensions.width) : OPENING_DEPTH_IN;
+      const shift = (((oldDepth - newDepth) / 2) / 12) * ppf;
+      updateFixture(fixture.id, {
+        dimensions: { ...fixture.dimensions, height: newDepth },
+        position: { x: fixture.position.x - Math.sin(rad) * shift, y: fixture.position.y + Math.cos(rad) * shift },
+        properties: { ...p, noSlab: !slab },
+      });
+    };
+    // A pair of doors, or one: its box as deep as a leaf's swing, its wall side
+    // put; a pair at least 48" wide (60" when it was narrower)
+    const setDouble = (pair: boolean) => {
+      const width = pair && fixture.dimensions.width < 48 ? 60 : fixture.dimensions.width;
+      const oldDepth = fixture.dimensions.height;
+      const newDepth = pair ? width / 2 : width;
+      const shift = (((oldDepth - newDepth) / 2) / 12) * ppf;
+      updateFixture(fixture.id, {
+        dimensions: { width, height: newDepth },
+        position: { x: fixture.position.x - Math.sin(rad) * shift, y: fixture.position.y + Math.cos(rad) * shift },
+        properties: { ...p, doubleDoor: pair },
+      });
+    };
+    // Along its wall from its left end (its top end, for a wall up and down the
+    // plan) to the opening's near side, however the wall was drawn
+    const across = wall ? Math.abs(wall.end.x - wall.start.x) >= Math.abs(wall.end.y - wall.start.y) : true;
+    const fromStart = !wall || (across ? wall.start.x <= wall.end.x : wall.start.y <= wall.end.y);
+    const fromEnd = onWall ? (fromStart ? onWall.rect.x0 : wallLen - onWall.rect.x1) : 0;
+    const setFrom = (inches: number | null) => {
+      if (inches == null || !wall || !onWall) return;
+      const x0 = fromStart ? inches : wallLen - fixture.dimensions.width - inches;
+      const dIn = x0 - onWall.rect.x0;
+      const len = Math.hypot(wall.end.x - wall.start.x, wall.end.y - wall.start.y) || 1;
+      const ux = (wall.end.x - wall.start.x) / len;
+      const uy = (wall.end.y - wall.start.y) / len;
+      const dPx = (dIn / 12) * ppf;
+      updateFixture(fixture.id, { position: { x: fixture.position.x + ux * dPx, y: fixture.position.y + uy * dPx } });
+    };
+    return (
+      <>
+        <Field label="Width">
+          <Num
+            label="Opening width, inches"
+            value={fixture.dimensions.width}
+            min={12}
+            max={Math.max(12, wallLen || 120)}
+            unit="in"
+            onChange={(v) => v && updateFixture(fixture.id, {
+              dimensions: { width: v, height: p.noSlab ? fixture.dimensions.height : p.doubleDoor ? v / 2 : v },
+            })}
+          />
+        </Field>
+        <Field label="Height">
+          <Num
+            label="Opening height, inches"
+            value={p.openingHeightIn ?? DOOR_HEIGHT_IN}
+            min={24}
+            max={wall?.heightInches ?? 120}
+            unit="in"
+            onChange={(v) => v && setProps({ openingHeightIn: v })}
+          />
+        </Field>
+        {onWall && (
+          <Field
+            label={across ? 'From left' : 'From top'}
+            hint={`From the wall's ${across ? 'left' : 'top'} end to the opening. Or drag it along the wall.`}
+          >
+            <Num
+              label="Distance from the wall's end, inches"
+              value={Math.round(fromEnd)}
+              min={0}
+              max={Math.max(0, wallLen - fixture.dimensions.width)}
+              unit="in"
+              onChange={setFrom}
+            />
+          </Field>
+        )}
+        {!p.noSlab && rotation}
+        <Field
+          label="Door slab"
+          hint={p.noSlab
+            ? 'An opening with no door in it. A shower standing against it hangs its glass door here.'
+            : undefined}
+        >
+          <Switch aria-label="Door slab" checked={!p.noSlab} onChange={setSlab} />
+        </Field>
+        {!p.noSlab && (
+          <Field
+            label="Double door"
+            hint={p.doubleDoor ? 'A pair meeting in the middle, each half the width. Its trim is painted as a double door.' : undefined}
+          >
+            <Switch aria-label="Double door" checked={!!p.doubleDoor} onChange={setDouble} />
+          </Field>
+        )}
+      </>
+    );
+  }
+
   return (
     <>
       {size}
@@ -891,6 +1251,25 @@ const WallInspector: React.FC<{ wall: BEWall; api: BESketchStateAPI }> = ({ wall
   const lengthIn = Math.round((lengthPx / ppf) * 12);
   const angle = Math.atan2(dy, dx);
 
+  // An opening cut in the middle of this wall, lying along it: its box on one side, its long side on the wall
+  const addOpening = () => {
+    const widthIn = Math.min(30, lengthIn - 2);
+    const hh = ((OPENING_DEPTH_IN / 12) * ppf) / 2;
+    const mid = { x: (wall.start.x + wall.end.x) / 2, y: (wall.start.y + wall.end.y) / 2 };
+    // Turned to read upright, however the wall was drawn
+    const turn = angle > Math.PI / 2 || angle <= -Math.PI / 2 ? angle + Math.PI : angle;
+    const id = api.addFixture(
+      'door',
+      { x: mid.x + Math.sin(turn) * hh, y: mid.y - Math.cos(turn) * hh },
+      undefined,
+      wall.id,
+      { noSlab: true, openingHeightIn: DOOR_HEIGHT_IN },
+      { width: widthIn, height: OPENING_DEPTH_IN },
+      (((turn * 180) / Math.PI) + 360) % 360,
+    );
+    api.setSelectedId(id);
+  };
+
   const setLength = (inches: number | null) => {
     if (!inches || inches < 1) return;
     const px = (inches / 12) * ppf;
@@ -906,6 +1285,34 @@ const WallInspector: React.FC<{ wall: BEWall; api: BESketchStateAPI }> = ({ wall
     api.updateWall(wall.id, {
       end: { x: Math.round(wall.start.x + Math.cos(angle) * px), y: Math.round(wall.start.y + Math.sin(angle) * px) },
     });
+  };
+
+  // ── Split, join, move out or in (Xactimate's Break: utils/wallSplit) ──
+  const rooms = api.data.rooms;
+  const exactIn = (lengthPx / ppf) * 12;
+  // Its left facing it from inside its room; a wall in no room, from its start
+  const startOnLeft = wallStartOnLeft(wall, rooms);
+  const inRoom = !!wallRoom(wall, rooms);
+  const [splitAt, setSplitAt] = useState<number | null>(null);
+  const [moveBy, setMoveBy] = useState<number | null>(12);
+  const splitFromLeft = splitAt ?? Math.round(exactIn / 2);
+  const canSplit = exactIn >= 2 * MIN_PIECE_IN;
+  const split = (fromLeftIn: number) => {
+    const atIn = startOnLeft ? fromLeftIn : exactIn - fromLeftIn;
+    const id = api.splitWallAt(wall.id, atIn);
+    if (!id) {
+      message.warning(`Split at least ${MIN_PIECE_IN}" in from either end`);
+      return;
+    }
+    // The left piece stays picked: the wall itself when its start is on the left
+    api.setSelectedId(startOnLeft ? wall.id : id);
+  };
+  const joinable = joinableAt(api.data.walls, wall);
+  const joinLeft = startOnLeft ? joinable.start : joinable.end;
+  const joinRight = startOnLeft ? joinable.end : joinable.start;
+  const move = (dir: 1 | -1) => {
+    if (!moveBy || moveBy <= 0) return;
+    api.offsetWallBy(wall.id, outwardSign(wall, rooms) * dir * (moveBy / 12) * ppf);
   };
 
   return (
@@ -932,6 +1339,71 @@ const WallInspector: React.FC<{ wall: BEWall; api: BESketchStateAPI }> = ({ wall
         />
       </Field>
       <Fact label="Area">{round1((lengthIn / 12) * (wall.heightInches / 12))} SF</Fact>
+
+      <Group title="Split">
+        <Field
+          label="From left"
+          hint={inRoom ? 'Facing the wall from inside the room. Or use the Split tool on the plan.' : 'From the wall\'s start. Or use the Split tool on the plan.'}
+        >
+          <InputNumber
+            aria-label="Split the wall this far from its left, inches"
+            value={splitFromLeft}
+            min={MIN_PIECE_IN}
+            max={Math.max(MIN_PIECE_IN, Math.floor(exactIn - MIN_PIECE_IN))}
+            step={1}
+            disabled={!canSplit}
+            onChange={(v) => setSplitAt(typeof v === 'number' ? v : null)}
+            onPressEnter={() => canSplit && split(splitFromLeft)}
+          />
+          <span className="bes-unit">in</span>
+          <Button size="small" disabled={!canSplit} onClick={() => split(splitFromLeft)}>Split</Button>
+          <Button size="small" type="text" disabled={!canSplit} onClick={() => split(exactIn / 2)}>In half</Button>
+        </Field>
+        {(joinLeft || joinRight) && (
+          <Field label="Join" hint="Back into one wall with the one in line beside it">
+            {joinLeft && <Button size="small" onClick={() => api.joinWallWith(wall.id, joinLeft.id)}>With left</Button>}
+            {joinRight && <Button size="small" onClick={() => api.joinWallWith(wall.id, joinRight.id)}>With right</Button>}
+          </Field>
+        )}
+      </Group>
+
+      {inRoom && (
+        <Group title="Move">
+          <Field
+            label="By"
+            hint="A wall in line with it gets a short wall at the step; a corner stretches. Or drag its handle on the plan."
+          >
+            <InputNumber
+              aria-label="Move the wall by, inches"
+              value={moveBy}
+              min={0.25}
+              max={240}
+              step={1}
+              onChange={(v) => setMoveBy(typeof v === 'number' ? v : null)}
+            />
+            <span className="bes-unit">in</span>
+            <Button size="small" disabled={!moveBy} onClick={() => move(1)}>Out</Button>
+            <Button size="small" disabled={!moveBy} onClick={() => move(-1)}>In</Button>
+          </Field>
+        </Group>
+      )}
+
+      <Group title="Openings">
+        {wallOpeningsOf(wall, api.data.fixtures.filter((f) => f.type === 'door'), ppf).map(({ rect, fixture: f }) => (
+          <button key={f.id} type="button" className="bes-row" onClick={() => api.setSelectedId(f.id)}>
+            <span className="bes-row-name">{f.properties.noSlab ? 'Opening' : 'Door'}</span>
+            <span className="bes-row-meta">{Math.round(rect.x1 - rect.x0)}" × {Math.round(rect.y1 - rect.y0)}"</span>
+          </button>
+        ))}
+        <Button
+          size="small"
+          icon={<PlusOutlined />}
+          onClick={addOpening}
+          disabled={lengthIn < 14}
+        >
+          Opening
+        </Button>
+      </Group>
 
       <div className="bes-wall-finish">
         <BEWallFinishEditor
@@ -975,8 +1447,7 @@ const RoomInspector: React.FC<{ room: BERoom; api: BESketchStateAPI }> = ({ room
         {room.floorAreaSF} SF
         {room.netFloorAreaSF !== room.floorAreaSF && <span className="bes-unit"> · {room.netFloorAreaSF} SF net</span>}
       </Fact>
-      {/* From the perimeter: rooms saved before 2026-11-08 store a wall area 12× too small */}
-      <Fact label="Walls">{Math.round(wallAreaSF(room.perimeterLF, room.heightInches || 96) * 10) / 10} SF</Fact>
+      <Fact label="Walls">{roomWallAreaSF(room.perimeterLF, room.heightInches)} SF</Fact>
       <Fact label="Perimeter">{room.perimeterLF} LF</Fact>
       <Field label="Ceiling" hint={`${feetInches((room.heightInches || 96) / 12)}. Sets its walls' height; a lower part (over a tub) is a soffit.`}>
         <Num
@@ -988,6 +1459,43 @@ const RoomInspector: React.FC<{ room: BERoom; api: BESketchStateAPI }> = ({ room
           onChange={(v) => v && v >= 60 && api.setRoomHeight(room.id, v)}
         />
       </Field>
+
+      <Group title="Floor decorative tile">
+        <Field
+          label="Border"
+          hint={room.floorBorderInsetIn != null
+            ? `${Math.round(floorBorderLF(room, api.data.fixtures, ppf) * 10) / 10} LF round the floor, stopping under the tub, shower, vanity and toilet.`
+            : undefined}
+        >
+          <Switch
+            aria-label="Floor border"
+            checked={room.floorBorderInsetIn != null}
+            onChange={(v) => api.updateRoomMeta(room.id, { floorBorderInsetIn: v ? FLOOR_BORDER_INSET_IN : null })}
+          />
+        </Field>
+        {room.floorBorderInsetIn != null && (
+          <Field label="In from walls">
+            <Num
+              label="Floor border in from the walls, inches"
+              value={room.floorBorderInsetIn}
+              min={0}
+              max={48}
+              unit="in"
+              onChange={(v) => v != null && api.updateRoomMeta(room.id, { floorBorderInsetIn: v })}
+            />
+          </Field>
+        )}
+        <Field label="Inserts">
+          <Num
+            label="Floor accent inserts"
+            value={room.floorDecoInserts ?? 0}
+            min={0}
+            max={200}
+            unit="EA"
+            onChange={(v) => v != null && api.updateRoomMeta(room.id, { floorDecoInserts: v })}
+          />
+        </Field>
+      </Group>
     </>
   );
 };
@@ -1156,7 +1664,7 @@ const BESketchInspector: React.FC<BESketchInspectorProps> = ({ api, selection })
       </div>
       <div className="bes-inspector-body">
         {selection.kind === 'fixture' && <FixtureInspector fixture={selection.item} api={api} />}
-        {selection.kind === 'wall' && <WallInspector wall={selection.item} api={api} />}
+        {selection.kind === 'wall' && <WallInspector key={selection.item.id} wall={selection.item} api={api} />}
         {selection.kind === 'room' && <RoomInspector room={selection.item} api={api} />}
         {selection.kind === 'drywall' && <DrywallInspector zone={selection.item} api={api} />}
         {selection.kind === 'insulation' && <InsulationInspector zone={selection.item} api={api} />}

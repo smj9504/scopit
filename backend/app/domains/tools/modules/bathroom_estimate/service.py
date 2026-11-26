@@ -23,6 +23,7 @@ from app.domains.unit_prices.service import UnitPriceService
 from app.domains.unit_prices.tables import use_prices
 
 from .calculator import calculate_estimate
+from .job_share import JobShare, bathroom_name, is_job_line
 from .layout_changes import layout_changes
 from .models import (
     BathroomEstimate,
@@ -40,6 +41,19 @@ GROUP_SHARED_FIELDS = (
     "customer_id", "claim_number", "property_address", "city", "state",
     "zip_code", "building_type", "year_built", "designation",
 )
+
+# Facts about the house rather than one bathroom: every bathroom of a job
+# (job_share) shares them, so changing one bathroom's changes them all.
+JOB_SHARED_FIELDS = (
+    "customer_id", "claim_number", "property_address", "city", "state",
+    "zip_code", "building_type", "year_built",
+)
+
+
+def _same_value(a: Any, b: Any) -> bool:
+    """A form sends every field each save: only a real change counts"""
+    return str(a if a is not None else "").strip() == str(b if b is not None else "").strip()
+
 
 # Columns a copy never takes from its source: its identity, its place in a
 # job and its bookkeeping. Everything else is the scope and is copied, so a
@@ -115,6 +129,33 @@ def _renumber(members: List[BathroomEstimate]):
 def _group_key():
     """The job an estimate belongs to; one saved without a group is a job of its own."""
     return func.coalesce(BathroomEstimate.group_id, BathroomEstimate.id)
+
+
+def _bathroom_key(estimate: BathroomEstimate) -> str:
+    """The bathroom (estimate group) an estimate is one of"""
+    return str(estimate.group_id or estimate.id)
+
+
+def _alone(estimate: BathroomEstimate) -> bool:
+    """Priced on its own: not one of its job's bathrooms (a copy, a second
+    try at the same bathroom), as the estimator said"""
+    return bool((estimate.hidden_costs or {}).get("price_alone"))
+
+
+def _line_sig(description, quantity, unit_price, total, notes) -> tuple:
+    return (description, round(float(quantity or 0), 2), round(float(unit_price or 0), 2),
+            round(float(total or 0), 2), notes or None)
+
+
+def _made(estimate: BathroomEstimate) -> float:
+    """When an estimate was made, to order a job's bathrooms (the first made
+    carries the job costs); one not saved yet counts as made now"""
+    return estimate.created_at.timestamp() if estimate.created_at else datetime.now().timestamp()
+
+
+def _claim(value) -> str:
+    """A claim number as it's compared: its words, spaced once"""
+    return " ".join(str(value or "").split())
 
 
 class BathroomEstimateService:
@@ -308,6 +349,10 @@ class BathroomEstimateService:
         changes = data.model_dump(exclude_unset=True)
         if "customer_id" in changes:
             changes["customer_id"] = self._check_customer(changes["customer_id"])
+        # The house's facts that change: the job's other bathrooms take them too
+        job_moved = {k: changes[k] for k in JOB_SHARED_FIELDS
+                     if k in changes and not _same_value(getattr(estimate, k), changes[k])}
+        other_bathrooms = self._other_bathrooms(estimate) if job_moved and not _alone(estimate) else []
         for key, value in changes.items():
             setattr(estimate, key, value)
             # A JSON column given back the same dict it was read as isn't
@@ -315,6 +360,10 @@ class BathroomEstimateService:
             if key in _JSON_FIELDS:
                 flag_modified(estimate, key)
         self._share_with_group(estimate, changes)
+        for other in other_bathrooms:
+            for key, value in job_moved.items():
+                if not _same_value(getattr(other, key), value):
+                    setattr(other, key, value)
 
         self.db.flush()
         if skip_full_read:
@@ -344,10 +393,13 @@ class BathroomEstimateService:
         if not estimate:
             return False
         members = self._group_members(estimate)
+        job_of = (estimate.claim_number, estimate.property_address)
         if whole_group:
             for member in members:
                 self.db.delete(member)
             self.db.flush()
+            # Another bathroom of the job may carry the job costs now
+            self._sync_job(*job_of)
             return True
         if estimate.kind == "restore" and len(members) > 1:
             raise ValueError(
@@ -357,6 +409,7 @@ class BathroomEstimateService:
         self.db.delete(estimate)
         _renumber([m for m in members if m.id != estimate.id])
         self.db.flush()
+        self._sync_job(*job_of)
         return True
 
     # ── Calculation ──
@@ -387,8 +440,14 @@ class BathroomEstimateService:
         book = UnitPriceService(self.db).book_for(
             PRICE_DOMAIN, estimate, self._group_members(estimate),
         )
+        # One of several bathrooms on the job: whole-job costs on one of them
+        alone = _alone(estimate)
+        groups = [] if alone else self._job_groups(
+            self._job_estimates(estimate), include_group=_bathroom_key(estimate),
+        )
+        job = self._job_share(estimate, groups, {})
         with use_prices(book.prices):
-            result = calculate_estimate(estimate, layout_changes=changes)
+            result = calculate_estimate(estimate, layout_changes=changes, job=job)
 
         self._replace_line_items(estimate.id, result["line_items"])
 
@@ -403,7 +462,16 @@ class BathroomEstimateService:
         estimate.status = "calculated"
 
         self.db.flush()
-        return self._full(estimate.id)
+        # The job's other bathrooms: their share of the job costs may have moved
+        updated = self._sync_job(
+            estimate.claim_number, estimate.property_address,
+            include_group=None if alone else _bathroom_key(estimate), skip_group=_bathroom_key(estimate),
+            changed_by_id=changed_by_id,
+        )
+        full = self._full(estimate.id)
+        if full is not None:
+            full["job_updated"] = updated
+        return full
 
     def use_current_prices(self, estimate_id, changed_by_id=None) -> Optional[Dict[str, Any]]:
         """Move a whole job onto today's prices (the defaults with the
@@ -587,6 +655,344 @@ class BathroomEstimateService:
             if found is not None:
                 return found
         return None
+
+    # ── A job of several bathrooms (job_share) ──
+
+    def _job_estimates(self, estimate_or_claim, address: Optional[str] = None) -> List[BathroomEstimate]:
+        """Every priced-or-not bathroom estimate of a job, this company's: on
+        the claim (its number), or with no claim at the same address. Read
+        fresh: lines replaced in this session must show. The current layout
+        isn't priced, so it isn't one."""
+        if isinstance(estimate_or_claim, BathroomEstimate):
+            claim, address = estimate_or_claim.claim_number, estimate_or_claim.property_address
+        else:
+            claim = estimate_or_claim
+        claim = _claim(claim)
+        # (pending changes first: the read below replaces what's loaded)
+        self.db.flush()
+        query = (
+            self._query()
+            .options(selectinload(BathroomEstimate.line_items))
+            .filter(BathroomEstimate.kind != "existing")
+        )
+        if claim:
+            query = query.filter(func.lower(func.trim(BathroomEstimate.claim_number)) == claim.lower())
+        else:
+            street = " ".join((address or "").split()).lower()
+            if not street:
+                return []
+            query = query.filter(
+                or_(BathroomEstimate.claim_number.is_(None), func.trim(BathroomEstimate.claim_number) == ""),
+                func.lower(func.trim(BathroomEstimate.property_address)) == street,
+            )
+        return query.populate_existing().all()
+
+    @staticmethod
+    def _job_groups(estimates: List[BathroomEstimate],
+                    include_group: Optional[str] = None) -> List[List[BathroomEstimate]]:
+        """The job's bathrooms (estimate groups) that have been priced, plus
+        include_group (one being priced now), the first made first"""
+        groups: Dict[str, List[BathroomEstimate]] = {}
+        for est in estimates:
+            groups.setdefault(_bathroom_key(est), []).append(est)
+        kept = [g for key, g in groups.items()
+                if key == include_group
+                or (any(m.line_items for m in g) and not _alone(BathroomEstimateService._job_rep(g)))]
+        kept.sort(key=lambda g: (min(_made(m) for m in g), _bathroom_key(g[0])))
+        return kept
+
+    @staticmethod
+    def _group_names(groups: List[List[BathroomEstimate]]) -> Dict[str, str]:
+        """Each bathroom's name by its designation; a second of the same name numbered"""
+        names: Dict[str, str] = {}
+        seen: Dict[str, int] = {}
+        for group in groups:
+            rep = BathroomEstimateService._job_rep(group)
+            base = bathroom_name(rep.designation)
+            seen[base] = seen.get(base, 0) + 1
+            names[_bathroom_key(group[0])] = base if seen[base] == 1 else f"{base} {seen[base]}"
+        return names
+
+    @staticmethod
+    def _job_rep(group: List[BathroomEstimate]) -> BathroomEstimate:
+        """What a bathroom brings to the job: its restoration, else its first option"""
+        restore = next((m for m in group if m.kind == "restore"), None)
+        return restore or min(group, key=lambda m: (m.option_order or 0, _made(m)))
+
+    def _job_inputs(self, estimate: BathroomEstimate) -> Dict[str, Any]:
+        baseline = self._layout_baseline(estimate)
+        changes = (
+            layout_changes(baseline.sketch_data, estimate.sketch_data)
+            if baseline is not None else None
+        )
+        return calculate_estimate(estimate, layout_changes=changes)["job_inputs"]
+
+    def _job_share(self, estimate: BathroomEstimate, groups: List[List[BathroomEstimate]],
+                   inputs: Dict[str, Dict[str, Any]],
+                   names: Optional[Dict[str, str]] = None) -> Optional[JobShare]:
+        """The estimate's place among the job's bathrooms; None with one. The
+        first bathroom made carries the job costs. inputs caches each other
+        bathroom's debris and flags by its group; names, each bathroom's
+        name by its group (else named among `groups`)."""
+        if len(groups) < 2 or _alone(estimate):
+            return None
+        own = _bathroom_key(estimate)
+        names = names or self._group_names(groups)
+        others = []
+        for group in groups:
+            key = _bathroom_key(group[0])
+            if key == own:
+                continue
+            if key not in inputs:
+                inputs[key] = self._job_inputs(self._job_rep(group))
+            others.append({"name": names[key], **inputs[key]})
+        carrier = _bathroom_key(groups[0][0])
+        return JobShare(carries=carrier == own, carrier_name=names[carrier],
+                        bathrooms=len(groups), others=others)
+
+    def _sync_job(self, claim_number: Any, address: Optional[str],
+                  include_group: Optional[str] = None, skip_group: Optional[str] = None,
+                  changed_by_id=None) -> List[str]:
+        """Bring each priced estimate of the job in step with the job's
+        bathrooms: its job lines (dumpster, permit, trip, lead RRP) replaced
+        where they moved, its other lines left as they are (they may be
+        edited by hand). Returns the names of those changed."""
+        groups = self._job_groups(self._job_estimates(claim_number, address), include_group)
+        names = self._group_names(groups)
+        inputs: Dict[str, Dict[str, Any]] = {}
+        changed: List[str] = []
+        for group in groups:
+            key = _bathroom_key(group[0])
+            if key == skip_group:
+                continue
+            for member in group:
+                if (member.line_items and not _alone(member)
+                        and self._replace_job_lines(member, groups, inputs, changed_by_id)):
+                    label = names[key]
+                    if member.kind == "option" and member.option_label:
+                        label = f"{label} · {member.option_label}"
+                    changed.append(label)
+        if changed:
+            self.db.flush()
+        return changed
+
+    def _replace_job_lines(self, member: BathroomEstimate, groups: List[List[BathroomEstimate]],
+                           inputs: Dict[str, Dict[str, Any]], changed_by_id) -> bool:
+        """Its job lines as the job is now, if they moved; True when they did"""
+        fresh = self._fresh_job_lines(member, groups, inputs)
+        stored = sorted(member.line_items, key=lambda li: li.display_order or 0)
+        old = [li for li in stored if is_job_line(li.description)]
+        if ([_line_sig(li.description, li.quantity, li.unit_price, li.total, li.notes) for li in old]
+                == [_line_sig(li["description"], li["quantity"], li["unit_price"], li["total"], li.get("notes"))
+                    for li in fresh]):
+            return False
+
+        self._save_history(member, changed_by_id, "Job costs moved: the job's bathrooms changed")
+        order = self._with_job_lines(stored, fresh)
+        for li in old:
+            self.db.delete(li)
+        for i, li in enumerate(order):
+            if isinstance(li, dict):
+                self.db.add(BathroomEstimateLineItem(
+                    estimate_id=member.id, phase=li["phase"], description=li["description"],
+                    quantity=li["quantity"], unit=li["unit"], unit_price=li["unit_price"],
+                    total=li["total"], category=li["category"], notes=li.get("notes"),
+                    display_order=i,
+                ))
+            else:
+                li.display_order = i
+        subtotal = round(sum(float(li["total"] if isinstance(li, dict) else li.total or 0) for li in order), 2)
+        member.subtotal = subtotal
+        member.total = subtotal
+        return True
+
+    def _fresh_job_lines(self, member: BathroomEstimate, groups: List[List[BathroomEstimate]],
+                         inputs: Dict[str, Dict[str, Any]],
+                         names: Optional[Dict[str, str]] = None) -> List[Dict[str, Any]]:
+        """Its job lines (dumpster, permit, trip, lead RRP) as `groups` make
+        them: with one bathroom or none, its own, as if it were the only one"""
+        job = self._job_share(member, groups, inputs, names)
+        baseline = self._layout_baseline(member)
+        changes = (
+            layout_changes(baseline.sketch_data, member.sketch_data)
+            if baseline is not None else None
+        )
+        book = UnitPriceService(self.db).book_for(
+            PRICE_DOMAIN, member, self._group_members(member),
+        )
+        with use_prices(book.prices):
+            result = calculate_estimate(member, layout_changes=changes, job=job)
+        return [li for li in result["line_items"] if is_job_line(li["description"])]
+
+    @staticmethod
+    def _with_job_lines(stored: List[Any], fresh: List[Dict[str, Any]]) -> List[Any]:
+        """The stored lines with their job lines swapped for `fresh`: the
+        others stay as they are, in their order (they may be edited by
+        hand), and each new job line goes after the last of them in its phase"""
+        order: List[Any] = [li for li in stored if not is_job_line(li.description)]
+        for item in fresh:
+            at = max((i for i, li in enumerate(order)
+                      if (li["phase"] if isinstance(li, dict) else li.phase) <= item["phase"]), default=-1)
+            order.insert(at + 1, item)
+        return order
+
+    # ── A PDF of the job's bathrooms ──
+
+    def pdf_bathrooms(self, estimate_id, estimate_ids: List[str]) -> Optional[Dict[str, Any]]:
+        """The estimates a PDF of the job's bathrooms shows, one per bathroom,
+        the first made first: {"estimates": each a full estimate with its
+        "bathroom_name", "carrier": the bathroom with the job costs, None
+        when nothing is shared}. Each also has its "saved_total", with the job.
+
+        With every bathroom of the job they are as stored, what each page
+        shows. With fewer, the job costs (dumpster, permit, trip, lead RRP)
+        are priced for those bathrooms only: one bathroom on its own pays its
+        own, its dumpster sized for its own debris, as if it were the only
+        bathroom. Nothing is saved."""
+        estimate = self.find(estimate_id)
+        if not estimate:
+            return None
+        found = {str(e.id): e for e in self._job_estimates(estimate)}
+        # A job with no claim or address is its own bathroom
+        for m in self._group_members(estimate):
+            if m.kind != "existing":
+                found.setdefault(str(m.id), m)
+        groups: Dict[str, List[BathroomEstimate]] = {}
+        for e in found.values():
+            groups.setdefault(_bathroom_key(e), []).append(e)
+        ordered = sorted(groups.values(), key=lambda g: (min(_made(m) for m in g), _bathroom_key(g[0])))
+        names = self._group_names(ordered)
+
+        picked: Dict[str, BathroomEstimate] = {}
+        for eid in dict.fromkeys(str(i) for i in estimate_ids):
+            e = found.get(eid)
+            if e is None:
+                raise ValueError("That estimate isn't one of this job's bathrooms.")
+            key = _bathroom_key(e)
+            if key in picked:
+                raise ValueError(f"Pick one estimate of the {names[key]}.")
+            if not e.line_items:
+                raise ValueError(f"The {names[key]} isn't calculated yet.")
+            picked[key] = e
+        if not picked:
+            raise ValueError("Pick at least one bathroom.")
+        order = [_bathroom_key(g[0]) for g in ordered]
+        chosen = sorted(picked.values(), key=lambda e: order.index(_bathroom_key(e)))
+
+        # The bathrooms sharing costs, as the PDF has them (one priced on
+        # its own keeps its own costs either way)
+        shared = [e for e in chosen if not _alone(self._job_rep(groups[_bathroom_key(e)]))]
+        job_keys = [_bathroom_key(g[0]) for g in self._job_groups(list(found.values()))]
+        whole = sorted(_bathroom_key(e) for e in shared) == sorted(job_keys)
+
+        out: List[Dict[str, Any]] = []
+        if whole:
+            for e in chosen:
+                full = self._full(e.id)
+                full["bathroom_name"] = names[_bathroom_key(e)]
+                full["saved_total"] = full["total"]
+                out.append(full)
+            carrier = names[job_keys[0]] if len(job_keys) > 1 else None
+            return {"estimates": out, "carrier": carrier}
+
+        sub_groups = [groups[_bathroom_key(e)] for e in shared]
+        inputs: Dict[str, Dict[str, Any]] = (
+            {_bathroom_key(e): self._job_inputs(e) for e in shared} if len(shared) > 1 else {}
+        )
+        for e in chosen:
+            full = self._full(e.id)
+            full["bathroom_name"] = names[_bathroom_key(e)]
+            # As saved, with the job: what its page shows
+            full["saved_total"] = full["total"]
+            if e in shared:
+                stored = sorted(e.line_items, key=lambda li: li.display_order or 0)
+                lines = self._with_job_lines(stored, self._fresh_job_lines(e, sub_groups, inputs, names))
+                full["line_items"] = [li if isinstance(li, dict) else row_dict(li) for li in lines]
+                total = round(sum(float(li.get("total") or 0) for li in full["line_items"]), 2)
+                full["subtotal"] = total
+                full["total"] = total
+            out.append(full)
+        carrier = names[_bathroom_key(shared[0])] if len(shared) > 1 else None
+        return {"estimates": out, "carrier": carrier}
+
+    def _other_bathrooms(self, estimate: BathroomEstimate) -> List[BathroomEstimate]:
+        """Every estimate of the job's other bathrooms (not those priced on their own)"""
+        own = _bathroom_key(estimate)
+        groups: Dict[str, List[BathroomEstimate]] = {}
+        for est in self._job_estimates(estimate):
+            groups.setdefault(_bathroom_key(est), []).append(est)
+        return [m for key, g in groups.items() if key != own and not _alone(self._job_rep(g)) for m in g]
+
+    def get_job_bathrooms(self, estimate_id) -> Optional[List[Dict[str, Any]]]:
+        """The bathrooms of the job the estimate is in, the first made first,
+        each with the estimate to open for it (its restoration, else its first
+        option). A job is its claim number, or with none its address."""
+        estimate = self.find(estimate_id)
+        if not estimate:
+            return None
+        own = _bathroom_key(estimate)
+        groups: Dict[str, List[BathroomEstimate]] = {}
+        for est in self._job_estimates(estimate):
+            groups.setdefault(_bathroom_key(est), []).append(est)
+        if own not in groups:
+            groups[own] = [m for m in self._group_members(estimate) if m.kind != "existing"] or [estimate]
+        ordered = sorted(groups.values(), key=lambda g: (min(_made(m) for m in g), _bathroom_key(g[0])))
+        names = self._group_names(ordered)
+        out = []
+        for group in ordered:
+            key = _bathroom_key(group[0])
+            rep = self._job_rep(group)
+            out.append({
+                "group_id": key, "name": names[key], "estimate_id": str(rep.id),
+                "designation": rep.designation, "total": float(rep.total or 0),
+                "calculated": bool(rep.line_items), "alone": _alone(rep), "current": key == own,
+                # Its restoration and options, for a PDF to pick from
+                "estimates": [
+                    {"id": str(m.id), "kind": m.kind, "option_label": m.option_label,
+                     "total": float(m.total or 0), "calculated": bool(m.line_items)}
+                    for m in sorted(group, key=lambda m: (m.kind != "restore", m.option_order or 0))
+                ],
+            })
+        return out
+
+    def add_bathroom(self, estimate_id, designation: Optional[str] = None,
+                     created_by_id=None) -> Optional[Dict[str, Any]]:
+        """Another bathroom on the estimate's job: a new estimate of its own
+        with the house's facts (customer, claim, address...) and the job's kind"""
+        source = self.find(estimate_id)
+        if not source:
+            return None
+        if not _claim(source.claim_number) and not (source.property_address or "").strip():
+            raise ValueError(
+                "Set the claim number or the property address first: that's what puts "
+                "the job's bathrooms together."
+            )
+        facts = {k: getattr(source, k) for k in JOB_SHARED_FIELDS}
+        if facts.get("customer_id") is not None:
+            facts["customer_id"] = str(facts["customer_id"])
+        designation = " ".join((designation or "").split()) or None
+        return self.create_estimate(
+            BathroomEstimateCreate(
+                project_type=source.project_type or "insurance",
+                designation=designation, **facts,
+            ),
+            created_by_id=created_by_id,
+        )
+
+    def _job_summary(self, estimate: BathroomEstimate) -> Optional[Dict[str, Any]]:
+        """The job's bathrooms and which has the job costs, for the page;
+        None with one bathroom, or one priced on its own"""
+        if estimate.kind == "existing" or _alone(estimate):
+            return None
+        groups = self._job_groups(self._job_estimates(estimate), include_group=_bathroom_key(estimate))
+        if len(groups) < 2:
+            return None
+        names = self._group_names(groups)
+        own, carrier = _bathroom_key(estimate), _bathroom_key(groups[0][0])
+        return {
+            "bathrooms": [names[_bathroom_key(g[0])] for g in groups],
+            "this": names[own], "carrier": names[carrier], "carries": own == carrier,
+        }
 
     def get_layout_changes(self, estimate_id) -> Optional[Dict[str, Any]]:
         """How this option's saved sketch differs from its baseline's, and which changes are left out."""
@@ -860,6 +1266,7 @@ class BathroomEstimateService:
         result["client_name"] = estimate.customer.name if estimate.customer else None
         result["company_info"] = self._company_info()
         result["price_book"] = UnitPriceService(self.db).book_summary(PRICE_DOMAIN, estimate)
+        result["job"] = self._job_summary(estimate)
         return result
 
     def _company_info(self) -> Optional[Dict[str, Any]]:

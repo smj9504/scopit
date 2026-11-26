@@ -15,17 +15,28 @@
 
 import type { BathroomSelection } from '@/types/bathroomEstimate';
 import type { BEFixture, BEPoint, BERoom, BESketchData, BEWall } from '@/types/bathroomSketch';
+import { NICHE_DEPTH_IN } from '@/types/bathroomSketch';
+import { nicheKind } from '../fixtureRows';
 import { findFixtureWallSides } from './utils/beTileZoneGenerator';
 import {
   regionRect,
+  showerNicheCount,
   subtractRects,
   surroundsAfterWork,
   wallFixtureCovers,
   wallLengthIn,
+  wallNichesOf,
   wallOpeningsOf,
+  showerFrontOpening,
+  showerFrontTiled,
+  showerFrontTiles,
+  fixtureSidesAgainstWalls,
+  isShowerGlassFront,
+  wallRoomNormal,
   wallTileRegions,
   type FaceRect,
 } from './utils/wallFinish';
+import { BORDER_BAND_IN, floorBorderRuns, wallBorderRuns } from './utils/decoTile';
 
 /** A plan point in inches: [x, z]. */
 export type Pt = [number, number];
@@ -67,15 +78,44 @@ export interface BathroomLooks {
   metal: string;
   /** A tub with a shower over it (the job has no separate shower): head and curtain rod. */
   tubShower: boolean;
+  /** A fixed glass panel on the tub's open side (bathtub_spec glass_panel_*), inches. */
+  tubGlassPanel: { widthIn: number; heightIn: number } | null;
+  /** Sliding glass doors across the tub's front (bathtub_spec glass_door_*): in place of the curtain rod. */
+  tubGlassDoors: { heightIn: number; frameless: boolean } | null;
 }
 
 export interface WallOpeningSolid {
   rect: FaceRect;
-  kind: 'door' | 'window';
+  /** 'open': a shower's glass front along the wall, no wall there floor to ceiling (no jambs, no casing) */
+  kind: 'door' | 'window' | 'open';
   fixtureId: string;
   /** A door: which end of the opening its hinge is at, and whether it swings into the room. */
   hingeAtStart: boolean;
   swingsIn: boolean;
+  /** An opening with no door in it */
+  noSlab?: boolean;
+  /** A pair of doors, hinged at either side, meeting in the middle */
+  double?: boolean;
+  /** A shower room's entry, its front tiled inside: tiled round its jambs and head, not cased */
+  tiledRound?: boolean;
+}
+
+/** A niche: a recess in one of the wall's faces, lined with tile (the look of what's round it) or painted */
+export interface WallNicheSolid {
+  rect: FaceRect;
+  fixtureId: string;
+  /** How far it goes into the wall, inches */
+  depthIn: number;
+  lining: 'shower' | 'tub' | 'wall' | 'paint';
+  /** The face it's set in: the room's (+z), or the other one (a shower room off the bathroom, the wall the bathroom's) */
+  face: 'room' | 'back';
+}
+
+/** Behind a tub or shower: its tile, or its prefab surround */
+export interface WallSurroundSolid {
+  rect: FaceRect;
+  finish: 'tile' | 'prefab';
+  fixtureId: string;
 }
 
 export interface WallSolid {
@@ -91,9 +131,19 @@ export interface WallSolid {
   pieces: FaceRect[];
   /** Tile on its room side, less openings and surrounds — save those the tile runs over whole. */
   tile: FaceRect[];
-  /** The part behind a tub or shower: tiled with the fixture, or its prefab surround. */
-  surrounds: { rect: FaceRect; finish: 'tile' | 'prefab'; fixtureId: string }[];
+  /** The part behind a tub or shower on its room face: tiled with the fixture, or its prefab surround. */
+  surrounds: WallSurroundSolid[];
+  /**
+   * The same on its other face: a tub or shower on the far side of the wall
+   * from its room (a shower room off the bathroom, the wall the bathroom's),
+   * a shower room's front tiled inside there too
+   */
+  backSurrounds: WallSurroundSolid[];
   openings: WallOpeningSolid[];
+  /** Niches in either face, cut out of its pieces and that face's tile and surrounds */
+  niches: WallNicheSolid[];
+  /** Decorative border rows across its tile after the work, as bands on its face (utils/decoTile) */
+  borders: FaceRect[];
 }
 
 export interface FixtureSolid {
@@ -106,11 +156,17 @@ export interface FixtureSolid {
   against: { north: boolean; south: boolean; east: boolean; west: boolean } | null;
   /** The room's ceiling height, for lights. */
   ceilingIn: number;
+  /** A shower in its own room: the stretch of its front its door hangs in (the wall is the rest) */
+  showerOpening?: [number, number] | null;
+  /** A shower's own niches, drawn on its back wall (none when niches are drawn in its walls: those are in the walls) */
+  nicheCount?: number;
 }
 
 export interface BathroomModel {
   walls: WallSolid[];
   floors: Pt[][];
+  /** Decorative border round the floors, as runs (utils/decoTile) */
+  floorBorders: [Pt, Pt][];
   fixtures: FixtureSolid[];
   bounds: { minX: number; maxX: number; minZ: number; maxZ: number } | null;
   ceilingIn: number;
@@ -199,6 +255,18 @@ const look = (material: string, widthIn: number, heightIn: number, pattern: stri
   material, widthIn, heightIn, pattern, color, grout, roughness: TILE_ROUGHNESS[material] ?? 0.4,
 });
 
+/**
+ * The tub's fixed glass panel on the estimate (bathtub_spec glass_panel_*),
+ * inches: detached and reset or new, it stands there after the job (the size
+ * the backend prices when blank). Null without one.
+ */
+export function tubGlassPanelOf(estimate?: Record<string, any> | null): { widthIn: number; heightIn: number } | null {
+  const tub = estimate?.bathtub_spec || {};
+  return tub.glass_panel_action === 'detach_reset' || tub.glass_panel_action === 'replace'
+    ? { widthIn: Number(tub.glass_panel_width_in) || 30, heightIn: Number(tub.glass_panel_height_in) || 58 }
+    : null;
+}
+
 export const DEFAULT_LOOKS: BathroomLooks = {
   paint: '#efebe3',
   floor: look('porcelain', 24, 12, 'straight', '#cfcac0', '#a9a398'),
@@ -213,6 +281,8 @@ export const DEFAULT_LOOKS: BathroomLooks = {
   china: '#f7f7f5',
   metal: METAL_COLORS.chrome,
   tubShower: false,
+  tubGlassPanel: null,
+  tubGlassDoors: null,
 };
 
 // A product's look.material (product library) as the tile looks name it
@@ -266,6 +336,7 @@ export function bathroomLooks(sketch: BESketchData, estimate?: Record<string, an
   const floorSpec = estimate?.floor_spec || {};
   const walls = estimate?.walls_spec || {};
   const shower = estimate?.shower_spec || {};
+  const tub = estimate?.bathtub_spec || {};
   const vanity = estimate?.vanity_spec || {};
   const firstVanity = (Array.isArray(vanity.items) && vanity.items[0]) || vanity;
   // An option's picked products (a restoration has none)
@@ -306,6 +377,13 @@ export function bathroomLooks(sketch: BESketchData, estimate?: Record<string, an
       || (!sketch.fixtures.some((f) => f.type === 'shower')
         && sketch.fixtures.some((f) => f.type === 'bathtub' && f.properties.bathtubSubType !== 'freestanding'
           && f.properties.hasSurround !== false && (f.properties.surroundHeight ?? 60) >= 60)),
+    tubGlassPanel: tubGlassPanelOf(estimate),
+    tubGlassDoors: tub.glass_door_action === 'detach_reset' || tub.glass_door_action === 'replace'
+      ? {
+        heightIn: (tub.glass_door_frameless && Number(tub.glass_door_height_in)) || 58,
+        frameless: !!tub.glass_door_frameless,
+      }
+      : null,
   };
 }
 
@@ -313,24 +391,13 @@ export function bathroomLooks(sketch: BESketchData, estimate?: Record<string, an
 
 const toIn = (p: BEPoint, ppf: number): Pt => [(p.x / ppf) * 12, (p.y / ppf) * 12];
 
-function polygonCentroid(points: BEPoint[]): BEPoint {
-  const n = points.length || 1;
-  return { x: points.reduce((s, p) => s + p.x, 0) / n, y: points.reduce((s, p) => s + p.y, 0) / n };
-}
-
-/** The unit normal from a wall into its room, or null if it's in none. */
+/**
+ * The unit normal from a wall into its room, or null if it's in none: the
+ * side the room's outline is on (utils/wallFinish wallRoomNormal).
+ */
 export function wallInward(wall: BEWall, rooms: BERoom[]): Pt | null {
-  const room = rooms.find((r) => r.wallIds.includes(wall.id) && r.boundary.length >= 3);
-  if (!room) return null;
-  const c = polygonCentroid(room.boundary);
-  const dx = wall.end.x - wall.start.x;
-  const dy = wall.end.y - wall.start.y;
-  const len = Math.hypot(dx, dy) || 1;
-  let n: Pt = [-dy / len, dx / len];
-  const mx = (wall.start.x + wall.end.x) / 2;
-  const my = (wall.start.y + wall.end.y) / 2;
-  if (n[0] * (c.x - mx) + n[1] * (c.y - my) < 0) n = [-n[0], -n[1]];
-  return n;
+  const n = wallRoomNormal(wall, rooms);
+  return n ? [n.x, n.y] : null;
 }
 
 const PREFAB_SHOWER_TYPES = new Set(['one_piece', 'multi_piece_kit', 'neo_angle_kit']);
@@ -360,9 +427,18 @@ function wallSolid(
   const a = toIn(wall.start, ppf);
   const b = toIn(wall.end, ppf);
   const along = (p: Pt) => ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / (lengthIn || 1);
+  // The entries of shower rooms tiled inside, front and all
+  const tiledEntries = new Set(sketch.fixtures
+    .filter((f) => f.type === 'shower' && showerFrontTiled(f, sketch.walls, sketch.fixtures, ppf))
+    .map((f) => showerFrontOpening(f, sketch.walls, sketch.fixtures, ppf)?.openingId)
+    .filter(Boolean));
 
-  const openings: WallOpeningSolid[] = wallOpeningsOf(wall, sketch.fixtures, ppf).map(({ rect, fixture }) => {
+  const openings: WallOpeningSolid[] = wallOpeningsOf(wall, sketch.fixtures, ppf).map((o) => {
+    const { rect, fixture } = o;
     const r = clip(rect);
+    if (isShowerGlassFront(o)) {
+      return { rect: r, kind: 'open' as const, fixtureId: fixture.id, hingeAtStart: true, swingsIn: true };
+    }
     // The plan's door hinges at the left end of its closed panel and swings to the side its symbol is on
     const rad = ((fixture.rotation || 0) * Math.PI) / 180;
     const hwIn = fixture.dimensions.width / 2;
@@ -377,23 +453,65 @@ function wallSolid(
       fixtureId: fixture.id,
       hingeAtStart: Math.abs(hingeAlong - r.x0) <= Math.abs(hingeAlong - r.x1),
       swingsIn: side >= 0,
+      ...(fixture.properties?.noSlab ? { noSlab: true } : {}),
+      ...(fixture.properties?.doubleDoor && !fixture.properties?.noSlab ? { double: true } : {}),
+      ...(tiledEntries.has(fixture.id) ? { tiledRound: true } : {}),
     };
   });
-  const holes = openings.map((o) => o.rect);
+  // Each face: the room's (+z in the scene: the inward side, or the left
+  // normal of a wall in no room), or the other. A tub or shower, or a niche,
+  // is on the face it stands on: a shower room cut off the bathroom stands on
+  // the far face of the bathroom's walls, its tile inside, not on the bathroom side.
+  const normal: Pt = inward ?? [-(b[1] - a[1]) / (lengthIn || 1), (b[0] - a[0]) / (lengthIn || 1)];
+  const onRoomFace = (fix: BEFixture) => {
+    const c = toIn(fix.position, ppf);
+    return (c[0] - a[0]) * normal[0] + (c[1] - a[1]) * normal[1] >= 0;
+  };
 
   // A prefab surround stays itself, whatever tile is around it
   const covers = wallFixtureCovers(wall, sketch.fixtures, ppf)
     .map((c) => (surroundFinish(c.fixture, estimate) === 'prefab' ? { ...c, tiled: null } : c));
+  const roomCovers = covers.filter((c) => onRoomFace(c.fixture));
+  const backCovers = covers.filter((c) => !onRoomFace(c.fixture));
+
+  // Niches: a tiled one lined with the tile of the tub or shower it's behind
+  // (on its face), else the wall's; a drywall one painted
+  const thicknessIn = Math.max(WALL_THICKNESS_IN, (wall.thickness / ppf) * 12);
+  const niches: WallNicheSolid[] = wallNichesOf(wall, sketch.fixtures, ppf).map(({ rect, fixture }) => {
+    const r = clip(rect);
+    const mx = (r.x0 + r.x1) / 2;
+    const my = (r.y0 + r.y1) / 2;
+    const face: WallNicheSolid['face'] = onRoomFace(fixture) ? 'room' : 'back';
+    const behind = (face === 'room' ? roomCovers : backCovers)
+      .find((c) => mx > c.rect.x0 && mx < c.rect.x1 && my > c.rect.y0 && my < c.rect.y1);
+    const lining: WallNicheSolid['lining'] = !nicheKind(fixture.properties.nicheType).tiled ? 'paint'
+      : behind ? (behind.fixture.type === 'shower' ? 'shower' : 'tub') : 'wall';
+    return { rect: r, fixtureId: fixture.id, depthIn: Math.min(NICHE_DEPTH_IN, thicknessIn - 0.75), lining, face };
+  });
+  const openingHoles = openings.map((o) => o.rect);
+  // Each face's holes: the openings through the wall, and the niches in that face
+  const roomHoles = openingHoles.concat(niches.filter((n) => n.face === 'room').map((n) => n.rect));
+  const backHoles = openingHoles.concat(niches.filter((n) => n.face === 'back').map((n) => n.rect));
   const regions = wallTileRegions(wall, view === 'today' ? 'existing' : 'new', ppf).map(regionRect);
   // After the work, tile over a whole surround makes the wall one tile there,
-  // down behind the tub too (out of sight, and not counted as tile)
-  let kept = covers;
+  // down behind the tub too (out of sight, and not counted as tile): the
+  // wall's tile is on its room face, so only there
+  let kept = roomCovers;
   if (view === 'after') {
-    const after = surroundsAfterWork(covers, regions);
+    const after = surroundsAfterWork(roomCovers, regions);
     kept = after.kept.filter((c) => !after.inTile.some((t) => t.fixture.id === c.fixture.id));
   }
-  const surrounds = kept.flatMap(({ rect, fixture }) =>
-    subtractRects([clip(rect)], holes).map((piece) => ({ rect: piece, finish: surroundFinish(fixture, estimate), fixtureId: fixture.id })));
+  const surroundsOf = (list: typeof covers, faceHoles: FaceRect[]): WallSurroundSolid[] => list.flatMap(({ rect, fixture }) =>
+    subtractRects([clip(rect)], faceHoles).map((piece) => ({ rect: piece, finish: surroundFinish(fixture, estimate), fixtureId: fixture.id })));
+  const surrounds = surroundsOf(kept, roomHoles);
+  const backSurrounds = surroundsOf(backCovers, backHoles);
+
+  // A shower room's front tiled inside, on the face the shower is on
+  for (const { rect, fixture } of showerFrontTiles(wall, sketch.fixtures, ppf, sketch.walls)) {
+    const roomFace = onRoomFace(fixture);
+    const pieces = subtractRects([clip(rect)], roomFace ? roomHoles : backHoles);
+    (roomFace ? surrounds : backSurrounds).push(...pieces.map((piece) => ({ rect: piece, finish: 'tile' as const, fixtureId: fixture.id })));
+  }
 
   return {
     id: wall.id,
@@ -401,12 +519,58 @@ function wallSolid(
     b,
     lengthIn,
     heightIn,
-    thicknessIn: Math.max(WALL_THICKNESS_IN, (wall.thickness / ppf) * 12),
+    thicknessIn,
     inward,
-    pieces: subtractRects([{ x0: 0, x1: lengthIn, y0: 0, y1: heightIn }], holes),
-    tile: subtractRects(regions, holes.concat(kept.map((c) => clip(c.rect)))),
+    pieces: subtractRects([{ x0: 0, x1: lengthIn, y0: 0, y1: heightIn }], openingHoles.concat(niches.map((n) => n.rect))),
+    tile: subtractRects(regions, roomHoles.concat(kept.map((c) => clip(c.rect)))),
     surrounds,
+    backSurrounds,
     openings,
+    niches,
+    borders: view === 'after'
+      ? wallBorderRuns(wall, sketch.fixtures, ppf).map((r) => clip({
+        x0: r.x0, x1: r.x1, y0: r.y - BORDER_BAND_IN / 2, y1: r.y + BORDER_BAND_IN / 2,
+      }))
+      : [],
+  };
+}
+
+// The most a shower room's front is moved to meet its wall, inches: further
+// off than this, it isn't that wall's shower
+const FRONT_TO_WALL_MAX_IN = 12;
+
+/**
+ * A shower in its own room, its front met to the wall it stands against:
+ * that wall's face on the shower's side (its line when the shower is in the
+ * wall's room, the far face of its framing otherwise, as wallSolid builds
+ * it). The plan places the shower by eye, a few inches short of the wall's
+ * line or over it; drawn as placed, its floor, curb and door stopped short
+ * of the tiled wall, a gap between. Its back stays where it is. Null when
+ * it isn't a shower room, or is too far off to be.
+ */
+function showerFrontToWall(fix: BEFixture, sketch: BESketchData): { center: Pt; depthIn: number } | null {
+  const ppf = sketch.settings.pixelsPerFoot;
+  const opening = showerFrontOpening(fix, sketch.walls, sketch.fixtures, ppf);
+  const wall = opening && sketch.walls.find((w) => w.id === opening.wallId);
+  if (!wall) return null;
+  const a = toIn(wall.start, ppf);
+  const b = toIn(wall.end, ppf);
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  const inward = wallInward(wall, sketch.rooms);
+  const normal: Pt = inward ?? [-(b[1] - a[1]) / len, (b[0] - a[0]) / len];
+  const thick = Math.max(WALL_THICKNESS_IN, (wall.thickness / ppf) * 12);
+  const c = toIn(fix.position, ppf);
+  const side = (c[0] - a[0]) * normal[0] + (c[1] - a[1]) * normal[1];
+  // The face toward the shower, from the line: the framing goes away from its room
+  const faceOff = !inward ? thick / 2 : side >= 0 ? 0 : thick;
+  const delta = Math.abs(side) - faceOff - fix.dimensions.height / 2;
+  if (Math.abs(delta) < 0.05 || Math.abs(delta) > FRONT_TO_WALL_MAX_IN) return null;
+  // Its front, the way it faces (its own +y, turned)
+  const rad = ((fix.rotation || 0) * Math.PI) / 180;
+  const front: Pt = [-Math.sin(rad), Math.cos(rad)];
+  return {
+    center: [c[0] + (front[0] * delta) / 2, c[1] + (front[1] * delta) / 2],
+    depthIn: fix.dimensions.height + delta,
   };
 }
 
@@ -415,14 +579,25 @@ function fixtureSolid(fix: BEFixture, sketch: BESketchData): FixtureSolid {
   const room = sketch.rooms.find((r) => r.id === fix.roomId) ?? sketch.rooms.find((r) => !r.parentRoomId) ?? sketch.rooms[0];
   const wPx = (fix.dimensions.width / 12) * ppf;
   const hPx = (fix.dimensions.height / 12) * ppf;
+  // Against its room's outline, or any wall along it: a shower in its own room
+  // filed under the bathroom stands against the shower room's walls all the same
+  const byRoom = findFixtureWallSides(fix, room, wPx, hPx);
+  const byWalls = fixtureSidesAgainstWalls(fix, sketch.walls, ppf);
+  const against = byRoom
+    ? { north: byRoom.north || byWalls.north, south: byRoom.south || byWalls.south, east: byRoom.east || byWalls.east, west: byRoom.west || byWalls.west }
+    : byWalls;
+  // A shower room's floor, curb and door run to its wall's face
+  const met = fix.type === 'shower' ? showerFrontToWall(fix, sketch) : null;
   return {
     fixture: fix,
-    center: toIn(fix.position, ppf),
+    center: met?.center ?? toIn(fix.position, ppf),
     rotationDeg: fix.rotation || 0,
     widthIn: fix.dimensions.width,
-    depthIn: fix.dimensions.height,
-    against: findFixtureWallSides(fix, room, wPx, hPx),
+    depthIn: met?.depthIn ?? fix.dimensions.height,
+    against,
     ceilingIn: room?.heightInches || 96,
+    showerOpening: fix.type === 'shower' ? showerFrontOpening(fix, sketch.walls, sketch.fixtures, ppf)?.span ?? null : null,
+    ...(fix.type === 'shower' ? { nicheCount: showerNicheCount(fix, sketch.fixtures, ppf) } : {}),
   };
 }
 
@@ -436,9 +611,9 @@ export function bathroomModel(
   const floors = sketch.rooms
     .filter((r) => !r.parentRoomId && r.boundary.length >= 3)
     .map((r) => r.boundary.map((p) => toIn(p, ppf)));
-  // Doors and windows are drawn in their walls' openings
+  // Doors and windows are drawn in their walls' openings, niches in their walls
   const fixtures = sketch.fixtures
-    .filter((f) => f.type !== 'door' && f.type !== 'window')
+    .filter((f) => f.type !== 'door' && f.type !== 'window' && f.type !== 'niche')
     .map((f) => fixtureSolid(f, sketch));
 
   const xs: number[] = [];
@@ -459,5 +634,9 @@ export function bathroomModel(
     : null;
   const ceilingIn = Math.max(96, ...sketch.walls.map((w) => w.heightInches));
 
-  return { walls, floors, fixtures, bounds, ceilingIn, looks: bathroomLooks(sketch, estimate) };
+  const floorBorders = view === 'after'
+    ? sketch.rooms.flatMap((r) => floorBorderRuns(r, sketch.fixtures, ppf)
+      .map(([a, b]): [Pt, Pt] => [toIn(a, ppf), toIn(b, ppf)]))
+    : [];
+  return { walls, floors, floorBorders, fixtures, bounds, ceilingIn, looks: bathroomLooks(sketch, estimate) };
 }

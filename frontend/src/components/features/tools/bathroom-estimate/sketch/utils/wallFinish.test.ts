@@ -1,7 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import type { BEFixture, BERoom, BEWall } from '@/types/bathroomSketch';
 import {
+  openingDoorPosition,
+  showerFrontOpening,
+  showerFrontTiled,
+  showerFrontTiles,
   coveredArea,
+  wallOpeningsOf,
+  wallStripAreaSF,
   roomWallFinishTotals,
   subtractRects,
   wallFinishAreas,
@@ -162,5 +168,100 @@ describe('wallStartOnLeft', () => {
     // Facing the south wall, its west end (the start) is on your right
     expect(wallStartOnLeft(southWall, [room])).toBe(false);
     expect(wallStartOnLeft(wall('loose', 0, 0, 10, 0), [room])).toBe(true);
+  });
+});
+
+describe('a shower in its own room', () => {
+  // A 36" shower against the north wall, its front on a wall 36" out; a 24" door's opening in it, 6" from the left
+  const front = wall('front', 0, 120, 120, 120);
+  const shower = fixture('shower', 60, 60, 36, 36, { properties: { showerLayout: 'alcove', showerDoorType: 'swing' } });
+  const opening = { ...fixture('door', 60, 80, 24, 24), id: 'opening', properties: { noSlab: true } };
+
+  it("hangs its door in the wall's opening", () => {
+    const found = showerFrontOpening(shower, [north(), front], [shower, opening], PPF)!;
+    expect(found).toMatchObject({ widthIn: 24, heightIn: 80, wallId: 'front', openingId: 'opening' });
+    expect(found.span[0]).toBeCloseTo(6 / 36);
+    expect(found.span[1]).toBeCloseTo(30 / 36);
+    expect(openingDoorPosition(found.span)).toBe('center');
+    // A door with its slab is an opening too
+    expect(showerFrontOpening(shower, [front], [shower, { ...opening, properties: {} }], PPF)?.widthIn).toBe(24);
+  });
+
+  it('is an open-front shower with no wall or no opening at its front', () => {
+    expect(showerFrontOpening(shower, [north()], [shower, opening], PPF)).toBeNull();
+    expect(showerFrontOpening(shower, [front], [shower], PPF)).toBeNull();
+    // A door elsewhere on the wall isn't the shower's
+    expect(showerFrontOpening(shower, [wall('long', 0, 120, 400, 120)], [shower, { ...opening, position: { x: 300, y: 80 } }], PPF)).toBeNull();
+    // Nor is a neo-angle's front a wall
+    expect(showerFrontOpening({ ...shower, properties: { showerLayout: 'neo_angle' } }, [front], [shower, opening], PPF)).toBeNull();
+  });
+
+  it('tiles its front as a 4th wall only when it says so, and only in its own room', () => {
+    const four = { ...shower, properties: { ...shower.properties, showerWallCount: 4, showerTileHeight: 84 } };
+    expect(showerFrontTiled(shower, [front], [shower, opening], PPF)).toBe(false);
+    expect(showerFrontTiled(four, [front], [four, opening], PPF)).toBe(true);
+    // No opening at its front: the front is glass, never tiled
+    expect(showerFrontTiled(four, [north()], [four, opening], PPF)).toBe(false);
+    // A prefab surround has no tile to carry round
+    const prefab = { ...four, properties: { ...four.properties, showerWallMaterial: 'prefab_acrylic' as const } };
+    expect(showerFrontTiled(prefab, [front], [prefab, opening], PPF)).toBe(false);
+
+    // The front's stretch of the wall, to the tile height (the opening is cut from it later)
+    expect(showerFrontTiles(front, [four, opening], PPF)).toMatchObject([{ rect: { x0: 0, x1: 36, y0: 0, y1: 84 }, fixture: { id: 'shower' } }]);
+    expect(showerFrontTiles(front, [shower, opening], PPF)).toEqual([]);
+    expect(showerFrontTiles(north(), [four, opening], PPF)).toEqual([]);
+  });
+
+  it('reads a door against one side as there', () => {
+    expect(openingDoorPosition([0, 0.6])).toBe('left');
+    expect(openingDoorPosition([0.4, 1])).toBe('right');
+    expect(openingDoorPosition([0, 1])).toBe('center');
+  });
+});
+
+describe('an opening in walls drawn one on the other', () => {
+  // The bathroom's 5' wall, and the 4' wall of the room off it along the same line, drawn the other way
+  const bath = wall('a', 0, 200, 200, 200);
+  const room = wall('b', 160, 200, 0, 200);
+  const opening = (x: number) => ({
+    ...fixture('door', x, 190, 24, 6), id: `o${x}`, wallId: 'a', properties: { noSlab: true },
+  });
+
+  it('cuts through both, each along its own length', () => {
+    expect(wallOpeningsOf(bath, [opening(60)], PPF).map((o) => o.rect)).toEqual([{ x0: 6, x1: 30, y0: 0, y1: 80 }]);
+    expect(wallOpeningsOf(room, [opening(60)], PPF).map((o) => o.rect)).toEqual([{ x0: 18, x1: 42, y0: 0, y1: 80 }]);
+  });
+
+  it('cuts each only as far as it reaches', () => {
+    expect(wallOpeningsOf(bath, [opening(180)], PPF).map((o) => o.rect)).toEqual([{ x0: 42, x1: 60, y0: 0, y1: 80 }]);
+    expect(wallOpeningsOf(room, [opening(180)], PPF).map((o) => o.rect)).toEqual([{ x0: 0, x1: 6, y0: 0, y1: 80 }]);
+  });
+
+  it('leaves a wall across it alone', () => {
+    expect(wallOpeningsOf(wall('c', 100, 0, 100, 200), [opening(60)], PPF)).toEqual([]);
+    expect(wallOpeningsOf(wall('d', 0, 260, 200, 260), [opening(60)], PPF)).toEqual([]);
+  });
+});
+
+describe('drywall repair or insulation drawn along a wall', () => {
+  // The north wall, 96" long; a 30" opening in it from 33" to 63" (80" high), a 30" window from 0 to 30" (sill 36", 48" high)
+  const opening = { ...fixture('door', 160, -10, 30, 6), id: 'opening', properties: { noSlab: true } };
+  const window = fixture('window', 50, 0, 30, 6);
+  const along = [{ x: 0, y: 0 }, { x: 320, y: 0 }];
+
+  it('leaves out the doors, openings and windows in it, up to its height', () => {
+    expect(wallStripAreaSF(along, 96, [north()], [], PPF)).toBe(64);
+    expect(wallStripAreaSF(along, 96, [north()], [opening], PPF)).toBeCloseTo(64 - (30 * 80) / 144, 2);
+    expect(wallStripAreaSF(along, 96, [north()], [opening, window], PPF)).toBeCloseTo(64 - (30 * 80) / 144 - (30 * 48) / 144, 2);
+    // 4' high: the window's lower foot of glass only, and the opening's bottom 4'
+    expect(wallStripAreaSF(along, 48, [north()], [opening, window], PPF)).toBeCloseTo(32 - (30 * 48) / 144 - (30 * 12) / 144, 2);
+  });
+
+  it('takes out only the part of an opening in its stretch', () => {
+    expect(wallStripAreaSF([{ x: 0, y: 0 }, { x: 160, y: 0 }], 96, [north()], [opening], PPF)).toBeCloseTo(32 - (15 * 80) / 144, 2);
+  });
+
+  it('is its whole length along no wall', () => {
+    expect(wallStripAreaSF([{ x: 0, y: 100 }, { x: 160, y: 100 }], 96, [north()], [opening], PPF)).toBe(32);
   });
 });

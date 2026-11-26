@@ -73,7 +73,33 @@ export interface ShowerSpec {
   neo_angle_kit_grade?: string;
   /** Neo-angle door frame style: framed_neo_angle, semi_frameless_neo_angle, frameless_neo_angle */
   neo_angle_door_type?: string;
+  /** Decorative tile on its walls (DecorativeTile) */
+  deco_border_rows?: number | null;
+  deco_inserts?: number | null;
 }
+
+/**
+ * Patterned tile on a tiled surface, on top of its field tile: border /
+ * listello strips and accent inserts. A tub surround or shower walls take
+ * border rows (each all the way around); walls and floor the border's LF.
+ */
+export interface DecorativeTile {
+  deco_border_rows?: number | null;
+  deco_border_lf?: number | null;
+  deco_inserts?: number | null;
+}
+
+export type GlassPanelAction = 'none' | 'detach_reset' | 'replace';
+
+/** A framed tub door set's grade (backend TUB_GLASS_DOORS) */
+export type TubDoorGrade = 'standard' | 'mid' | 'high' | 'premium';
+
+export const TUB_DOOR_GRADES: { value: TubDoorGrade; label: string }[] = [
+  { value: 'standard', label: 'Standard (chrome frame)' },
+  { value: 'mid', label: 'Chrome frame, obscure glass' },
+  { value: 'high', label: 'Bronze or brass frame' },
+  { value: 'premium', label: 'Bronze or brass, frosted or mirrored glass' },
+];
 
 export interface BathtubSpec {
   type?: string;          // alcove, drop_in, freestanding, walk_in, none
@@ -94,6 +120,23 @@ export interface BathtubSpec {
   // hose, when the tub has them, are detached and reset or replaced.
   showerhead_action?: 'none' | 'detach_reset' | 'replace';
   handheld_action?: 'none' | 'detach_reset' | 'replace';
+  /** A fixed glass panel over part of the tub's open side (a splash screen, not a door) */
+  glass_panel_action?: GlassPanelAction;
+  glass_panel_width_in?: number | null;
+  glass_panel_height_in?: number | null;
+  /** New frosted (obscure) glass, when replaced */
+  glass_panel_frosted?: boolean;
+  /** Sliding glass doors across the tub's open side (in place of a curtain) */
+  glass_door_action?: GlassPanelAction;
+  /** Frameless doors are priced by their SF; a framed set per set */
+  glass_door_frameless?: boolean;
+  /** A new framed set's grade */
+  glass_door_grade?: TubDoorGrade;
+  glass_door_width_in?: number | null;
+  glass_door_height_in?: number | null;
+  /** Decorative tile on the surround (DecorativeTile) */
+  deco_border_rows?: number | null;
+  deco_inserts?: number | null;
 }
 
 export interface VanityItemSpec {
@@ -132,6 +175,9 @@ export interface FloorSpec {
   size?: string;
   pattern?: string;
   heated_floor?: boolean;
+  /** Decorative tile on the floor (DecorativeTile) */
+  deco_border_lf?: number | null;
+  deco_inserts?: number | null;
 }
 
 export interface WallsSpec {
@@ -148,9 +194,17 @@ export interface WallsSpec {
   tile_material?: string;
   tile_pattern?: string;
   tile_size?: string;
+  /** Decorative tile on the wall tile (DecorativeTile) */
+  deco_border_lf?: number | null;
+  deco_inserts?: number | null;
   baseboard_material?: string;
   quarter_round?: boolean;
+  /** Doors whose trim is done, one side each (the sketch's doors and openings) */
   door_trim_count?: number;
+  /** Their casing, LF (from the sketch: two legs and a head each) */
+  door_trim_lf?: number;
+  /** replace: new casing and paint (default); paint; none */
+  door_trim_action?: 'replace' | 'paint' | 'none';
   window_trim_count?: number;
   colors?: number;
   /** Seal & prime area SF (drywall repair areas only) */
@@ -214,6 +268,66 @@ export interface SubstrateSpec {
   subfloor_repair_sf?: number;
 }
 
+/** One bathroom of a job (its own estimate group), to switch to */
+export interface JobBathroom {
+  group_id: string;
+  name: string;
+  /** The estimate to open for it: its restoration, else its first option */
+  estimate_id: string;
+  designation?: string | null;
+  total: number;
+  calculated: boolean;
+  /** Priced on its own: not sharing the job's costs */
+  alone: boolean;
+  current: boolean;
+  /** Its restoration and options, for a PDF to pick from */
+  estimates: JobBathroomEstimate[];
+}
+
+/** One estimate of a bathroom: its restoration or an option */
+export interface JobBathroomEstimate {
+  id: string;
+  kind: BathroomEstimateKind;
+  option_label?: string | null;
+  total: number;
+  calculated: boolean;
+}
+
+/** What a PDF of some of the job's bathrooms comes to */
+export interface BathroomsPdfPreview {
+  /** total: in the PDF; saved_total: as saved, sharing the job's costs */
+  bathrooms: { estimate_id: string; name: string; option_label?: string | null; total: number; saved_total: number }[];
+  total: number;
+  /** The bathroom with the dumpster, permit, trip and lead RRP; null when nothing is shared */
+  carrier: string | null;
+}
+
+/**
+ * A bathroom's name: a listed type's ("Master Bathroom"), a name typed in as
+ * typed ("Basement bath"), else "Bathroom" (backend job_share.bathroom_name)
+ */
+export const bathroomName = (designation?: string | null): string => {
+  const typed = (designation ?? '').replace(/\s+/g, ' ').trim();
+  return BATH_NAMES[typed] ?? (typed || 'Bathroom');
+};
+
+/** A bathroom by its designation (backend job_share.BATH_NAMES) */
+export const BATH_NAMES: Record<string, string> = {
+  master: 'Master Bathroom',
+  hall: 'Hall Bathroom',
+  powder: 'Powder Room',
+  three_quarter: 'Bathroom (3/4)',
+  jack_jill: 'Jack & Jill Bathroom',
+};
+
+/** The bathrooms (estimate groups) of the job an estimate is one of */
+export interface BathroomJob {
+  bathrooms: string[];
+  this: string;
+  carrier: string;
+  carries: boolean;
+}
+
 export interface HiddenCostFlags {
   dumpster?: boolean;
   floor_protection?: boolean;
@@ -226,6 +340,8 @@ export interface HiddenCostFlags {
   trim_paint?: boolean;
   trim_paint_lf?: number;
   permit?: boolean;
+  /** Not one of its job's bathrooms (a copy, a second try): whole-job costs of its own */
+  price_alone?: boolean;
   // Auto-include toggles (default true — set false to disable)
   drywall_skim_coat?: boolean;
   subfloor_allowance?: boolean;
@@ -389,6 +505,10 @@ export interface BathroomEstimate {
   group_members?: BathroomGroupMember[];
   /** The prices it is priced with: when they're from, and whether today's differ */
   price_book?: PriceBookSummary | null;
+  /** One of several bathrooms on the job: the one with the dumpster, permit, trip and lead RRP */
+  job?: BathroomJob | null;
+  /** After a calculation: the job's other estimates whose job lines moved */
+  job_updated?: string[];
 
   // Enriched: the linked customer's name
   client_name?: string | null;

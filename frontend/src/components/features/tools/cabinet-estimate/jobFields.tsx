@@ -13,6 +13,7 @@ import { useQuery } from '@tanstack/react-query';
 import { customerService } from '@/services/customerService';
 import { packingApi } from '@/components/features/tools/packing/packingApi';
 import type { Customer } from '@/types/entities';
+import { keepTextOnEscape } from '@/utils/keepTextOnEscape';
 
 // ── Status ──
 
@@ -158,6 +159,7 @@ export const AddressField: React.FC<AddressFieldProps> = ({ value, onChange, pla
       value={value}
       placeholder={placeholder}
       onSearch={lookUp}
+      onKeyDown={keepTextOnEscape}
       onChange={(v) => onChange?.(v)}
       onSelect={(v: string) => {
         const hit = results.find((r) => r.address === v);

@@ -54,12 +54,16 @@ from .pricing import (
     WATERPROOF_TYPES,
 )
 from .schemas import (
+    AddBathroom,
     BathroomEstimateCreate,
     BathroomEstimateGroupResponse,
     BathroomEstimateListResponse,
     BathroomEstimateResponse,
     BathroomEstimateUpdate,
+    BathroomsPdfPreview,
+    BathroomsPdfRequest,
     HistoryResponse,
+    JobBathroom,
     LineItemCreate,
     LineItemUpdate,
     OptionLabelUpdate,
@@ -240,6 +244,35 @@ def get_estimate_group(
 ):
     """Every estimate of this one's job, with line items, for comparing them."""
     return _or_404(_service(db, current_user).get_group(estimate_id))
+
+
+# ── The job's bathrooms (each its own estimate group) ──
+
+@router.get("/{estimate_id}/bathrooms", response_model=list[JobBathroom])
+def get_job_bathrooms(
+    estimate_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(_gate),
+):
+    """The bathrooms of this estimate's job (its claim, or its address), to switch between."""
+    return _or_404(_service(db, current_user).get_job_bathrooms(estimate_id))
+
+
+@router.post("/{estimate_id}/bathrooms", response_model=BathroomEstimateResponse)
+def add_bathroom(
+    estimate_id: str,
+    data: AddBathroom = Body(default=AddBathroom()),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(_gate),
+):
+    """Another bathroom on this estimate's job, with the house's facts."""
+    try:
+        result = _or_404(_service(db, current_user).add_bathroom(
+            estimate_id, data.designation, created_by_id=current_user.id))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    db.commit()
+    return result
 
 
 @router.post("/{estimate_id}/options", response_model=BathroomEstimateResponse)
@@ -679,6 +712,75 @@ def export_pdf_with_sketch(
         sketch_image=body.get("sketch_image"),
         render_image=body.get("render_image"),
     )
+
+
+def _pdf_bathrooms(db: Session, user: User, estimate_id: str, estimate_ids) -> Dict[str, Any]:
+    """The job's bathrooms a PDF shows (service.pdf_bathrooms), each one the
+    company's"""
+    try:
+        picked = _service(db, user).pdf_bathrooms(estimate_id, estimate_ids)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return _or_404(picked)
+
+
+@router.post("/{estimate_id}/bathrooms/pdf-preview", response_model=BathroomsPdfPreview)
+def preview_bathrooms_pdf(
+    estimate_id: str,
+    body: BathroomsPdfRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(_gate),
+):
+    """What a PDF of these of the job's bathrooms comes to: one alone pays
+    its own dumpster, permit, trip and lead RRP. Nothing is saved."""
+    picked = _pdf_bathrooms(db, current_user, estimate_id, body.estimate_ids)
+    rows = [
+        {"estimate_id": str(e["id"]), "name": e["bathroom_name"],
+         "option_label": e.get("option_label") if e.get("kind") == "option" else None,
+         "total": float(e.get("total") or 0), "saved_total": float(e.get("saved_total") or 0)}
+        for e in picked["estimates"]
+    ]
+    return {"bathrooms": rows, "total": round(sum(r["total"] for r in rows), 2),
+            "carrier": picked["carrier"]}
+
+
+@router.post("/{estimate_id}/export/bathrooms-pdf")
+def export_bathrooms_pdf(
+    estimate_id: str,
+    body: BathroomsPdfRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(_gate),
+):
+    """A PDF of the job's bathrooms. Every bathroom: one PDF, each in turn,
+    the job costs on the bathroom that carries them. One: that bathroom
+    priced on its own, as if it were the only one. Nothing is saved."""
+    from .export_service import BathroomExportService
+
+    picked = _pdf_bathrooms(db, current_user, estimate_id, body.estimate_ids)
+    estimates = picked["estimates"]
+    pictures = _service(db, current_user).product_pictures(estimates)
+    export_svc = BathroomExportService()
+    if len(estimates) == 1:
+        one = estimates[0]
+        pdf_bytes = export_svc.generate_pdf(
+            one, show_signature=body.show_signature,
+            sketch_image_base64=body.sketch_images.get(str(one["id"])),
+            show_breakdown_prices=body.show_breakdown_prices,
+            render_image_base64=body.renders.get(str(one["id"])),
+            product_pictures=pictures,
+        )
+    else:
+        pdf_bytes = export_svc.generate_job_pdf(
+            estimates, carrier=picked["carrier"],
+            show_signature=body.show_signature,
+            show_breakdown_prices=body.show_breakdown_prices,
+            sketch_images=body.sketch_images, renders=body.renders,
+            product_pictures=pictures,
+        )
+    suffix = "_detail" if body.show_breakdown_prices else "_clean"
+    if len(estimates) > 1:
+        suffix = "_all_bathrooms" + suffix
+    return _pdf_response(pdf_bytes, _pdf_filename("bathroom_estimate", estimates[0], estimate_id, suffix))
 
 
 def _proposal_pdf(estimate_id: str, show_signature: bool, renders: Optional[Dict[str, str]], db, user):

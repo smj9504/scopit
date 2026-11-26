@@ -12,9 +12,12 @@ import type {
   BETileSpec,
   TileZoneType,
   BEPoint,
+  BEWall,
 } from '@/types/bathroomSketch';
 import { DEFAULT_TILE_SPEC, SHOWER_DOOR_HEIGHT_IN, TILE_ZONE_COLORS } from '@/types/bathroomSketch';
 import { clipPolygon, getShowerUnitPolygon, showerDoorPosition, showerDoorSpan, showerFrontPanels } from './beGeometry';
+import { showerFrontTileSF, showerNicheCount } from './wallFinish';
+import { tubDeckBySide } from './tubDeck';
 
 let _zoneCounter = 0;
 function zoneId(): string {
@@ -111,12 +114,14 @@ export function findFixtureWallSides(
 
 /**
  * Generate all tile zones from current fixtures and rooms.
- * Called whenever fixtures or rooms change.
+ * Called whenever fixtures, rooms or walls change. The walls tell a shower
+ * in its own room, whose door side may be tiled too.
  */
 export function generateTileZones(
   fixtures: BEFixture[],
   rooms: BERoom[],
   pixelsPerFoot: number,
+  walls: BEWall[] = [],
 ): BETileZone[] {
   const zones: BETileZone[] = [];
 
@@ -164,8 +169,8 @@ export function generateTileZones(
         if (surroundZone) zones.push(surroundZone);
       }
 
-      // Deck tile (for drop_in and corner_garden)
-      if (fix.properties.deckWidth && fix.properties.deckWidth > 0) {
+      // Deck tile (for drop_in and corner_garden; a drop-in's decks side by side whatever its width)
+      if ((fix.properties.deckWidth && fix.properties.deckWidth > 0) || tubDeckBySide(fix)) {
         const deckZone = generateBathtubDeckZone(fix, ppf, fixRoom);
         if (deckZone) zones.push(deckZone);
       }
@@ -179,7 +184,7 @@ export function generateTileZones(
 
     if (fix.type === 'shower') {
       // Shower wall tile (adjusted by layout)
-      const showerWallZone = generateShowerWallZone(fix, ppf);
+      const showerWallZone = generateShowerWallZone(fix, ppf, showerFrontTileSF(fix, walls, fixtures, ppf));
       if (showerWallZone) zones.push(showerWallZone);
 
       // Shower floor tile
@@ -188,9 +193,10 @@ export function generateTileZones(
         if (showerFloorZone) zones.push(showerFloorZone);
       }
 
-      // Niche tile
-      if ((fix.properties.nicheCount ?? 0) > 0) {
-        const nicheZone = generateShowerNicheZone(fix, ppf);
+      // Niche tile: its own niches (a niche drawn in its walls is a niche of its own, its tile priced with it)
+      const ownNiches = showerNicheCount(fix, fixtures, ppf);
+      if (ownNiches > 0) {
+        const nicheZone = generateShowerNicheZone(fix, ppf, ownNiches);
         if (nicheZone) zones.push(nicheZone);
       }
 
@@ -200,8 +206,8 @@ export function generateTileZones(
         if (benchZone) zones.push(benchZone);
       }
 
-      // Curb tile
-      if ((fix.properties.curbHeight ?? 4) > 0) {
+      // Curb tile: none on a pan (its threshold is the pan's)
+      if ((fix.properties.curbHeight ?? 4) > 0 && (fix.properties.showerFloorType ?? 'tile') === 'tile') {
         const curbZone = generateShowerCurbZone(fix, ppf);
         if (curbZone) zones.push(curbZone);
       }
@@ -326,7 +332,11 @@ function generateBathtubDeckZone(fix: BEFixture, ppf: number, room?: BERoom): BE
 
   // ── Area calculation ──
   let areaSF: number;
-  if (chamfered && deckTileSides <= 2) {
+  const bySide = tubDeckBySide(fix);
+  if (bySide) {
+    // Its decks side by side: the platform less the tub
+    areaSF = bySide.deckSF;
+  } else if (chamfered && deckTileSides <= 2) {
     // Chamfered corner: exposed edges are front(shorter) + diagonal + right(shorter)
     const frontLen = tubWidth * (1 - CHAMFER_RATIO);   // 60% of width
     const rightLen = tubDepth * (1 - CHAMFER_RATIO);   // 60% of depth
@@ -368,7 +378,20 @@ function generateBathtubDeckZone(fix: BEFixture, ppf: number, room?: BERoom): BE
   const bottom = cy + hPx / 2;
   let rawBoundary: BEPoint[];
   let rawSubBoundaries: BEPoint[][] | undefined;
-  if (chamfered && deckTileSides <= 2) {
+  if (bySide) {
+    // Each side's deck at its own width: the strips round the tub
+    const px = (inches: number) => (inches / 12) * ppf;
+    const { back, front, left: dl, right: dr } = bySide.sides;
+    const innerTop = top + px(back);
+    const innerBottom = bottom - px(front);
+    const strips: BEPoint[][] = [];
+    if (back > 0) strips.push([{ x: left, y: top }, { x: right, y: top }, { x: right, y: innerTop }, { x: left, y: innerTop }]);
+    if (front > 0) strips.push([{ x: left, y: innerBottom }, { x: right, y: innerBottom }, { x: right, y: bottom }, { x: left, y: bottom }]);
+    if (dl > 0) strips.push([{ x: left, y: innerTop }, { x: left + px(dl), y: innerTop }, { x: left + px(dl), y: innerBottom }, { x: left, y: innerBottom }]);
+    if (dr > 0) strips.push([{ x: right - px(dr), y: innerTop }, { x: right, y: innerTop }, { x: right, y: innerBottom }, { x: right - px(dr), y: innerBottom }]);
+    rawSubBoundaries = strips.length > 0 ? strips : undefined;
+    rawBoundary = [{ x: left, y: top }, { x: right, y: top }, { x: right, y: bottom }, { x: left, y: bottom }];
+  } else if (chamfered && deckTileSides <= 2) {
     // Chamfered: down the right side, along the chamfer, across the bottom,
     // and back along the same edges moved in by the strip's thickness
     const cutW = wPx * CHAMFER_RATIO;
@@ -414,7 +437,7 @@ function generateBathtubDeckZone(fix: BEFixture, ppf: number, room?: BERoom): BE
   return {
     id: zoneId(),
     type: 'tub_deck',
-    label: `Tub Deck${chamfered ? ' (chamfer)' : ` (${deckTileSides} sides)`}`,
+    label: `Tub Deck${chamfered && !bySide ? ' (chamfer)' : ` (${bySide ? Object.values(bySide.sides).filter((v) => v > 0).length : deckTileSides} sides)`}`,
     boundary,
     subBoundaries,
     areaSF: Math.round(areaSF * 100) / 100,
@@ -576,7 +599,8 @@ function isNeoAngle(layout: string): boolean {
   return layout === 'neo_angle' || layout === 'neo_angle_right';
 }
 
-function generateShowerWallZone(fix: BEFixture, ppf: number): BETileZone | null {
+/** frontSF: a shower room's door side tiled too (its 4th wall), beside the opening and round it */
+function generateShowerWallZone(fix: BEFixture, ppf: number, frontSF = 0): BETileZone | null {
   const layout = fix.properties.showerLayout ?? 'alcove';
   const wallMaterial = fix.properties.showerWallMaterial ?? 'tile';
 
@@ -595,7 +619,7 @@ function generateShowerWallZone(fix: BEFixture, ppf: number): BETileZone | null 
   if (wallCount >= 2) perimeterInches += showerDepth; // side
   if (wallCount >= 3) perimeterInches += showerDepth; // other side
 
-  const areaSF = (perimeterInches * tileHeight) / 144;
+  const areaSF = (perimeterInches * tileHeight) / 144 + frontSF;
 
   const wPx = (showerWidth / 12) * ppf;
   const hPx = (showerDepth / 12) * ppf;
@@ -712,8 +736,7 @@ function generateShowerFloorZone(fix: BEFixture, ppf: number): BETileZone | null
   };
 }
 
-function generateShowerNicheZone(fix: BEFixture, ppf: number): BETileZone | null {
-  const nicheCount = fix.properties.nicheCount ?? 1;
+function generateShowerNicheZone(fix: BEFixture, ppf: number, nicheCount: number): BETileZone | null {
   // Standard niche: 12"W x 24"H x 4"D → tile all 5 interior faces
   // Simplified: each niche ~3.5 SF of tile
   const areaSF = nicheCount * 3.5;
