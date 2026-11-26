@@ -1,0 +1,21 @@
+{
+  "_note": "The last MJ Estimate (SimpleWorks) commit each Scopit tool has taken in. Update after each sync is merged.",
+  "bathroom": {
+    "mj_commit": "b001a7b6",
+    "mj_date": "2026-11-24",
+    "scopit_commit": "ddbc2a5",
+    "qa": "2026-11-27: 12588 Birkdale Way redrawn by hand; 3 bugs fixed (clone job costs, stale Calculated, shower door default)"
+  },
+  "cabinet": {
+    "mj_commit": "65a8b791",
+    "mj_date": "2026-11-08",
+    "scopit_commit": "abd0366",
+    "qa": "2026-11-27: hands-on QA started (session cabinet-qa)"
+  },
+  "prices": {
+    "mj_commit": "164b4a1b",
+    "mj_date": "2026-11-19",
+    "scopit_commit": "ddbc2a5",
+    "qa": null
+  }
+}
