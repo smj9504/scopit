@@ -37,7 +37,7 @@ A sketch makes the quantities checkable: the reviewer can count the same cabinet
 | Protection and tear-out | Protect floors and nearby rooms; remove damaged base and wall cabinets; haul debris | EA or LF, load |
 | Countertop | Detach and reset, or remove and replace; sink cutout; edges | SF or LF, EA |
 | Plumbing | Disconnect and reconnect the sink, faucet, disposal, and dishwasher supply and drain | EA |
-| Appliances | Detach and reset the dishwasher, range, refrigerator, and over-the-range microwave or hood, each on its own line | EA |
+| Appliances | Detach and reset the dishwasher, range, refrigerator, and over-the-range microwave or hood, each named | EA |
 | New cabinets | Base, wall and tall cabinets by size; fillers, end panels and toe kick; hardware | EA or LF |
 | Backsplash | Remove and replace, or detach and reset where it comes off with the top | SF |
 | Trim and finish | Crown, light rail, scribe, caulk, paint touch-up | LF, EA |
@@ -57,7 +57,7 @@ Price the like-kind restoration first: the same cabinet quality, layout and top.
 
 ## Common mistakes
 
-- Forgetting an appliance, or lumping them into one line.
+- Forgetting an appliance, or lumping them into one unnamed line.
 - Leaving out fillers, end panels and toe kicks.
 - No countertop line when the base cabinets come out.
 - Replacing wall cabinets without documenting why.
@@ -86,7 +86,7 @@ Only if the policy and the state’s rules on matching support it. If the damage
 
 ### How do I price appliances on a cabinet claim?
 
-Give each appliance its own detach and reset line: dishwasher, range, refrigerator, over-the-range microwave or hood, and disposal. A single line for “appliances” is hard to check, and it is easy to miss one.
+Name each appliance on the detach and reset line, or give each its own line: dishwasher, range, refrigerator, over-the-range microwave or hood, and disposal. An unnamed “appliances” line is hard to check, and it is easy to miss one.
 
 ### Should I price cabinets per linear foot or per cabinet?
 
