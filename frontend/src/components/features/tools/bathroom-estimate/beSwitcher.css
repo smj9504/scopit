@@ -1,0 +1,145 @@
+/*
+ * The bathroom / estimate switcher above a bathroom estimate (BESwitcher.tsx).
+ * Plain colours with the theme's primary passed in as --be-sw-primary, so the
+ * file works unchanged in Scopit and MJ Estimate.
+ */
+
+.be-switcher {
+  --be-sw-primary: #1677ff;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+
+.be-switcher-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 6px 12px;
+}
+.be-switcher-row + .be-switcher-row {
+  border-top: 1px solid #f0f1f3;
+}
+
+.be-switcher-label {
+  flex: none;
+  width: 76px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8a909a;
+}
+
+.be-switcher-main {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.be-switcher-chips {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.be-switcher-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.be-switcher-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #4b5563;
+  font: inherit;
+  font-size: 13px;
+  line-height: 30px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.be-switcher-chip:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+.be-switcher-chip:focus-visible {
+  outline: 2px solid var(--be-sw-primary);
+  outline-offset: 1px;
+}
+.be-switcher-chip-name {
+  font-weight: 500;
+}
+.be-switcher-chip-meta {
+  font-size: 12px;
+  color: #9ca3af;
+  font-variant-numeric: tabular-nums;
+}
+
+.be-switcher-chip.is-active {
+  background: color-mix(in srgb, var(--be-sw-primary) 8%, #fff);
+  border-color: color-mix(in srgb, var(--be-sw-primary) 28%, #fff);
+  color: var(--be-sw-primary);
+  cursor: default;
+}
+.be-switcher-chip.is-active .be-switcher-chip-name {
+  font-weight: 600;
+}
+.be-switcher-chip.is-active .be-switcher-chip-meta {
+  color: color-mix(in srgb, var(--be-sw-primary) 70%, #fff);
+}
+
+/* The row's quiet actions: + Bathroom, + Upgrade option, Compare, … */
+.be-switcher .be-switcher-action.ant-btn {
+  flex: none;
+  color: #6b7280;
+  font-size: 13px;
+}
+.be-switcher .be-switcher-action.ant-btn:not(:disabled):hover {
+  color: var(--be-sw-primary);
+}
+
+.be-switcher-end {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  margin-left: auto;
+}
+
+/* On a phone the label and the row's actions share a line, and the chips
+   scroll across the full width under them */
+@media (max-width: 575px) {
+  .be-switcher-row {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    padding: 8px 10px;
+  }
+  .be-switcher-label {
+    width: auto;
+  }
+  .be-switcher-main {
+    display: contents;
+  }
+  .be-switcher-chips {
+    order: 1;
+    flex: 1 1 100%;
+  }
+  .be-switcher-wide {
+    display: none;
+  }
+  .be-switcher .be-switcher-action.ant-btn {
+    padding-inline: 4px;
+  }
+}

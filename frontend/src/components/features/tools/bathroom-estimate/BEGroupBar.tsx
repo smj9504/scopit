@@ -7,7 +7,7 @@
  */
 
 import React, { useState } from 'react';
-import { Button, Dropdown, Input, Modal, Segmented, Space, Tag, Tooltip, message } from 'antd';
+import { Button, Dropdown, Input, Modal, Tooltip, message } from 'antd';
 import {
   DeleteOutlined,
   DiffOutlined,
@@ -21,6 +21,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { bathroomEstimateService } from '@/services/bathroomEstimateService';
 import type { BathroomEstimate, BathroomGroupMember, BathroomProjectType } from '@/types/bathroomEstimate';
 import { memberName } from '@/types/bathroomEstimate';
+import { SwitcherChips, SwitcherRow } from './BESwitcher';
 
 export const PROJECT_TYPE_LABELS: Record<BathroomProjectType, string> = {
   insurance: 'Insurance claim',
@@ -144,107 +145,125 @@ const BEGroupBar: React.FC<BEGroupBarProps> = ({ estimate, onOpen, guardUnsaved,
     });
   };
 
-  const segments = members.map((m) => {
+  const chips = members.map((m) => {
     const overRestoration = insurance && restoration && m.kind === 'option' && m.total && restoration.total
       ? signedMoney(m.total - restoration.total)
       : null;
     return {
       value: m.id,
-      label: (
-        <div style={{ padding: '2px 4px', lineHeight: 1.3, textAlign: 'left' }}>
-          <div style={{ fontWeight: 600 }}>{memberName(m)}</div>
-          <div style={{ fontSize: 12, opacity: 0.65, whiteSpace: 'nowrap' }}>
-            {m.kind === 'existing' ? 'Not priced' : m.total ? money(m.total) : 'Not calculated'}
-            {overRestoration && ` · ${overRestoration}`}
-          </div>
-        </div>
+      name: memberName(m),
+      meta: (
+        <>
+          {m.kind === 'existing' ? 'Not priced' : m.total ? money(m.total) : 'Not calculated'}
+          {overRestoration && ` · ${overRestoration}`}
+        </>
       ),
     };
   });
 
-  return (
-    <div style={{
-      display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 12,
-    }}>
-      <Dropdown
-        trigger={['click']}
-        menu={{
-          selectable: true,
-          selectedKeys: [projectType],
-          items: (Object.keys(PROJECT_TYPE_LABELS) as BathroomProjectType[]).map((t) => ({
-            key: t,
-            label: PROJECT_TYPE_LABELS[t],
-          })),
-          onClick: ({ key }) => confirmTypeChange(key as BathroomProjectType),
-        }}
-      >
-        <Tag
-          color={insurance ? 'blue' : 'green'}
-          style={{ cursor: 'pointer', margin: 0, padding: '2px 8px' }}
-        >
-          {PROJECT_TYPE_LABELS[projectType]} <DownOutlined style={{ fontSize: 10 }} />
-        </Tag>
-      </Dropdown>
-
-      <div style={{ maxWidth: '100%', overflowX: 'auto' }}>
-        <Segmented
-          value={estimate.id}
-          options={segments}
-          onChange={(id) => { if (id !== estimate.id) onOpen(id as string); }}
+  const typeMenu = (
+    <Dropdown
+      trigger={['click']}
+      menu={{
+        selectable: true,
+        selectedKeys: [projectType],
+        items: (Object.keys(PROJECT_TYPE_LABELS) as BathroomProjectType[]).map((t) => ({
+          key: t,
+          label: PROJECT_TYPE_LABELS[t],
+        })),
+        onClick: ({ key }) => confirmTypeChange(key as BathroomProjectType),
+      }}
+    >
+      <Button type="text" size="small" className="be-switcher-action" title="Job type">
+        <span
+          aria-hidden
+          style={{
+            display: 'inline-block', width: 6, height: 6, borderRadius: 3, marginRight: 2,
+            background: insurance ? '#1677ff' : '#52c41a',
+          }}
         />
-      </div>
+        {/* "Insurance" alone on a phone, where the row is short of room */}
+        {insurance ? <>Insurance<span className="be-switcher-wide"> claim</span></> : PROJECT_TYPE_LABELS[projectType]}
+        <DownOutlined style={{ fontSize: 10 }} />
+      </Button>
+    </Dropdown>
+  );
 
-      <Space size={4} wrap>
-        <Tooltip title={`New option, starting as a copy of ${memberName(estimate)}`}>
+  const end = (
+    <>
+      {members.filter((m) => m.kind !== 'existing').length > 1 && (
+        <Button type="text" size="small" className="be-switcher-action" icon={<DiffOutlined />} onClick={onCompare}>
+          Compare
+        </Button>
+      )}
+      {typeMenu}
+      {(isOption || isCurrentLayout) && (
+        <Dropdown
+          trigger={['click']}
+          menu={{
+            items: [
+              ...(isOption ? [{ key: 'rename', icon: <EditOutlined />, label: 'Rename option' }] : []),
+              {
+                key: 'delete',
+                icon: <DeleteOutlined />,
+                label: isCurrentLayout ? 'Delete current layout' : 'Delete option',
+                danger: true,
+                // A remodel's last option is the job; it goes from the list
+                disabled: members.length < 2,
+              },
+            ],
+            onClick: ({ key }) => {
+              if (key === 'rename') setRenaming(estimate.option_label || '');
+              if (key === 'delete') confirmDelete();
+            },
+          }}
+        >
           <Button
-            icon={<PlusOutlined />}
-            loading={addOption.isPending}
-            onClick={() => guardUnsaved(() => addOption.mutate())}
+            type="text"
+            size="small"
+            className="be-switcher-action"
+            icon={<MoreOutlined />}
+            aria-label={isCurrentLayout ? 'Current layout actions' : 'Option actions'}
+          />
+        </Dropdown>
+      )}
+    </>
+  );
+
+  return (
+    <SwitcherRow label={insurance ? 'Estimate' : 'Options'} end={end}>
+      <SwitcherChips
+        aria-label="Estimates of this bathroom"
+        value={estimate.id}
+        chips={chips}
+        onChange={(id) => onOpen(id)}
+      />
+      <Tooltip title={`New option, starting as a copy of ${memberName(estimate)}`}>
+        <Button
+          type="text"
+          size="small"
+          className="be-switcher-action"
+          icon={<PlusOutlined />}
+          loading={addOption.isPending}
+          onClick={() => guardUnsaved(() => addOption.mutate())}
+        >
+          {insurance ? 'Upgrade option' : 'Option'}
+        </Button>
+      </Tooltip>
+      {!insurance && !hasCurrentLayout && (
+        <Tooltip title="Draw the bathroom as it is today. It isn't priced; options price their moved plumbing and walls against it.">
+          <Button
+            type="text"
+            size="small"
+            className="be-switcher-action"
+            icon={<HomeOutlined />}
+            loading={addCurrentLayout.isPending}
+            onClick={() => guardUnsaved(() => addCurrentLayout.mutate())}
           >
-            {insurance ? 'Upgrade option' : 'Option'}
+            Current layout
           </Button>
         </Tooltip>
-        {!insurance && !hasCurrentLayout && (
-          <Tooltip title="Draw the bathroom as it is today. It isn't priced; options price their moved plumbing and walls against it.">
-            <Button
-              icon={<HomeOutlined />}
-              loading={addCurrentLayout.isPending}
-              onClick={() => guardUnsaved(() => addCurrentLayout.mutate())}
-            >
-              Current layout
-            </Button>
-          </Tooltip>
-        )}
-        {members.filter((m) => m.kind !== 'existing').length > 1 && (
-          <Button icon={<DiffOutlined />} onClick={onCompare}>
-            Compare
-          </Button>
-        )}
-        {(isOption || isCurrentLayout) && (
-          <Dropdown
-            trigger={['click']}
-            menu={{
-              items: [
-                ...(isOption ? [{ key: 'rename', icon: <EditOutlined />, label: 'Rename option' }] : []),
-                {
-                  key: 'delete',
-                  icon: <DeleteOutlined />,
-                  label: isCurrentLayout ? 'Delete current layout' : 'Delete option',
-                  danger: true,
-                  // A remodel's last option is the job; it goes from the list
-                  disabled: members.length < 2,
-                },
-              ],
-              onClick: ({ key }) => {
-                if (key === 'rename') setRenaming(estimate.option_label || '');
-                if (key === 'delete') confirmDelete();
-              },
-            }}
-          >
-            <Button icon={<MoreOutlined />} aria-label={isCurrentLayout ? 'Current layout actions' : 'Option actions'} />
-          </Dropdown>
-        )}
-      </Space>
+      )}
 
       <Modal
         title="Rename option"
@@ -264,7 +283,7 @@ const BEGroupBar: React.FC<BEGroupBarProps> = ({ estimate, onOpen, guardUnsaved,
           onPressEnter={() => renaming?.trim() && rename.mutate(renaming.trim())}
         />
       </Modal>
-    </div>
+    </SwitcherRow>
   );
 };
 
