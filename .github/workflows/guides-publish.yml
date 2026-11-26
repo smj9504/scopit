@@ -1,0 +1,50 @@
+# Publishes scheduled guides on their date.
+#
+# A guide in frontend/src/content/guides/ whose `published:` date is in the
+# future is left out of the build (scripts/vite-plugin-guides.mjs). Each
+# morning this checks whether any guide is due today (US Eastern) and, if so,
+# asks Vercel to rebuild main, which puts it on scopit.work/guides, in the
+# /guides list, the sitemap and llms.txt. No guide due: no rebuild.
+#
+# Needs the repository secret GUIDES_VERCEL_DEPLOY_HOOK_URL (Vercel > the
+# frontend project > Settings > Git > Deploy Hooks, branch "main"). Does
+# nothing until that secret is set. "Run workflow" rebuilds right away.
+name: Guides scheduled publish
+
+on:
+  schedule:
+    - cron: '7 11 * * *' # 11:07 UTC: 6-7 a.m. in Virginia, Maryland and DC
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find guides due today
+        id: due
+        run: |
+          today=$(TZ=America/New_York date +%F)
+          due=""
+          for f in frontend/src/content/guides/*.md; do
+            case "$(basename "$f")" in _*) continue ;; esac
+            grep -qE "^published:[[:space:]]*$today[[:space:]]*$" "$f" || continue
+            grep -qE "^draft:[[:space:]]*true" "$f" && continue
+            due="$due $(basename "$f")"
+          done
+          echo "today=$today" >> "$GITHUB_OUTPUT"
+          echo "due=$due" >> "$GITHUB_OUTPUT"
+          if [ -n "$due" ]; then echo "Due today ($today):$due"; else echo "No guide is due today ($today)."; fi
+
+      - name: Trigger the Vercel deploy hook
+        if: steps.due.outputs.due != '' || github.event_name == 'workflow_dispatch'
+        env:
+          HOOK: ${{ secrets.GUIDES_VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::GUIDES_VERCEL_DEPLOY_HOOK_URL is not set, so nothing was published."
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK" > /dev/null
+          echo "Rebuild requested."

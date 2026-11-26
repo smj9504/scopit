@@ -16,6 +16,11 @@
  * for FAQPage JSON-LD (### questions under "## Frequently asked questions"),
  * reading time, and width/height for local images. Front matter is validated
  * and a bad guide fails the build with a message naming the file.
+ *
+ * Scheduling: a guide whose `published` date is after today (US Eastern) is
+ * left out of a production build, and so is `draft: true`. The dev server
+ * shows both so they can be previewed. .github/workflows/guides-publish.yml
+ * rebuilds the site on the morning a scheduled guide's date arrives.
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -34,6 +39,16 @@ const REQUIRED = [
 const LIMITS = { title: 60, description: 160 };
 
 const norm = (p) => p.replace(/\\/g, '/');
+
+/** Today's date (YYYY-MM-DD) in US Eastern time, where the site's audience is. */
+export function todayEastern(now = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/New_York',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+}
 
 export function slugify(text) {
   return text
@@ -173,7 +188,8 @@ function renderGuide(file, src, publicDir) {
     cardSummary: data.cardSummary,
     breadcrumbName: data.breadcrumbName,
     published: data.published,
-    updated: data.updated || data.published,
+    // A guide written ahead of its publish date shows the publish date, not the writing date.
+    updated: data.updated && data.updated > data.published ? data.updated : data.published,
     readingMinutes: Math.max(1, Math.round(words / 230)),
     draft: data.draft === 'true',
     primaryCta: parseLink(data.cta, 'cta', file),
@@ -190,17 +206,32 @@ export default function guidesPlugin(options = {}) {
   let root = process.cwd();
   let dir;
   let publicDir;
+  // The dev server previews drafts and scheduled guides; builds publish only what is due.
+  let preview = false;
+  let reported = false;
 
   const files = () =>
     readdirSync(dir)
       .filter((f) => f.endsWith('.md') && !f.startsWith('_'))
       .sort();
 
-  const published = () =>
-    files()
-      .map((f) => ({ file: f, ...renderGuide(f, readFileSync(join(dir, f), 'utf-8'), publicDir) }))
-      .filter((g) => !g.meta.draft)
-      .sort((a, b) => b.meta.published.localeCompare(a.meta.published) || a.meta.slug.localeCompare(b.meta.slug));
+  const published = () => {
+    const today = todayEastern();
+    const all = files().map((f) => ({ file: f, ...renderGuide(f, readFileSync(join(dir, f), 'utf-8'), publicDir) }));
+    const live = preview ? all : all.filter((g) => !g.meta.draft && g.meta.published <= today);
+    if (!preview && !reported) {
+      // Both virtual modules load this in each build; report once per build.
+      reported = true;
+      for (const g of all) {
+        if (g.meta.draft) console.log(`[guides] draft, not published: ${g.file}`);
+        else if (g.meta.published > today) console.log(`[guides] scheduled for ${g.meta.published}: ${g.file}`);
+      }
+      console.log(`[guides] ${live.length} published as of ${today} (US Eastern)`);
+    }
+    return live.sort(
+      (a, b) => b.meta.published.localeCompare(a.meta.published) || a.meta.slug.localeCompare(b.meta.slug),
+    );
+  };
 
   const isGuideFile = (id) => {
     const p = norm(id.split('?')[0]);
@@ -212,6 +243,7 @@ export default function guidesPlugin(options = {}) {
     enforce: 'pre',
     configResolved(config) {
       root = config.root;
+      preview = config.command === 'serve';
       dir = resolve(root, options.dir || 'src/content/guides');
       publicDir = config.publicDir || resolve(root, 'public');
       if (!existsSync(dir)) throw new Error(`[guides] folder not found: ${dir}`);

@@ -23,9 +23,11 @@ shortAnswer: The direct answer.
 # cardSummary: one line for the /guides list and llms.txt
 cardSummary: What the guide covers, in one line.
 breadcrumbName: Short name
+# published: the day it goes live. A future date schedules it: commit and push,
+# and it appears that morning (US Eastern) on its own. The dev server shows it early.
 published: 2026-12-01
 updated: 2026-12-01
-# draft: true keeps it off the site until you remove this line
+# draft: true keeps it off the site even after its date, until you remove this line
 draft: true
 # cta / cta2: "Button label -> /path"
 cta: See the Bathroom Estimator -> /bathroom-estimate

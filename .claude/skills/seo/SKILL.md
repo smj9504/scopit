@@ -204,6 +204,12 @@ and nothing else is edited by hand:
 - Front matter is validated at build (required keys, title ≤ 60, description
   ≤ 160, dates `YYYY-MM-DD`); a bad guide stops the build with its file name.
   `draft: true` keeps a guide off the site.
+- Scheduling: a `published` date in the future keeps the guide out of
+  production builds until that day (US Eastern); `npm run dev` previews it.
+  `.github/workflows/guides-publish.yml` runs each morning and, when a guide
+  is due, triggers a Vercel rebuild via the `GUIDES_VERCEL_DEPLOY_HOOK_URL`
+  secret. To schedule weekly posts, write them ahead with dates a few days
+  apart, commit and push; nothing else is needed.
 - Images: `frontend/public/images/guides/` (PNG/JPEG), written as
   `![alt](/images/guides/x.png "caption")`. Sample estimates in images must not
   show tax rows.
