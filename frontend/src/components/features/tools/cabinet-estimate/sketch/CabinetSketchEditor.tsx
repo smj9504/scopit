@@ -82,6 +82,7 @@ import {
   boxKey,
   buildElevations,
   cabinetKey,
+  placedLocation,
   cornerFootprint,
   footprintDepthIn,
   inToPx,
@@ -109,6 +110,9 @@ import { TRIM_FIELDS, TRIM_FIELD_LABELS, takeoffTrim, type TrimCounts } from '@/
 import { applianceSolids, cabinetSolids, wallSolids } from '@/components/features/tools/cabinet-estimate/sketch/cabinet3dModel';
 import { backsplashLayout, faceKeeps, splashOnRun, splashPieces, type BacksplashSpec, type SplashFace, type SplashSpan } from '@/components/features/tools/cabinet-estimate/sketch/cabinetBacksplash';
 import { pxToIn } from '@/components/features/tools/cabinet-estimate/sketch/cabinetSketchLayout';
+
+/** A wall drawn within this many degrees of level or plumb is taken as level or plumb. */
+const WALL_AXIS_SNAP_DEG = 4;
 
 // three.js is big; it's only fetched once the 3D view is opened.
 const Cabinet3DView = lazy(() => import('@/components/features/tools/cabinet-estimate/sketch/Cabinet3DView'));
@@ -195,6 +199,19 @@ const CabinetGridLayer: React.FC<{
   return <Layer listening={false}>{lines}</Layer>;
 });
 
+/** A cabinet brought back by undo or redo, as a box for the Edit tab. */
+export interface RestoredBox {
+  code: string;
+  cab_type: CabType;
+  location: 'perimeter' | 'island';
+  width_inches: number;
+  height_inches: number;
+  is_specialty: boolean;
+  specialty_type: string | null;
+  has_glass_door: boolean;
+  door_pattern: string | null;
+}
+
 export interface CabinetSketchEditorProps {
   estimateId: string;
   /**
@@ -207,9 +224,11 @@ export interface CabinetSketchEditorProps {
   /** False while another tab is showing, so canvas shortcuts (Delete!) stay off. */
   active?: boolean;
   /** A cabinet was placed from the sketch's dropdown — add it to the Edit tab. */
-  onCabinetPlaced?: (code: string, cabType: CabType) => void;
+  onCabinetPlaced?: (code: string, cabType: CabType, location?: 'perimeter' | 'island') => void;
   /** Cabinets were deleted on the canvas — take one of each key (see boxKey) off the Edit tab. */
   onCabinetsRemoved?: (keys: string[]) => void;
+  /** Undo or redo brought cabinets back onto the plan — add a box for each to the Edit tab. */
+  onCabinetsRestored?: (boxes: RestoredBox[]) => void;
   /**
    * A cabinet was changed from its picker or its right-click panel (another
    * code, a custom size, glass, a door pattern) — make one box of `key` into
@@ -289,6 +308,7 @@ const CabinetSketchEditor: React.FC<CabinetSketchEditorProps> = ({
   active = true,
   onCabinetPlaced,
   onCabinetsRemoved,
+  onCabinetsRestored,
   onCabinetEdited,
   onApplyAngledJoints,
   islandSeatingIn = 0,
@@ -321,6 +341,8 @@ const CabinetSketchEditor: React.FC<CabinetSketchEditorProps> = ({
   const [paneCanvasHeight, setPaneCanvasHeight] = useState(CANVAS_HEIGHT);
   // The drawing is framed once the pane's height is known, so it isn't framed for the wrong one.
   const [paneMeasured, setPaneMeasured] = useState(false);
+  // The cabinet picker whose list is open: its tooltip stays out of the way meanwhile.
+  const [pickerOpen, setPickerOpen] = useState<string | null>(null);
   const canvasHeight = pane ? paneCanvasHeight : CANVAS_HEIGHT;
   // Whether the pointer is over the sketch, for keysWhenPointerOver (keys also work while it has focus).
   const pointerInRef = useRef(false);
@@ -436,8 +458,52 @@ const CabinetSketchEditor: React.FC<CabinetSketchEditorProps> = ({
   // the island was last laid out, the island goes to two rows or back to one
   // (before new boxes are placed, so they join the new layout).
   const islandLaidTwoSided = state.overlayData.island_two_sided ?? false;
+  // The plan as it stood before an undo or redo. The Edit tab's boxes are what
+  // the shapes follow, so the cabinets the step brought back or took away are
+  // handed to it as boxes; else the sync would drop a shape undo brought back
+  // (its box went with the delete) or re-add one redo took off.
+  const beforeHistoryStepRef = useRef<CabinetSketchCabinet[] | null>(null);
+  const undoStep = useCallback(() => {
+    beforeHistoryStepRef.current = cabinets;
+    undo();
+  }, [cabinets, undo]);
+  const redoStep = useCallback(() => {
+    beforeHistoryStepRef.current = cabinets;
+    redo();
+  }, [cabinets, redo]);
   useEffect(() => {
     if (!loaded) return;
+    const before = beforeHistoryStepRef.current;
+    if (before && before !== cabinets) {
+      beforeHistoryStepRef.current = null;
+      const key = (c: CabinetSketchCabinet) => cabinetKey(c, CABINET_PRESETS, scalePixelsPerFoot);
+      const was = new Map(before.map((c) => [c.id, key(c)]));
+      const now = new Map(cabinets.map((c) => [c.id, key(c)]));
+      const gone = before.filter((c) => now.get(c.id) !== was.get(c.id)).map(key);
+      const back = cabinets.filter((c) => was.get(c.id) !== now.get(c.id));
+      if (gone.length > 0) onCabinetsRemoved?.(gone);
+      if (back.length > 0) {
+        onCabinetsRestored?.(
+          back.map((c) => {
+            const { width, height } = cabinetSizeIn(c, CABINET_PRESETS, scalePixelsPerFoot);
+            const specialty = CABINET_PRESETS[c.preset_code]?.specialty ?? null;
+            return {
+              code: c.preset_code,
+              cab_type: c.cab_type,
+              location: c.location ?? 'perimeter',
+              width_inches: width,
+              height_inches: height,
+              is_specialty: !!specialty,
+              specialty_type: specialty,
+              has_glass_door: !!c.has_glass_door,
+              door_pattern: c.door_pattern ?? null,
+            };
+          })
+        );
+      }
+      // The boxes change with it, and this runs again to settle the rest.
+      if (gone.length > 0 || back.length > 0) return;
+    }
     if (islandTwoSided !== islandLaidTwoSided) {
       const laid = layoutIslandSides(cabinets, walls, islandTwoSided, scalePixelsPerFoot);
       setIslandSides(islandTwoSided, laid.cabinets);
@@ -471,6 +537,8 @@ const CabinetSketchEditor: React.FC<CabinetSketchEditorProps> = ({
     syncCabinets,
     setIslandSides,
     syncAppliances,
+    onCabinetsRemoved,
+    onCabinetsRestored,
   ]);
 
   // What a dropped cabinet lines up with: the other cabinets, and free-standing appliances.
@@ -570,7 +638,17 @@ const CabinetSketchEditor: React.FC<CabinetSketchEditorProps> = ({
   // runs on to the wall it meets.
   const wallDrawPoint = useCallback(
     (pos: { x: number; y: number }, start: { x: number; y: number } | null, shift: boolean) => {
-      const locked = !!start && shift;
+      // Within a few degrees of level or plumb it's meant to be: a corner that
+      // snapped behind a cabinet would otherwise leave the next wall a degree
+      // off, and the cabinets set against it turned with it.
+      const nearlyOnAxis =
+        !!start &&
+        (() => {
+          const deg = (Math.abs(Math.atan2(pos.y - start.y, pos.x - start.x)) * 180) / Math.PI;
+          const off = Math.min(deg % 90, 90 - (deg % 90));
+          return off > 0 && off <= WALL_AXIS_SNAP_DEG;
+        })();
+      const locked = !!start && (shift || nearlyOnAxis);
       const p = locked ? constrainToAxis(start!, pos) : pos;
       const opts = locked ? { along: start! } : {};
       const onWall = snapToWall(p, walls, WALL_SNAP_THRESHOLD, opts);
@@ -730,6 +808,8 @@ const CabinetSketchEditor: React.FC<CabinetSketchEditorProps> = ({
             rotation: 0,
           };
           const placed = snapDroppedCabinet(dropped, neighbors, walls, scalePixelsPerFoot);
+          // Out in the room (not on a wall, not against the run) it's the island's
+          const location = placedLocation({ ...dropped, ...placed }, cabinets, walls, scalePixelsPerFoot);
           const cabinet: CabinetSketchCabinet = {
             id,
             preset_code: code,
@@ -740,7 +820,7 @@ const CabinetSketchEditor: React.FC<CabinetSketchEditorProps> = ({
             height,
             rotation: placed.rotation,
             label: code,
-            location: 'perimeter',
+            location,
             width_in: preset.width,
             depth_in: depthIn,
             height_in: preset.height,
@@ -748,7 +828,7 @@ const CabinetSketchEditor: React.FC<CabinetSketchEditorProps> = ({
           // Same event, so React batches this with the parent's new box and
           // the sync never sees the shape without its box.
           addCabinet(cabinet);
-          onCabinetPlaced?.(code, preset.cab_type);
+          onCabinetPlaced?.(code, preset.cab_type, location);
         }
         setTool('select');
         setActivePreset(null);
@@ -761,6 +841,7 @@ const CabinetSketchEditor: React.FC<CabinetSketchEditorProps> = ({
       state.activeTool,
       state.activePresetCode,
       neighbors,
+      cabinets,
       walls,
       scalePixelsPerFoot,
       getCanvasPos,
@@ -882,8 +963,8 @@ const CabinetSketchEditor: React.FC<CabinetSketchEditorProps> = ({
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
-        if (e.shiftKey) redo();
-        else undo();
+        if (e.shiftKey) redoStep();
+        else undoStep();
         return;
       }
       if ((e.key === 'Delete' || e.key === 'Backspace') && deletableIds.length > 0) {
@@ -923,8 +1004,8 @@ const CabinetSketchEditor: React.FC<CabinetSketchEditorProps> = ({
     active,
     view,
     keysWhenPointerOver,
-    undo,
-    redo,
+    undoStep,
+    redoStep,
     deletableIds.length,
     deleteSelected,
     stopWallChain,
@@ -974,6 +1055,10 @@ const CabinetSketchEditor: React.FC<CabinetSketchEditorProps> = ({
   // turns as one piece; `single` (double-click or Alt+click) picks just the one.
   const handleSelect = useCallback(
     (elementType: 'wall' | 'cabinet' | 'appliance') => (id: string, ctrlKey?: boolean, single?: boolean) => {
+      // Placing a cabinet or drawing a wall, the click is for the plan: an upper
+      // clicked in over a base mustn't also pick the base (its picker would
+      // then switch to replacing it).
+      if (state.activeTool !== 'select') return;
       const ids = elementType === 'cabinet' && !single ? withIslandGroup([id], cabinets) : [id];
       const as = (eid: string) => ({ element_id: eid, element_type: elementType });
       if (ids.length === 1) {
@@ -992,7 +1077,7 @@ const CabinetSketchEditor: React.FC<CabinetSketchEditorProps> = ({
         selectElements(ids.map(as), true);
       }
     },
-    [cabinets, selectedIds, state.selections, selectElement, selectElements, toggleSelectElement]
+    [cabinets, selectedIds, state.activeTool, state.selections, selectElement, selectElements, toggleSelectElement]
   );
 
   // ------------------------------------------------------------------
@@ -1289,8 +1374,18 @@ const CabinetSketchEditor: React.FC<CabinetSketchEditorProps> = ({
   }, []);
 
   const elevations = useMemo(
-    () => buildElevations(cabinets, walls, CABINET_PRESETS, scalePixelsPerFoot),
-    [cabinets, walls, scalePixelsPerFoot]
+    () =>
+      buildElevations(
+        cabinets,
+        walls,
+        CABINET_PRESETS,
+        scalePixelsPerFoot,
+        appliances.map((a) => {
+          const spec = applianceSpec(a.type);
+          return { ...a, code: spec.code, height_in: spec.height, mount: spec.mount };
+        })
+      ),
+    [cabinets, walls, appliances, scalePixelsPerFoot]
   );
 
   // The backsplash the plan calls for (cabinetBacksplash.ts): what the 3D
@@ -1412,6 +1507,7 @@ const CabinetSketchEditor: React.FC<CabinetSketchEditorProps> = ({
       isSelected={selectedIds.has(a.id)}
       zoom={viewport.zoom}
       handles={!multi}
+      inert={state.activeTool !== 'select'}
       onSelect={handleSelect('appliance')}
       onDragEnd={handleApplianceDragEnd}
       onTransformEnd={handleApplianceTransformEnd}
@@ -1532,6 +1628,10 @@ const CabinetSketchEditor: React.FC<CabinetSketchEditorProps> = ({
       <Tooltip
         key={type}
         mouseEnterDelay={0.6}
+        // Below the toolbar, so it never covers the Edit / Estimate result tabs above,
+        // and shut while the list is open (it stayed up after a pick otherwise).
+        placement="bottom"
+        open={pickerOpen === type ? false : undefined}
         title={
           editing
             ? `Pick another ${label.toLowerCase()} cabinet to put in place of ${editing.label || editing.preset_code}`
@@ -1551,6 +1651,7 @@ const CabinetSketchEditor: React.FC<CabinetSketchEditorProps> = ({
           style={{ width: type === 'wall' && wallHeight !== 'all' ? 116 : 96 }}
           popupMatchSelectWidth={300}
           showSearch
+          onOpenChange={(open) => setPickerOpen(open ? type : null)}
           value={picked}
           // A custom box, or an upper outside the height filter, isn't in the list.
           labelRender={(p) => (CABINET_PRESETS[String(p.value)] ? String(p.value) : editing?.label ?? String(p.value))}
@@ -1975,9 +2076,9 @@ const CabinetSketchEditor: React.FC<CabinetSketchEditorProps> = ({
             setActivePreset(null);
           }}
           options={[
-            { label: <Tooltip title="Floor plan, seen from above">Top</Tooltip>, value: 'plan' },
-            { label: <Tooltip title="Elevation of each run, seen from the front">Front</Tooltip>, value: 'elevation' },
-            { label: <Tooltip title="The kitchen in 3D; drag to look around">3D</Tooltip>, value: '3d' },
+            { label: <Tooltip placement="bottom" title="Floor plan, seen from above">Top</Tooltip>, value: 'plan' },
+            { label: <Tooltip placement="bottom" title="Elevation of each run, seen from the front">Front</Tooltip>, value: 'elevation' },
+            { label: <Tooltip placement="bottom" title="The kitchen in 3D; drag to look around">3D</Tooltip>, value: '3d' },
           ]}
         />
 
@@ -1985,7 +2086,7 @@ const CabinetSketchEditor: React.FC<CabinetSketchEditorProps> = ({
           <>
             <span className="ce-toolbar-sep" aria-hidden="true" />
             <div className="ce-toolbar-group">
-              <Tooltip title="Select, move and turn (V)" mouseEnterDelay={0.6}>
+              <Tooltip title="Select, move and turn (V)" placement="bottom" mouseEnterDelay={0.6}>
                 <Button
                   type="text"
                   className={`ce-tool${state.activeTool === 'select' ? ' is-selected' : ''}`}
@@ -1999,7 +2100,7 @@ const CabinetSketchEditor: React.FC<CabinetSketchEditorProps> = ({
                   Select
                 </Button>
               </Tooltip>
-              <Tooltip title="Draw walls: click to start, click again for each corner (W)" mouseEnterDelay={0.6}>
+              <Tooltip title="Draw walls: click to start, click again for each corner (W)" placement="bottom" mouseEnterDelay={0.6}>
                 <Button
                   type="text"
                   className={`ce-tool${state.activeTool === 'wall' ? ' is-selected' : ''}`}
@@ -2016,10 +2117,10 @@ const CabinetSketchEditor: React.FC<CabinetSketchEditorProps> = ({
             <span className="ce-toolbar-sep" aria-hidden="true" />
             <div className="ce-toolbar-group">
               <Tooltip title="Undo (Ctrl+Z)" mouseEnterDelay={0.6}>
-                <Button type="text" className="ui-icon-btn" icon={<UndoOutlined />} aria-label="Undo" disabled={!canUndo} onClick={undo} />
+                <Button type="text" className="ui-icon-btn" icon={<UndoOutlined />} aria-label="Undo" disabled={!canUndo} onClick={undoStep} />
               </Tooltip>
               <Tooltip title="Redo (Ctrl+Shift+Z)" mouseEnterDelay={0.6}>
-                <Button type="text" className="ui-icon-btn" icon={<RedoOutlined />} aria-label="Redo" disabled={!canRedo} onClick={redo} />
+                <Button type="text" className="ui-icon-btn" icon={<RedoOutlined />} aria-label="Redo" disabled={!canRedo} onClick={redoStep} />
               </Tooltip>
               <Tooltip title="Turn 90° counter-clockwise (Shift+R). Several selected turn together." mouseEnterDelay={0.6}>
                 <Button

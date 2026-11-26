@@ -403,6 +403,21 @@ const CabinetElevationView: React.FC<CabinetElevationViewProps> = ({
               strokeWidth={0.75}
             />
           ))}
+        {/* Free-standing appliances: drawn so a range or fridge isn't a gap in the run */}
+        {(run.appliances ?? []).map((a) => {
+          const w = a.width_in * ppi;
+          const h = a.height_in * ppi;
+          return (
+            <g key={`ap-${a.id}`}>
+              <rect x={x(a.left_in)} y={y(a.bottom_in + a.height_in)} width={w} height={h} fill={APPLIANCE_FILL} stroke={INK_SECONDARY} strokeWidth={1} />
+              {h > 14 && w > 24 && (
+                <text x={x(a.left_in) + w / 2} y={y(a.bottom_in + a.height_in / 2) + 4} textAnchor="middle" fontSize={10} fill={INK_SECONDARY} letterSpacing={0.5}>
+                  {a.code}
+                </text>
+              )}
+            </g>
+          );
+        })}
         {uppers.map(renderItem)}
         {crownMolding &&
           crownRuns(run.items, run.wall).map((r) => (

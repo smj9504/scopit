@@ -300,6 +300,9 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  /* The form's gutter rows reach a few px past the narrow panel (only their
+     padding); without this they put a sideways scrollbar under it. */
+  overflow-x: hidden;
   overscroll-behavior: contain;
   padding: 0 4px 0 12px;
   scrollbar-width: thin;

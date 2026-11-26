@@ -1963,7 +1963,8 @@ def calculate_estimate(
             island_countertop_material or countertop_material, "island",
         ))
     elif include_countertop and island_countertop_sqft and not is_prefab:
-        ict_mat = island_countertop_material or "Laminate"
+        # Left on "Same as perimeter", the island top is the perimeter's material
+        ict_mat = island_countertop_material or countertop_material or "Laminate"
         ict_info = COUNTERTOP_MATERIALS.get(
             ict_mat, {"rate": 35, "label": ict_mat},
         )
@@ -2047,6 +2048,17 @@ def calculate_estimate(
             category="countertop",
             location="perimeter",
         ))
+
+    # Ticked, but with no area to price: nothing is billed, so say so
+    # rather than drop it without a word.
+    for ticked, area, name in (
+        (include_countertop, countertop_sqft or island_countertop_sqft, "Countertop"),
+        (include_backsplash, backsplash_sqft, "Backsplash"),
+        (include_drywall_repair, drywall_repair_sqft, "Drywall Repair"),
+        (include_painting, painting_sqft, "Prep, Prime & Paint"),
+    ):
+        if ticked and not area:
+            warnings.append(f"{name} is ticked but has no area (SF), so it isn't priced.")
 
     # ── 9. Drywall repair ──
     if include_drywall_repair and drywall_repair_sqft:
@@ -2254,7 +2266,7 @@ def calculate_estimate(
         has_island_top = bool(island_countertop_sqft) and not is_prefab
         if include_countertop and (countertop_sqft or has_island_top):
             cut_mat = (
-                island_countertop_material if has_island_top
+                (island_countertop_material or countertop_material) if has_island_top
                 else countertop_material
             ) or "Laminate"
             cut_rate = COUNTERTOP_ANGLED_CUT_EACH.get(

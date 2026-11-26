@@ -49,6 +49,7 @@ import CabinetEstimateResult from '@/components/features/tools/cabinet-estimate/
 import CabinetPurchaseOrder from '@/components/features/tools/cabinet-estimate/CabinetPurchaseOrder';
 import CabinetEstimateHistory from '@/components/features/tools/cabinet-estimate/CabinetEstimateHistory';
 import CabinetSketchEditor from '@/components/features/tools/cabinet-estimate/sketch/CabinetSketchEditor';
+import type { RestoredBox } from '@/components/features/tools/cabinet-estimate/sketch/CabinetSketchEditor';
 import KitchenDesignQuoteModal from '@/components/features/tools/cabinet-estimate/KitchenDesignQuoteModal';
 import KitchenGroupBar, { KitchenJobType } from '@/components/features/tools/cabinet-estimate/KitchenGroupBar';
 import KitchenGroupCompareDrawer from '@/components/features/tools/cabinet-estimate/KitchenGroupCompareDrawer';
@@ -108,7 +109,7 @@ const ApplianceSelector: React.FC<ApplianceSelectorProps> = ({ value = [], onCha
                   style={{ width: 50, fontSize: 12 }}
                 />
               )}
-              <Text type="secondary" style={{ fontSize: 12 }}>${opt.cost}</Text>
+              <Text type="secondary" style={{ fontSize: 12 }}>{money(opt.cost)}</Text>
             </div>
           </Col>
         );
@@ -690,6 +691,25 @@ const CabinetEstimateDetail: React.FC = () => {
     setStale(true);
   }, []);
 
+  // Undo or redo on the sketch brought cabinets back: a box for each, on its
+  // own row (a later save merges nothing, so the rows stay as the user sees them).
+  const handleSketchCabinetsRestored = useCallback((restored: RestoredBox[]) => {
+    const rows = (location: 'perimeter' | 'island') =>
+      restored
+        .filter((b) => b.location === location)
+        .map((b): CabinetBoxCreate => ({
+          ...b,
+          range_panel_count: b.specialty_type === 'range_base_slide_in' ? 2 : null,
+          qty: 1,
+        }) as CabinetBoxCreate);
+    const perimeter = rows('perimeter');
+    const island = rows('island');
+    if (perimeter.length) setPerimeterBoxes((prev) => [...prev, ...perimeter]);
+    if (island.length) setIslandBoxes((prev) => [...prev, ...island]);
+    setSketchBoxEdits((n) => n + 1);
+    setStale(true);
+  }, []);
+
   // A cabinet changed on the sketch (its picker or right-click panel: code,
   // size, glass, door): its row changes the way editing it here does, or,
   // when the row is for several, one is split off into a new row right after it.
@@ -723,8 +743,14 @@ const CabinetEstimateDetail: React.FC = () => {
   const { mutate: saveSketchBoxes } = useMutation({
     mutationFn: (boxes: CabinetBoxCreate[]) => cabinetEstimateService.update(id!, { boxes }),
     onSuccess: (saved) => {
-      queryClient.setQueryData<CabinetEstimate>(['cabinet-estimate', id], (old) => old && { ...old, boxes: saved.boxes });
+      // A changed cabinet puts a calculated estimate back to draft: take its status as well
+      queryClient.setQueryData<CabinetEstimate>(
+        ['cabinet-estimate', id],
+        (old) => old && { ...old, boxes: saved.boxes, status: saved.status }
+      );
       selfSavedEstimateRef.current = queryClient.getQueryData<CabinetEstimate>(['cabinet-estimate', id]);
+      queryClient.invalidateQueries({ queryKey: ['cabinet-estimate-group'] });
+      queryClient.invalidateQueries({ queryKey: ['cabinet-estimates'] });
     },
     onError: () => message.error('Failed to save the cabinets changed on the sketch — use Save'),
   });
@@ -1085,6 +1111,9 @@ const CabinetEstimateDetail: React.FC = () => {
 
   // Side by side the form is right there, so the sketch's messages don't send you to the Edit tab.
   const onEditTab = split ? '' : ' on the Edit tab';
+  // Where the plan's measurements are taken into the estimate: the Inspect
+  // panel beside the plan, or the Sketch tab when the two take turns.
+  const planUse = (row: string) => `${split ? 'Inspect' : 'Sketch tab'} → From the plan → ${row} → Use`;
   const sketchEditor = (
       <CabinetSketchEditor
         estimateId={id!}
@@ -1101,6 +1130,7 @@ const CabinetEstimateDetail: React.FC = () => {
     onRequestInspect={() => setPanelTab('inspect')}
     onSaveStateChange={setSketchSave}
         onCabinetsRemoved={handleSketchCabinetsRemoved}
+        onCabinetsRestored={handleSketchCabinetsRestored}
         onCabinetEdited={handleSketchCabinetEdited}
         islandSeatingIn={islandSeatingIn}
         islandTwoSided={islandTwoSided}
@@ -1137,13 +1167,13 @@ const CabinetEstimateDetail: React.FC = () => {
             6
           );
         }}
-        onCabinetPlaced={(code, cabType) => {
+        onCabinetPlaced={(code, cabType, location = 'perimeter') => {
           const preset = CABINET_PRESETS[code];
           if (!preset) return;
           const newBox: CabinetBoxCreate = {
             code,
             cab_type: cabType,
-            location: 'perimeter',
+            location,
             width_inches: preset.width,
             height_inches: preset.height,
             is_specialty: !!preset.specialty,
@@ -1151,9 +1181,10 @@ const CabinetEstimateDetail: React.FC = () => {
             has_glass_door: false,
             range_panel_count: preset.specialty === 'range_base_slide_in' ? 2 : null,
             qty: 1,
-            display_order: perimeterBoxes.length,
+            display_order: location === 'island' ? islandBoxes.length : perimeterBoxes.length,
           };
-          setPerimeterBoxes((prev) => [...prev, newBox]);
+          if (location === 'island') setIslandBoxes((prev) => [...prev, newBox]);
+          else setPerimeterBoxes((prev) => [...prev, newBox]);
           setSketchBoxEdits((n) => n + 1);
         }}
       />
@@ -1326,9 +1357,10 @@ const CabinetEstimateDetail: React.FC = () => {
             {fieldRows([
               ['Pricing', pricingLabel],
               ['Tier', tier],
-              ['Box', boxMaterial],
-              ['Finish', finishName],
-              ['Door style', doorStyle],
+              // Left blank, each is priced at its baseline (what the form's placeholder shows)
+              ['Box', boxMaterial || 'Plywood (baseline)'],
+              ['Finish', finishName || 'Stained (baseline)'],
+              ['Door style', doorStyle || 'Shaker (baseline)'],
               ['Overlay', overlayStyle],
             ])}
           </div>
@@ -1691,7 +1723,7 @@ const CabinetEstimateDetail: React.FC = () => {
                         tooltip="What the box carcass is built from. Plywood is the baseline; MDF −8%, Particle −12%."
                       >
                         <Select
-                          placeholder="Plywood"
+                          placeholder="Plywood (baseline)"
                           allowClear
                           options={pricingInfo?.materials?.map((m) => ({ label: m, value: m })) || []}
                         />
@@ -1704,7 +1736,7 @@ const CabinetEstimateDetail: React.FC = () => {
                         tooltip="Stained is the baseline. Painted +15%, Glazed +25% (confirm glaze upcharge with the supplier — it varies 0-50% by manufacturer), Laminate −15%."
                       >
                         <Select
-                          placeholder="Stained"
+                          placeholder="Stained (baseline)"
                           allowClear
                           options={pricingInfo?.finishes?.map((f) => ({ label: f, value: f })) || []}
                         />
@@ -1717,7 +1749,7 @@ const CabinetEstimateDetail: React.FC = () => {
                         tooltip="Shaker is the baseline. Raised Panel +15% for the extra machining, Arched Raised Panel +20%, Slab −4%."
                       >
                         <Select
-                          placeholder="Shaker"
+                          placeholder="Shaker (baseline)"
                           allowClear
                           options={pricingInfo?.door_styles?.map((d) => ({ label: d, value: d })) || []}
                         />
@@ -1934,7 +1966,7 @@ const CabinetEstimateDetail: React.FC = () => {
                                 style={{ padding: 0, fontSize: 12, height: 'auto' }}
                                 onClick={() => form.setFieldsValue({ island_end_panel_sqft: sf })}
                               >
-                                {sf} SF 적용
+                                Use {sf} SF
                               </Button>
                             </Space>
                           );
@@ -2068,7 +2100,7 @@ const CabinetEstimateDetail: React.FC = () => {
                                     style={{ padding: 0, fontSize: 12, height: 'auto' }}
                                     onClick={() => form.setFieldsValue({ island_countertop_sqft: suggestedSf })}
                                   >
-                                    {suggestedSf} SF 적용
+                                    Use {suggestedSf} SF
                                   </Button>
                                 </Space>
                               )}
@@ -2100,7 +2132,7 @@ const CabinetEstimateDetail: React.FC = () => {
                             </Col>
                             <Col xs={24} style={{ marginTop: 4 }}>
                               <Text type="secondary" style={{ fontSize: 12 }}>
-                                L-shaped, three-sided or angled island? The Sketch tab's Island top measures the drawn shape.
+                                L-shaped, three-sided or angled island? {planUse('Island top')} measures the drawn shape.
                               </Text>
                             </Col>
                           </Row>
@@ -2140,7 +2172,7 @@ const CabinetEstimateDetail: React.FC = () => {
                                         style={{ padding: 0, fontSize: 12, height: 'auto' }}
                                         onClick={() => form.setFieldsValue({ countertop_support_count: suggestedSupports })}
                                       >
-                                        {suggestedSupports} 적용
+                                        Use {suggestedSupports}
                                       </Button>
                                     </Space>
                                   ) : (
@@ -2305,7 +2337,7 @@ const CabinetEstimateDetail: React.FC = () => {
                     <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 6 }}>
                       Trim &amp; Finished Panels
                       <span style={{ marginLeft: 8, color: '#6b7280' }}>
-                        — the Sketch tab counts these from the drawing: Trim &amp; panels → Use in estimate
+                        — counted from the drawing: {planUse('Trim & panels')}
                       </span>
                     </Text>
                     <Row gutter={16}>
@@ -2437,7 +2469,7 @@ const CabinetEstimateDetail: React.FC = () => {
                         <Row gutter={16}>
                           <Col xs={24}>
                             <Text type="secondary" style={{ fontSize: 12, marginBottom: 4, display: 'block' }}>
-                              Perimeter countertop (Island countertop은 Island 카드에서 입력)
+                              Perimeter countertop (the island's top is set under Island, above)
                             </Text>
                           </Col>
                           <Col xs={12}>
@@ -2463,7 +2495,7 @@ const CabinetEstimateDetail: React.FC = () => {
                                   style={{ padding: 0, fontSize: 12, height: 'auto' }}
                                   onClick={() => form.setFieldsValue({ countertop_sqft: suggestedSf })}
                                 >
-                                  {suggestedSf} SF 적용
+                                  Use {suggestedSf} SF
                                 </Button>
                               </Space>
                             )}
@@ -2493,12 +2525,12 @@ const CabinetEstimateDetail: React.FC = () => {
                                           style={{ padding: 0, fontSize: 12, height: 'auto' }}
                                           onClick={() => form.setFieldsValue({ countertop_backsplash_lf: Math.round(perimBaseLf * 10) / 10 })}
                                         >
-                                          {perimBaseLf.toFixed(1)} LF 적용
+                                          Use {perimBaseLf.toFixed(1)} LF
                                         </Button>
                                       </Space>
                                     )}
                                     <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>
-                                      Measured along the walls: Sketch tab → Backsplash → Use in estimate
+                                      Measured along the walls: {planUse('Backsplash')}
                                     </Text>
                                   </Col>
                                   <Col xs={12}>
@@ -2522,7 +2554,7 @@ const CabinetEstimateDetail: React.FC = () => {
                 {/* Drywall & Painting */}
                 <Card size="small" {...section('drywall', 'Drywall & Painting', drywallSummary)}>
                   <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 8 }}>
-                    Cabinet 제거 후 벽면 수리 및 도장. 면적은 wall cabinet 뒤쪽 벽 기준.
+                    Repair and paint the wall the cabinets come off. The area is the wall behind the perimeter cabinets.
                   </Text>
                   <Row gutter={16}>
                     <Col xs={24} md={12}>
@@ -2532,7 +2564,8 @@ const CabinetEstimateDetail: React.FC = () => {
                       <Form.Item noStyle shouldUpdate={(prev, cur) => prev.include_drywall_repair !== cur.include_drywall_repair}>
                         {({ getFieldValue }) => {
                           if (!getFieldValue('include_drywall_repair')) return null;
-                          const totalLf = allBoxes.reduce((sum, b) => {
+                          // The wall the perimeter cabinets come off; an island has none behind it
+                          const totalLf = perimeterBoxes.reduce((sum, b) => {
                             if (b.cab_type === 'base' || b.cab_type === 'wall')
                               return sum + (b.width_inches * b.qty) / 12;
                             return sum;
@@ -2557,7 +2590,7 @@ const CabinetEstimateDetail: React.FC = () => {
                                   style={{ padding: 0, fontSize: 12, height: 'auto' }}
                                   onClick={() => form.setFieldsValue({ drywall_repair_sqft: suggestedDwSf })}
                                 >
-                                  추천: {suggestedDwSf} SF 적용 (LF x 4ft)
+                                  Use {suggestedDwSf} SF (perimeter cabinet LF × 4 ft)
                                 </Button>
                               )}
                             </div>
@@ -2588,7 +2621,7 @@ const CabinetEstimateDetail: React.FC = () => {
                                   style={{ padding: 0, fontSize: 12, height: 'auto' }}
                                   onClick={() => form.setFieldsValue({ painting_sqft: dwSf })}
                                 >
-                                  Drywall과 동일: {dwSf} SF 적용
+                                  Same as drywall: use {dwSf} SF
                                 </Button>
                               )}
                             </div>
@@ -2663,12 +2696,12 @@ const CabinetEstimateDetail: React.FC = () => {
                                   style={{ padding: 0, fontSize: 12, height: 'auto' }}
                                   onClick={() => form.setFieldsValue({ backsplash_sqft: suggestedSf })}
                                 >
-                                  {suggestedSf} SF 적용
+                                  Use {suggestedSf} SF
                                 </Button>
                               </>
                             )}
                             <Text type="secondary" style={{ fontSize: 12 }}>
-                              · measured along the walls: Sketch tab → Backsplash → Use in estimate
+                              · measured along the walls: {planUse('Backsplash')}
                             </Text>
                           </Space>
                         </div>

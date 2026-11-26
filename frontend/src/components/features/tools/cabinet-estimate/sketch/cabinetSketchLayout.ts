@@ -528,8 +528,21 @@ export function reconcileCabinets(
       next.push(onSide);
       continue;
     }
-    next.push(shape);
-    rowEnd.set(row, t + shape.width);
+    // An island cabinet starts its row out in the room, but in an L or U
+    // kitchen the side run can stand right there: it moves on along the row
+    // until it is clear of the cabinets already on the floor.
+    let along = 0;
+    if (box.location === 'island' && box.cab_type !== 'wall') {
+      const step = inToPx(1, scalePixelsPerFoot);
+      const limit = inToPx(40 * 12, scalePixelsPerFoot);
+      const at = (d: number) => ({ ...shape, x: shape.x + anchor.ux.x * d, y: shape.y + anchor.ux.y * d });
+      const blocked = (d: number) => next.some((c) => c.cab_type !== 'wall' && footprintsTouch(c, at(d), -0.5));
+      while (along < limit && blocked(along)) along += step;
+      if (along >= limit) along = 0;
+    }
+    const placedShape = along ? { ...shape, x: shape.x + anchor.ux.x * along, y: shape.y + anchor.ux.y * along } : shape;
+    next.push(placedShape);
+    rowEnd.set(row, t + along + shape.width);
   }
   return next;
 }
@@ -1207,6 +1220,60 @@ export function snapDroppedCabinet(
   );
 }
 
+const footprintCorners = (c: Pick<CabinetSketchCabinet, 'x' | 'y' | 'width' | 'height' | 'rotation'>): Pt[] => {
+  const { ux, back } = axes(c.rotation);
+  const o = { x: c.x, y: c.y };
+  const across = scale(ux, c.width);
+  const front = scale(back, -c.height);
+  return [o, add(o, across), add(add(o, across), front), add(o, front)];
+};
+
+/** Whether two footprints touch or overlap (each a convex quad), within `tol` pixels. */
+function footprintsTouch(
+  a: Pick<CabinetSketchCabinet, 'x' | 'y' | 'width' | 'height' | 'rotation'>,
+  b: Pick<CabinetSketchCabinet, 'x' | 'y' | 'width' | 'height' | 'rotation'>,
+  tol: number
+): boolean {
+  const pa = footprintCorners(a);
+  const pb = footprintCorners(b);
+  // Separating axes: the edge normals of both quads
+  for (const poly of [pa, pb]) {
+    for (let i = 0; i < poly.length; i++) {
+      const e = sub(poly[(i + 1) % poly.length], poly[i]);
+      const n = { x: -e.y, y: e.x };
+      const len = Math.hypot(n.x, n.y) || 1;
+      const axis = { x: n.x / len, y: n.y / len };
+      const ra = pa.map((p) => dot(p, axis));
+      const rb = pb.map((p) => dot(p, axis));
+      if (Math.min(...ra) > Math.max(...rb) + tol || Math.min(...rb) > Math.max(...ra) + tol) return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Where a cabinet placed on the plan belongs: on the perimeter when it
+ * backs onto a wall (or there are no walls to go by), with the run it
+ * butts against, else — standing on the floor out in the room — the island.
+ * Uppers and talls always go on the perimeter.
+ */
+export function placedLocation(
+  cabinet: Pick<CabinetSketchCabinet, 'id' | 'cab_type' | 'x' | 'y' | 'width' | 'height' | 'rotation'>,
+  cabinets: CabinetSketchCabinet[],
+  walls: CabinetSketchWall[],
+  scalePixelsPerFoot: number
+): CabinetLocation {
+  if (cabinet.cab_type === 'wall' || cabinet.cab_type === 'tall' || walls.length === 0) return 'perimeter';
+  const onWall = snapCabinetToWall(cabinet, walls, scalePixelsPerFoot);
+  if (onWall && Math.hypot(onWall.x - cabinet.x, onWall.y - cabinet.y) <= 1 && angleDiffDeg(onWall.rotation, cabinet.rotation) <= ANGLE_TOLERANCE_DEG) {
+    return 'perimeter';
+  }
+  const tol = inToPx(1, scalePixelsPerFoot);
+  const touching = cabinets.filter((c) => c.id !== cabinet.id && c.cab_type !== 'wall' && footprintsTouch(c, cabinet, tol));
+  if (touching.some((c) => (c.location ?? 'perimeter') === 'perimeter')) return 'perimeter';
+  return 'island';
+}
+
 // ---------------------------------------------------------------------------
 // Front elevations
 // ---------------------------------------------------------------------------
@@ -1220,10 +1287,37 @@ export interface ElevationItem {
   bottom_in: number;
 }
 
+/** A free-standing appliance (a range, a fridge, an OTR microwave) as the elevation draws it. */
+export interface ElevationAppliance {
+  id: string;
+  /** Short code drawn on it: REF, RANGE, MW… */
+  code: string;
+  left_in: number;
+  width_in: number;
+  height_in: number;
+  bottom_in: number;
+}
+
+/** An appliance on the plan with what its spec says about it, for buildElevations. */
+export interface ElevationApplianceInput {
+  id: string;
+  x: number;
+  y: number;
+  /** Plan width in canvas pixels, as on the appliance. */
+  width: number;
+  rotation: number;
+  host_id?: string | null;
+  code: string;
+  height_in: number;
+  mount: 'floor' | 'hung' | string;
+}
+
 export interface ElevationRun {
   key: string;
   label: string;
   items: ElevationItem[];
+  /** The free-standing appliances in the run (a hosted one is drawn by its cabinet). */
+  appliances: ElevationAppliance[];
   /** Total drawn width (cabinets plus any wall behind them), inches. */
   length_in: number;
   /** The drawn wall behind this run, if one lines up, in run coordinates. */
@@ -1280,7 +1374,8 @@ export function buildElevations(
   cabinets: CabinetSketchCabinet[],
   walls: CabinetSketchWall[],
   presets: PresetCatalog,
-  scalePixelsPerFoot: number
+  scalePixelsPerFoot: number,
+  appliances: ElevationApplianceInput[] = []
 ): ElevationRun[] {
   const tolPx = inToPx(RUN_BACK_TOLERANCE_IN, scalePixelsPerFoot);
   const groups: { rotation: number; ux: Pt; back: Pt; s: number; cabinets: CabinetSketchCabinet[] }[] = [];
@@ -1310,8 +1405,19 @@ export function buildElevations(
       };
     });
 
-    let min = Math.min(...raw.map((r) => r.left));
-    let max = Math.max(...raw.map((r) => r.left + r.width_in));
+    // Free-standing appliances backed onto the same line: a range in the gap
+    // between bases, a fridge at the end, a microwave hung over the range.
+    const standing = appliances
+      .filter((a) => !a.host_id && (a.mount === 'floor' || a.mount === 'hung'))
+      .filter((a) => angleDiffDeg(a.rotation, g.rotation) <= ANGLE_TOLERANCE_DEG)
+      .filter((a) => Math.abs(dot({ x: a.x, y: a.y }, g.back) - g.s) <= tolPx)
+      .map((a) => ({ a, left: pxToIn(dot({ x: a.x, y: a.y }, g.ux), scalePixelsPerFoot), width_in: pxToIn(a.width, scalePixelsPerFoot) }));
+
+    let min = Math.min(...raw.map((r) => r.left), ...standing.filter((t) => t.a.mount === 'floor').map((t) => t.left));
+    let max = Math.max(
+      ...raw.map((r) => r.left + r.width_in),
+      ...standing.filter((t) => t.a.mount === 'floor').map((t) => t.left + t.width_in)
+    );
 
     // A drawn wall whose face this run backs onto.
     let wallRange: { left: number; right: number } | undefined;
@@ -1352,7 +1458,21 @@ export function buildElevations(
       }))
       .sort((a, b) => a.left_in - b.left_in || a.bottom_in - b.bottom_in);
 
+    const runAppliances: ElevationAppliance[] = standing.map(({ a, left, width_in }) => {
+      let bottom_in = 0;
+      if (a.mount === 'hung') {
+        // Under the upper over it (an OTR microwave sits below its short cabinet), else at upper height
+        const over = items.filter(
+          (i) => i.bottom_in > 0 && i.left_in < left - min + width_in - 0.5 && i.left_in + i.width_in > left - min + 0.5
+        );
+        const underside = over.length ? Math.min(...over.map((i) => i.bottom_in)) : 54 + a.height_in;
+        bottom_in = Math.max(0, underside - a.height_in);
+      }
+      return { id: a.id, code: a.code, left_in: left - min, width_in, height_in: a.height_in, bottom_in };
+    });
+
     return {
+      appliances: runAppliances,
       label: island ? 'Island' : compassLabel(g.back),
       back: g.back,
       island,
@@ -1376,6 +1496,7 @@ export function buildElevations(
       key: label,
       label,
       items: r.items,
+      appliances: r.appliances,
       length_in: r.length_in,
       wall: r.wall,
       island: r.island,

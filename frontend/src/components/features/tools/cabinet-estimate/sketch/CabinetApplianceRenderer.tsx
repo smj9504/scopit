@@ -29,6 +29,9 @@ interface ApplianceShapeProps {
   onTransformEnd?: (id: string, x: number, y: number, rotation: number) => void;
   /** Show its own turning handle when selected; off while several are selected, which share one. */
   handles?: boolean;
+  /** Lets clicks through, as while a cabinet is being placed or a wall drawn: an upper
+   * clicked onto the plan over a fridge or range goes there instead of picking the appliance. */
+  inert?: boolean;
 }
 
 /**
@@ -47,6 +50,7 @@ export const ApplianceShape: React.FC<ApplianceShapeProps> = ({
   onDragEnd,
   onTransformEnd,
   handles = true,
+  inert = false,
 }) => {
   const spec = applianceSpec(appliance.type);
   const { width: w, height: h } = appliance;
@@ -145,8 +149,8 @@ export const ApplianceShape: React.FC<ApplianceShapeProps> = ({
         x={appliance.x}
         y={appliance.y}
         rotation={appliance.rotation}
-        draggable={!hosted}
-        listening={!hosted}
+        draggable={!hosted && !inert}
+        listening={!hosted && !inert}
         onClick={handleClick}
         onTap={handleClick}
         onDragEnd={handleDragEnd}

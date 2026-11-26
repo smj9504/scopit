@@ -120,12 +120,12 @@ def _pricing_info() -> Dict[str, Any]:
         "pricing_bases": [
             {
                 "key": Basis.INSURANCE_DR.value,
-                "label": "Insurance claim",
+                "label": "Insurance rates",
                 "description": "Detach & reset at crew time only — no per-appliance trip charge.",
             },
             {
                 "key": Basis.RETAIL_INSTALL.value,
-                "label": "Retail remodel",
+                "label": "Retail rates",
                 "description": "Installer pricing. Carries a trip minimum on each appliance.",
             },
         ],

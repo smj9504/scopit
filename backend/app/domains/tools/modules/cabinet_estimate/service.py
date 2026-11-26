@@ -16,6 +16,7 @@ from uuid import UUID
 
 from sqlalchemy import and_, desc, func, or_
 from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm.attributes import flag_modified
 
 from app.domains.unit_prices.service import UnitPriceService
 from app.domains.unit_prices.tables import use_prices
@@ -60,6 +61,61 @@ _LINE_FIELDS = (
     "material_unit_price", "labor_unit_price", "material_total", "labor_total",
     "category", "location", "notes", "display_order",
 )
+
+# JSON columns: set back to an equal dict, they aren't seen as changed
+_JSON_FIELDS = {"appliance_list", "end_panel_counts"}
+
+# Fields that only describe the job: changing one leaves the price as it was.
+# Any other field is something the calculator reads.
+_NOT_PRICED = {
+    "customer_id", "claim_number", "property_address", "notes", "overview_text",
+}
+
+
+def _canon(value: Any) -> Any:
+    """A value as it compares: numbers as floats (4 is 4.0), a dict without
+    its empty keys, blank text as nothing"""
+    if isinstance(value, dict):
+        return {k: _canon(v) for k, v in sorted(value.items()) if _canon(v) is not None}
+    if isinstance(value, (list, tuple)):
+        return [_canon(v) for v in value]
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float, Decimal)):
+        return round(float(value), 6)
+    if isinstance(value, str):
+        return value.strip() or None
+    if isinstance(value, UUID):
+        return str(value)
+    return value
+
+
+def _differs(a: Any, b: Any) -> bool:
+    return _canon(a) != _canon(b)
+
+
+def _box_key(box) -> tuple:
+    values = box if isinstance(box, dict) else (
+        box.model_dump() if hasattr(box, "model_dump") else {f: getattr(box, f, None) for f in _BOX_FIELDS}
+    )
+    values = dict(values)
+    values.setdefault("location", "perimeter")
+    values["location"] = values["location"] or "perimeter"
+    values["qty"] = values.get("qty") or 1
+    return tuple(repr(_canon(values.get(f))) for f in _BOX_FIELDS)
+
+
+def _same_boxes(current, new) -> bool:
+    """The same cabinets, in whatever order they're listed"""
+    return sorted(_box_key(b) for b in current) == sorted(_box_key(b) for b in new or [])
+
+
+def _needs_calculating(estimate) -> None:
+    """Its price was made from what just changed: back to a draft, so it
+    isn't sent (PDF, To estimate) until it is calculated again. Its old lines
+    stay to look at."""
+    if estimate.status == "calculated":
+        estimate.status = "draft"
 
 
 def row_dict(entity) -> Dict[str, Any]:
@@ -303,8 +359,17 @@ class CabinetEstimateService:
         changes = data.model_dump(exclude_unset=True, exclude={"boxes"})
         if "customer_id" in changes:
             changes["customer_id"] = self._check_customer(changes["customer_id"])
+        # Something the price is made from changed: its lines are out of date
+        repriced = any(k not in _NOT_PRICED and _differs(getattr(estimate, k), v)
+                       for k, v in changes.items())
+        if data.boxes is not None and not _same_boxes(estimate.boxes, data.boxes):
+            repriced = True
         for key, value in changes.items():
             setattr(estimate, key, value)
+            if key in _JSON_FIELDS:
+                flag_modified(estimate, key)
+        if repriced:
+            _needs_calculating(estimate)
         self._share_with_group(estimate, changes)
 
         if data.boxes is not None:
@@ -334,6 +399,8 @@ class CabinetEstimateService:
                 continue
             for key, value in shared.items():
                 if str(getattr(member, key) or "") != str(value or ""):
+                    if key not in _NOT_PRICED and _differs(getattr(member, key), value):
+                        _needs_calculating(member)
                     setattr(member, key, value)
 
     def delete_estimate(self, estimate_id, whole_group: bool = False) -> bool:

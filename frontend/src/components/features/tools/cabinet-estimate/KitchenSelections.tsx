@@ -107,13 +107,12 @@ const KitchenSelections: React.FC<KitchenSelectionsProps> = ({ estimate, slots, 
           Products
         </Space>
       }
-      extra={
-        <Text type="secondary" style={{ fontSize: 12 }}>
-          Retail price + 15% handling; our labor as quoted
-        </Text>
-      }
       style={{ marginBottom: 16 }}
     >
+      {/* Under the title, not beside it: in the narrow panel beside the plan the two squeezed each other */}
+      <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 8 }}>
+        Retail price + 15% handling; our labor as quoted
+      </Text>
       <div style={{ display: 'grid', gap: 10 }}>
         {list.map((slot) => {
           const product = chosen[slot.key];
@@ -159,6 +158,7 @@ const KitchenSelections: React.FC<KitchenSelectionsProps> = ({ estimate, slots, 
                       title={`Remove the ${slot.label.toLowerCase()}?`}
                       description="That part goes back to the rate-table price."
                       okText="Remove"
+                      placement="left"
                       onConfirm={() => pick(slot, null)}
                     >
                       <Tooltip title="Remove">

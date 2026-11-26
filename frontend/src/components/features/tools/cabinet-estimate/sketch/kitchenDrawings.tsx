@@ -225,7 +225,16 @@ async function svgToPng(svg: SVGSVGElement): Promise<string> {
 
 /** One picture per front elevation, named as on the Sketch tab. */
 async function drawElevations(input: KitchenDrawingInput): Promise<{ label: string; image: string }[]> {
-  const runs = buildElevations(input.cabinets, input.walls, CABINET_PRESETS, input.scalePixelsPerFoot);
+  const runs = buildElevations(
+    input.cabinets,
+    input.walls,
+    CABINET_PRESETS,
+    input.scalePixelsPerFoot,
+    input.appliances.map((a) => {
+      const spec = applianceSpec(a.type);
+      return { ...a, code: spec.code, height_in: spec.height, mount: spec.mount };
+    })
+  );
   const out: { label: string; image: string }[] = [];
   for (const run of runs) {
     const image = await offScreen(

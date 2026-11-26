@@ -10,7 +10,7 @@
     "mj_commit": "65a8b791",
     "mj_date": "2026-11-08",
     "scopit_commit": "abd0366",
-    "qa": "2026-11-27: hands-on QA started (session cabinet-qa)"
+    "qa": "2026-11-27: 12588 Birkdale Way redrawn by hand; 18 findings fixed (stale Calculated after edits, island top priced as Laminate, undo of a plan delete, uppers over appliances, island placement, wall level/plumb, untranslated Korean, Front view appliances, and UI polish)"
   },
   "prices": {
     "mj_commit": "164b4a1b",
