@@ -2,13 +2,16 @@
 #
 # A guide in frontend/src/content/guides/ whose `published:` date is in the
 # future is left out of the build (scripts/vite-plugin-guides.mjs). Each
-# morning this checks whether any guide is due today (US Eastern) and, if so,
-# asks Vercel to rebuild main, which puts it on scopit.work/guides, in the
-# /guides list, the sitemap and llms.txt. No guide due: no rebuild.
+# morning this looks for guides dated today or earlier (US Eastern) that are
+# missing from the live sitemap and, if there are any, asks Vercel to rebuild
+# main, which puts them on scopit.work/guides, in the /guides list, the sitemap
+# and llms.txt. Nothing missing: no rebuild. A missed day or failed deploy is
+# retried the next morning. If the sitemap can't be read, it falls back to
+# guides dated today.
 #
 # Needs the repository secret GUIDES_VERCEL_DEPLOY_HOOK_URL (Vercel > the
-# frontend project > Settings > Git > Deploy Hooks, branch "main"). Does
-# nothing until that secret is set. "Run workflow" rebuilds right away.
+# frontend project > Settings > Git > Deploy Hooks, branch "main"). Without
+# it, the run fails when a guide is due. "Run workflow" rebuilds right away.
 name: Guides scheduled publish
 
 on:
@@ -26,16 +29,27 @@ jobs:
         id: due
         run: |
           today=$(TZ=America/New_York date +%F)
+          if ! sitemap=$(curl -fsSL --retry 2 --max-time 30 https://www.scopit.work/sitemap.xml) ||
+             [[ "$sitemap" != *"</urlset>"* ]]; then
+            sitemap=""
+            echo "::warning::Couldn't read the live sitemap, so only checking guides dated today."
+          fi
           due=""
           for f in frontend/src/content/guides/*.md; do
             case "$(basename "$f")" in _*) continue ;; esac
-            grep -qE "^published:[[:space:]]*$today[[:space:]]*$" "$f" || continue
             grep -qE "^draft:[[:space:]]*true" "$f" && continue
+            published=$(grep -m1 -E "^published:" "$f" | grep -oE "[0-9]{4}-[0-9]{2}-[0-9]{2}" || true)
+            [[ -z "$published" || "$published" > "$today" ]] && continue
+            if [ -n "$sitemap" ]; then
+              [[ "$sitemap" == *"/guides/$(basename "$f" .md)</loc>"* ]] && continue
+            elif [ "$published" != "$today" ]; then
+              continue
+            fi
             due="$due $(basename "$f")"
           done
           echo "today=$today" >> "$GITHUB_OUTPUT"
           echo "due=$due" >> "$GITHUB_OUTPUT"
-          if [ -n "$due" ]; then echo "Due today ($today):$due"; else echo "No guide is due today ($today)."; fi
+          if [ -n "$due" ]; then echo "Needs publishing ($today):$due"; else echo "Nothing to publish ($today)."; fi
 
       - name: Trigger the Vercel deploy hook
         if: steps.due.outputs.due != '' || github.event_name == 'workflow_dispatch'
@@ -43,8 +57,8 @@ jobs:
           HOOK: ${{ secrets.GUIDES_VERCEL_DEPLOY_HOOK_URL }}
         run: |
           if [ -z "$HOOK" ]; then
-            echo "::warning::GUIDES_VERCEL_DEPLOY_HOOK_URL is not set, so nothing was published."
-            exit 0
+            echo "::error::GUIDES_VERCEL_DEPLOY_HOOK_URL is not set, so nothing was published."
+            exit 1
           fi
           curl -fsS -X POST "$HOOK" > /dev/null
           echo "Rebuild requested."
