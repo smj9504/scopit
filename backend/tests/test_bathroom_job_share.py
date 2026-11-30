@@ -8,9 +8,9 @@ others leave them off and name the estimate that has them. Pricing or
 deleting one brings the others' job lines in step, never their other
 lines. On a throwaway SQLite database (tests/bathroom_db)."""
 
+import sys
 from datetime import datetime, timedelta
 from pathlib import Path
-import sys
 
 import pytest
 

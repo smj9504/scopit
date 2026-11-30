@@ -443,9 +443,11 @@ def _reachable(writer: PdfWriter) -> set[int]:
     encryption dictionary."""
     info = writer._info
     encrypt = getattr(writer, "_encrypt_entry", None)
+    # The file ID: pypdf 7.2 renamed its private _ID to _file_identifiers
+    file_id = writer._file_identifiers if hasattr(writer, "_file_identifiers") else writer._ID
     stack = [
         writer._root_object.indirect_reference,
-        writer._ID,
+        file_id,
         info.indirect_reference if info is not None else None,
         encrypt.indirect_reference if encrypt is not None else None,
     ]

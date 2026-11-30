@@ -2,8 +2,8 @@
 ends. The sketch sends its deck SF (the platform less the tub) and each side's
 width; the deck line names them."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import pytest
 

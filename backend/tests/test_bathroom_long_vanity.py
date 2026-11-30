@@ -6,8 +6,8 @@ whole width. The cabinet's price comes from the price table by width: a table
 size at its price, between sizes by the inch, past the largest at the rate of
 the two largest."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import pytest
 

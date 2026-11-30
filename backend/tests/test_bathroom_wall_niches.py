@@ -6,8 +6,8 @@ resistant, as all bathroom paint). Each price is for Xactimate's 12" x 12"
 niche; a bigger one is priced by its edge length. Rows of a kind and size add
 up, and a row of no kind or no count prices nothing."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import pytest
 

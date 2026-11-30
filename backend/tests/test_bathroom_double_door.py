@@ -2,8 +2,8 @@
 (PNT DORT>: "a double door or large window, per side"), single doors at the
 average one; its casing measured on the sketch, or 19 LF a pair when typed."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import pytest
 

@@ -3,8 +3,8 @@ own (the cans over the vanity, the can in the shower). Rows of a kind and place
 add up; a can is priced at the several-cans rate when the job has several,
 wherever each one is."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import pytest
 

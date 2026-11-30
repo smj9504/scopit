@@ -5,8 +5,8 @@ Detaching and resetting is priced per mirror by its width, one line per
 width; an estimate saved before mirrors were listed prices as it did, one
 mirror per vanity."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import pytest
 

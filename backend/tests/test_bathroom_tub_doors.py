@@ -5,8 +5,8 @@ curtain. It is detached and reset or replaced as the person chose: a
 framed set per set (by its grade when new), a frameless one by its SF and
 never under the glazier's minimum."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import pytest
 

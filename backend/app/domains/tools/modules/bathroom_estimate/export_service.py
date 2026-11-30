@@ -604,7 +604,12 @@ class BathroomExportService:
         from reportlab.lib.styles import ParagraphStyle
         from reportlab.lib.units import inch
         from reportlab.platypus import (
-            KeepInFrame, KeepTogether, Paragraph, Spacer, Table, TableStyle,
+            KeepInFrame,
+            KeepTogether,
+            Paragraph,
+            Spacer,
+            Table,
+            TableStyle,
         )
 
         usable_w = kit.usable_w
@@ -624,6 +629,7 @@ class BathroomExportService:
         if sketch_image_base64:
             try:
                 import base64
+
                 from reportlab.platypus import Image
                 img_data = base64.b64decode(sketch_image_base64)
                 img_stream = io.BytesIO(img_data)
@@ -1003,8 +1009,13 @@ class BathroomExportService:
         from reportlab.lib.styles import ParagraphStyle
         from reportlab.lib.units import inch
         from reportlab.platypus import (
-            HRFlowable, KeepTogether, Paragraph, SimpleDocTemplate, Spacer,
-            Table, TableStyle,
+            HRFlowable,
+            KeepTogether,
+            Paragraph,
+            SimpleDocTemplate,
+            Spacer,
+            Table,
+            TableStyle,
         )
 
         members = [m for m in group.get("members") or [] if m.get("kind") in ("restore", "option")]

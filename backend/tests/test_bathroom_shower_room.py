@@ -7,8 +7,8 @@ its front, tiled on the inside and round the opening (the jambs, and the head
 when the tile goes above it). The sync sends the opening's size; the shower's
 tile, its tear-out and its door are priced from it."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -68,7 +68,9 @@ def test_tile_that_stops_below_the_head_tiles_the_jambs_only():
 def test_its_old_tile_comes_out_with_it():
     plain = calculate_estimate(estimate())
     room = calculate_estimate(estimate({"front_opening_in": 24, "front_opening_height_in": 80}))
-    demo = lambda r: next(li for li in r["line_items"] if li["phase"] == 1 and li["description"].startswith(("Demo", "Tile")))
+    def demo(r):
+        return next(li for li in r["line_items"] if li["phase"] == 1 and li["description"].startswith(("Demo", "Tile")))
+
     assert demo(room)["total"] > demo(plain)["total"]
 
 
@@ -103,7 +105,9 @@ def test_a_shower_room_with_three_tiled_walls_leaves_its_front_alone():
 def test_an_untiled_front_comes_out_as_no_tile():
     plain = calculate_estimate(estimate())
     untiled = calculate_estimate(estimate({**ROOM, "front_tiled": False}))
-    demo = lambda r: next(li for li in r["line_items"] if li["phase"] == 1 and li["description"].startswith(("Demo", "Tile")))
+    def demo(r):
+        return next(li for li in r["line_items"] if li["phase"] == 1 and li["description"].startswith(("Demo", "Tile")))
+
     assert demo(untiled)["total"] == demo(plain)["total"]
 
 
@@ -114,7 +118,9 @@ def test_a_shower_room_saved_before_the_choice_keeps_its_tiled_front():
 
 
 def test_a_tiled_front_is_backed_and_waterproofed_too():
-    durock = lambda spec: lines_of(estimate(spec))["Cement board (Durock) - wet area"]["quantity"]
+    def durock(spec):
+        return lines_of(estimate(spec))["Cement board (Durock) - wet area"]["quantity"]
+
     walls_and_floor = (36 + 2 * 36) * 84 / 144 + 36 * 36 / 144
     assert durock({**ROOM, "front_tiled": False}) == pytest.approx(walls_and_floor, abs=0.01)
     front = (36 - 24) * 84 / 144 + (2 * 80 + 24) * OPENING_RETURN_IN / 144
@@ -122,7 +128,9 @@ def test_a_tiled_front_is_backed_and_waterproofed_too():
 
 
 def test_a_border_row_runs_along_a_tiled_front_too():
-    border = lambda spec: next(li for d, li in lines_of(estimate({**ROOM, "deco_border_rows": 1, **spec})).items()
-                               if d.startswith("Decorative tile border"))["quantity"]
+    def border(spec):
+        return next(li for d, li in lines_of(estimate({**ROOM, "deco_border_rows": 1, **spec})).items()
+                    if d.startswith("Decorative tile border"))["quantity"]
+
     assert border({"front_tiled": False}) == pytest.approx((36 + 2 * 36) / 12, abs=0.05)
     assert border({"front_tiled": True}) == pytest.approx((36 + 2 * 36 + 12) / 12, abs=0.05)

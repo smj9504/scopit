@@ -6,8 +6,8 @@ board and waterproofing. It's a line of its own from Xactimate's PLM SWRB (a
 36" x 36" base, its drain and install), a bigger base's material by its area.
 The walls stay tiled. A curbless shower's floor is always tile."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import pytest
 

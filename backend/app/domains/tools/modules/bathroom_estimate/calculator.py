@@ -7,55 +7,49 @@ import logging
 import re
 from typing import Any, Dict, List, Optional
 
+from app.domains.unit_prices.tables import in_active_book
+
 from .cabinets import CABINET_TYPES, cabinet_groups
+from .job_share import bathroom_type_label, elsewhere_line
 from .layout_changes import layout_change_line_items
 from .lights import LIGHT_TYPES, light_groups
-from .job_share import bathroom_type_label, elsewhere_line
 from .mirrors import mirror_count, mirror_groups, price_by_width
 from .niches import NICHE_TYPES, niche_groups
-from .shower_base import base_line as shower_base_line
-from .shower_base import floor_pan as shower_floor_pan
-from .vanities import cabinet_price as vanity_cabinet_price
-from .vanities import cabinet_width_in as vanity_cabinet_width_in
-from .vanities import inches as fmt_inches
-from .vanities import knee_space_in as vanity_knee_space_in
-from .vanities import width_in as vanity_width_in
 from .niches import edge_lf as niche_edge_lf
 from .niches import size_factor as niche_size_factor
 from .niches import size_label as niche_size_label
-from .selections import Picks
-from app.domains.unit_prices.tables import in_active_book
-
 from .pricing import (
-    get_permit_info,
     ACCESSORY_FINISH_MULTIPLIER,
     ACCESSORY_GRADE_MULTIPLIER,
     ACCESSORY_PRICES,
     BASEBOARD_PRICES,
     BATHTUB_EXTRAS,
-    TILE_BASEBOARD_PRICES,
-    QUARTER_ROUND_PRICES,
     BATHTUB_INSTALL,
     BATHTUB_PRICES,
+    CUSTOM_TILE_SHOWER_TYPES,
+    DECORATIVE_TILE,
     DEMO_RATES,
-    FLAT_PRICES,
-    ELECTRICAL_RATES,
-    HIDDEN_COSTS,
-    MIRROR_PRICES,
-    TUB_FAUCET_PRICES,
-    MOISTURE_RESISTANT_PAINT_MULT,
+    DETACH_RESET_COSTS,
     DOOR_CASING_LF_DEFAULT,
     DOOR_CASING_LF_DOUBLE_DEFAULT,
     DOOR_TRIM,
-    PAINT_GRADE_MULTIPLIER,
-    PAINT_PREP,
-    PAINT_RATES,
-    PLUMBING_RATES,
+    ELECTRICAL_RATES,
+    FAUCET_PRICES,
+    FLAT_PRICES,
+    HIDDEN_COSTS,
+    MIRROR_PRICES,
+    MOISTURE_RESISTANT_PAINT_MULT,
     NEO_ANGLE_BASE_PRICES,
     NEO_ANGLE_DOOR_INSTALL,
     NEO_ANGLE_DOOR_PRICES,
     NEO_ANGLE_KIT_PRICES,
     NEO_ANGLE_WALL_SURROUND_PRICES,
+    PAINT_GRADE_MULTIPLIER,
+    PAINT_PREP,
+    PAINT_RATES,
+    PLUMBING_RATES,
+    PUNCH_LIST_BASIS,
+    QUARTER_ROUND_PRICES,
     SHOWER_CUSTOM_EXTRAS,
     SHOWER_DOOR_INSTALL,
     SHOWER_DOOR_PRICES,
@@ -63,22 +57,17 @@ from .pricing import (
     SHOWER_PAN_COSTS,
     SHOWER_VALVE_PRICES,
     SHOWERHEAD_PRICES,
+    SINK_INSTALL,
+    SINK_PRICES,
     SUBSTRATE_RATES,
+    TILE_BASEBOARD_PRICES,
     TILE_EXTRAS,
     TILE_LABOR_RATES,
     TILE_MATERIAL_RATES,
-    WALL_NICHE_PRICES,
-    get_tile_complexity_multiplier,
-    get_tile_waste,
-    CUSTOM_TILE_SHOWER_TYPES,
-    is_curbless,
-    get_curbless_floor_cost,
-    apply_material_handling,
     TOILET_EXTRAS,
     TOILET_PRICES,
     TRIM_GRADE_MULTIPLIER,
-    DETACH_RESET_COSTS,
-    DECORATIVE_TILE,
+    TUB_FAUCET_PRICES,
     TUB_GLASS_DOOR_GRADES,
     TUB_GLASS_DOOR_LOOKS,
     TUB_GLASS_DOORS,
@@ -86,16 +75,27 @@ from .pricing import (
     VANITY_EXTRAS,
     VANITY_PRICES,
     VANITY_TOP_PRICES,
-    SINK_PRICES,
-    SINK_INSTALL,
-    FAUCET_PRICES,
+    WALL_NICHE_PRICES,
+    apply_material_handling,
+    get_curbless_floor_cost,
     get_labor_multiplier,
-    get_material_tax_loading,
     get_material_share,
-    PUNCH_LIST_BASIS,
+    get_material_tax_loading,
+    get_permit_info,
     get_punch_list_cost,
     get_punch_list_note,
+    get_tile_complexity_multiplier,
+    get_tile_waste,
+    is_curbless,
 )
+from .selections import Picks
+from .shower_base import base_line as shower_base_line
+from .shower_base import floor_pan as shower_floor_pan
+from .vanities import cabinet_price as vanity_cabinet_price
+from .vanities import cabinet_width_in as vanity_cabinet_width_in
+from .vanities import inches as fmt_inches
+from .vanities import knee_space_in as vanity_knee_space_in
+from .vanities import width_in as vanity_width_in
 
 logger = logging.getLogger(__name__)
 
@@ -266,7 +266,6 @@ def calculate_estimate(estimate, layout_changes=None, job=None) -> Dict[str, Any
     # Supports multiple sources: "shower,bathtub" or single "shower"
     _wd_raw = getattr(estimate, 'water_damage_source', None) or ""
     wd_sources = [s.strip() for s in _wd_raw.split(",") if s.strip()]
-    wd_source = _wd_raw  # keep original for display
     plumber_fixed_shower = "shower" in wd_sources
     plumber_fixed_tub = "bathtub" in wd_sources
     plumber_fixed_vanity = "vanity" in wd_sources

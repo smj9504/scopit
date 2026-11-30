@@ -9,8 +9,8 @@ into the field. They are lines of their own on top of the surface's field
 tile: a tub surround or shower walls take border rows (each all the way
 around), walls and floor the border's LF; inserts are counted."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import pytest
 

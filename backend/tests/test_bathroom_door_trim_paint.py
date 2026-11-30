@@ -6,8 +6,8 @@ the default; paint; none). The sketch gives the doors and their casing's LF.
 Every paint line in a bathroom is moisture-resistant bath paint, the premium
 on top of the chosen grade (mid when none was chosen), and says so."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import pytest
 

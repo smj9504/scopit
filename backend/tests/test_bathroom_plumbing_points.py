@@ -3,8 +3,8 @@ sketch; an option that moves them where the fixture stays (a tub's drain end
 swapped, a shower valve on another wall) is priced for it. Unset, they're
 where the sketch always drew them, so old sketches price as before."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import pytest
 

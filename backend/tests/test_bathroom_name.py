@@ -7,8 +7,8 @@ type keeps its name ("Master Bathroom") and its label on description lines
 PDF, the estimate's notes. (MJ's rebuild estimate, which also shows it,
 isn't in Scopit.)"""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import main  # noqa: E402,F401
