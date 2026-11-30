@@ -68,3 +68,14 @@ Caution: the MIA consumer pages on public adjusters give a contract-cancellation
 | Safety after water damage | [Ready.gov: Floods](https://www.ready.gov/floods) |
 
 Not confirmed (keep off the site): no current Triple-I page directly answers "does a claim raise my premium?"; NAIC has no standalone public adjuster consumer page; the DISB "Public Insurance Adjusters" page returned 403 to automated checks.
+
+## Guide review, 2026-11-30
+
+The final text of the four guides was written from sources opened that day. Each guide's `sources` list has only pages that were read. The pages below changed or need a check:
+
+- **Blocked automated checks (403), so not re-read:** the Virginia SCC pages (including the license lookup) and the `insurance.maryland.gov` pages, including Bulletin 26-11. The guides don't cite them in `sources`. They still link to the SCC and MIA consumer hubs for help, and to the SCC license lookup. Open those three links in a browser before launch.
+- **Statutes replace blocked pages:** Virginia loss reporting now cites § 38.2-2105. Maryland contract cancellation now cites Ins. § 10-411(h), which says 10 business days.
+- **DISB's 2017 public adjuster tips (PDF) are no longer cited.** They say fees are usually 10 to 15%, but D.C. Code § 31-1631.08(e) limits the fee to 10% of the total recovery. Don't cite the PDF for fees.
+- **C.L.U.E. look-back:** the CFPB says up to seven years. Triple-I's loss history page says five. The premium guide uses the CFPB figure and no longer cites the Triple-I page.
+- **Claims and premiums:** NAIC's *A Consumer's Guide to Home Insurance* (2022), "Filing a claim," says claim frequency and type often affect the premium and renewal. The premium guide uses it as its main source.
+- **Virginia 2026 changes:** §§ 38.2-1845.12 to -1845.14 were amended by 2026 c. 142. The guide uses the Code as shown on 2026-11-30. Questions for the attorney are in the front matter of the two guides with `attorneyReview: pending`.
