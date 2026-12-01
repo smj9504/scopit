@@ -6,6 +6,7 @@ dek: A vanity is several parts, and a leak rarely damages all of them the same w
 shortAnswer: Check the cabinet, top, sink and faucet separately, then look at the wall and floor around them. Replace the cabinet when its structure is swollen, crumbling, separating or no longer solid. Consider a repair when the damage is limited, the cabinet is dry and solid, and the repair will hold up and look right. If the vanity is undamaged and only has to come out for other work, price a detach and reset. Before replacing the top, check whether it can come off and go back on safely. Support each choice with photos, moisture readings and a short note.
 cardSummary: How to check each part, choose repair, reset or replace, and write the lines.
 breadcrumbName: Vanity repair or replace
+topic: bathrooms
 published: 2026-12-07
 updated: 2026-12-07
 cta: See the Bathroom Estimator -> /bathroom-estimate

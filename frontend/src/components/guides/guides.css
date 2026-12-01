@@ -1,0 +1,150 @@
+/**
+ * Scopit guides (/guides and /guides/:slug), on top of components/site/site.css.
+ * Uses the landing page's parts: its hero split and raised panel, the tool
+ * table's card and icon tiles for the list of guides, and its tray for images.
+ *
+ * scripts/prerender-seo.mjs links this sheet from the prerendered guide pages,
+ * so they are styled before any JavaScript runs.
+ */
+
+/* Raised white panel beside a hero, like the landing page's tool launcher */
+.gd-panel {
+  flex: 1 1 460px; background: #ffffff; border: 1px solid var(--lp-line); border-radius: 16px; overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.10), 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+.gd-meta { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px; line-height: 1.5; color: var(--lp-muted); }
+
+/* Index: the newest guide, with its first sections */
+.gd-newest__body { padding: clamp(22px, 2.6vw, 32px) clamp(20px, 2.6vw, 32px) 12px; display: flex; flex-direction: column; gap: 12px; }
+.gd-newest h2 { font-size: clamp(22px, 2.2vw, 27px); line-height: 1.2; font-weight: 800; letter-spacing: -0.025em; }
+.gd-newest h2 a, .gd-newest li a { transition: color .15s ease; }
+.gd-newest h2 a:hover, .gd-newest li a:hover { color: var(--lp-accent-ink); }
+.gd-newest__body > p { font-size: 16px; line-height: 1.6; color: var(--lp-text-2); text-wrap: pretty; }
+.gd-newest ol { list-style: none; margin: 4px 0 0; padding: 0; counter-reset: section; border-top: 1px solid var(--lp-line-soft); }
+.gd-newest li { border-bottom: 1px solid var(--lp-line-soft); counter-increment: section; }
+.gd-newest li:last-child { border-bottom: 0; }
+.gd-newest li a { display: flex; gap: 12px; align-items: baseline; padding: 11px 0; font-size: 15px; line-height: 1.45; color: var(--lp-text); }
+.gd-newest li a::before { content: counter(section); flex: 0 0 14px; font-size: 12px; font-weight: 600; color: var(--lp-muted); font-variant-numeric: tabular-nums; }
+.gd-newest__foot {
+  padding: 16px clamp(20px, 2.6vw, 32px); background: var(--lp-bg-soft); border-top: 1px solid var(--lp-line-soft);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px;
+}
+
+/* List of guides: one card, a row per guide */
+.gd-more { padding: clamp(64px, 9vw, 104px) 0; background: var(--lp-bg-soft); }
+.gd-more .lp-container { display: flex; flex-direction: column; gap: 40px; }
+.gd-more__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 24px; }
+.gd-list { list-style: none; margin: 0; padding: 0; background: #ffffff; border: 1px solid var(--lp-line); border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04); }
+.gd-list > li + li { border-top: 1px solid var(--lp-line); }
+.gd-row {
+  position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr) 200px; column-gap: 24px; align-items: start;
+  padding: 28px clamp(20px, 3vw, 36px); transition: background-color .15s ease;
+}
+.gd-row:hover { background: var(--lp-bg-soft); }
+.gd-row__icon { width: 48px; height: 48px; border-radius: 12px; background: var(--lp-accent-soft); color: var(--lp-accent-ink); display: inline-flex; align-items: center; justify-content: center; }
+.gd-row__text { display: flex; flex-direction: column; gap: 8px; max-width: 680px; }
+.gd-row h3 { font-size: 20px; line-height: 1.3; font-weight: 700; letter-spacing: -0.015em; }
+.gd-row h3 a { transition: color .15s ease; }
+.gd-row:hover h3 a { color: var(--lp-accent-ink); }
+/* The whole row is the link's target */
+.gd-row h3 a::after { content: ''; position: absolute; inset: 0; }
+.lp .gd-row h3 a:focus-visible { outline: none; }
+.gd-row h3 a:focus-visible::after { outline: 2px solid var(--lp-accent); outline-offset: -4px; border-radius: 14px; }
+.gd-row__text p { font-size: 16px; line-height: 1.6; color: var(--lp-text-2); text-wrap: pretty; }
+.gd-row__meta { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; font-size: 14px; line-height: 1.5; color: var(--lp-muted); }
+.gd-row__meta b { font-weight: 600; color: var(--lp-ink); }
+
+/* Article hero: the question on the left, its short answer on the right */
+.gd-hero { padding: clamp(20px, 2.5vw, 32px) 0 clamp(48px, 6vw, 80px); border-bottom: 1px solid var(--lp-line-soft); }
+.gd-crumbs { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: center; margin-bottom: clamp(16px, 3vw, 40px); font-size: 14px; color: var(--lp-muted); }
+.gd-crumbs a { padding: 8px 0; transition: color .15s ease; }
+.gd-crumbs a:hover { color: var(--lp-ink); }
+.gd-hero__split { align-items: flex-start; }
+.gd-hero__copy { flex: 1 1 460px; display: flex; flex-direction: column; gap: 20px; }
+.gd-hero h1 { font-size: clamp(32px, 3.9vw, 50px); line-height: 1.1; font-weight: 800; letter-spacing: -0.035em; }
+.gd-hero__dek { font-size: clamp(17px, 1.4vw, 19px); line-height: 1.6; color: var(--lp-text-2); max-width: 540px; text-wrap: pretty; }
+.gd-answer { padding: clamp(22px, 2.6vw, 32px); display: flex; flex-direction: column; gap: 12px; }
+.gd-answer h2 { font-size: 20px; line-height: 1.3; font-weight: 800; letter-spacing: -0.02em; }
+.gd-answer p { font-size: 17px; line-height: 1.65; color: var(--lp-text); text-wrap: pretty; }
+
+/* Article body, with the table of contents beside it */
+.gd-body { padding: clamp(40px, 5.5vw, 72px) 0 clamp(64px, 8vw, 96px); }
+.gd-body > .lp-container { display: grid; grid-template-columns: minmax(0, 760px) 264px; justify-content: space-between; column-gap: 56px; align-items: start; }
+.gd-body__text { grid-column: 1; grid-row: 1; min-width: 0; }
+.gd-toc { grid-column: 2; grid-row: 1; position: sticky; top: 100px; max-height: calc(100vh - 132px); overflow-y: auto; }
+.gd-toc h2 { font-size: 15px; line-height: 1.4; font-weight: 700; padding-bottom: 8px; }
+.gd-toc ol { list-style: none; margin: 0; padding: 0; counter-reset: section; }
+.gd-toc li { counter-increment: section; }
+.gd-toc a { display: flex; gap: 10px; align-items: baseline; padding: 8px 0; font-size: 14px; line-height: 1.4; color: var(--lp-text-2); transition: color .15s ease; }
+.gd-toc a::before { content: counter(section); flex: 0 0 16px; font-size: 12px; font-weight: 600; color: var(--lp-muted); font-variant-numeric: tabular-nums; transition: color .15s ease; }
+.gd-toc a:hover { color: var(--lp-ink); }
+.gd-toc a[aria-current], .gd-toc a[aria-current]::before { color: var(--lp-accent-ink); }
+.gd-disclaimer { max-width: 680px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--lp-line); line-height: 1.6; }
+
+/* Article text: HTML rendered from the guide's Markdown by
+   scripts/vite-plugin-guides.mjs. Text keeps a readable width; images and
+   tables use the whole column. */
+.guide-prose { font-size: 17px; line-height: 1.7; color: var(--lp-text); text-wrap: pretty; }
+.guide-prose > * { max-width: 680px; }
+.guide-prose > figure, .guide-prose > .guide-table { max-width: none; }
+.guide-prose h2 {
+  font-size: clamp(25px, 2.5vw, 31px); line-height: 1.2; font-weight: 800; letter-spacing: -0.025em; color: var(--lp-ink);
+  margin: 64px 0 16px; scroll-margin-top: 100px;
+}
+.guide-prose > :first-child { margin-top: 0; }
+.guide-prose h3 {
+  font-size: 20px; line-height: 1.35; font-weight: 700; letter-spacing: -0.015em; color: var(--lp-ink);
+  margin: 36px 0 8px; scroll-margin-top: 100px;
+}
+.guide-prose p { margin: 0 0 18px; }
+.guide-prose ul, .guide-prose ol { margin: 0 0 18px; padding-left: 22px; }
+.guide-prose li { margin-bottom: 10px; padding-left: 4px; }
+.guide-prose li::marker { color: var(--lp-muted); }
+.guide-prose strong { color: var(--lp-ink); font-weight: 600; }
+.guide-prose a { color: var(--lp-accent-ink); text-decoration: underline; text-underline-offset: 4px; transition: color .15s ease; }
+.guide-prose a:hover { color: var(--lp-ink); }
+
+.guide-prose figure { margin: 32px 0 36px; padding: 24px; background: var(--lp-bg-soft); border: 1px solid var(--lp-line); border-radius: 18px; }
+.guide-prose img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #ffffff; border: 1px solid var(--lp-line); border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); }
+.guide-prose figcaption { max-width: 640px; margin-top: 16px; font-size: 14px; line-height: 1.55; color: var(--lp-text-2); }
+
+.guide-table { margin: 28px 0 36px; overflow-x: auto; background: #ffffff; border: 1px solid var(--lp-line); border-radius: 14px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04); }
+.guide-table table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+.guide-table th { padding: 14px 16px; text-align: left; font-weight: 600; color: var(--lp-ink); background: var(--lp-bg-soft); white-space: nowrap; }
+.guide-table td { min-width: 100px; padding: 14px 16px; vertical-align: top; border-top: 1px solid var(--lp-line); }
+.guide-table td:first-child { min-width: 136px; color: var(--lp-ink); font-weight: 600; }
+.guide-table td:nth-child(2) { min-width: 240px; }
+
+/* Questions are ruled off like the landing page's FAQ */
+.guide-prose #frequently-asked-questions ~ h3 { margin: 4px 0 6px; padding-top: 20px; border-top: 1px solid var(--lp-line); font-size: 18px; scroll-margin-top: 84px; }
+
+@media (max-width: 1080px) {
+  .gd-body > .lp-container { display: flex; flex-direction: column; align-items: stretch; gap: 48px; }
+  .gd-toc { position: static; max-height: none; padding: 20px 24px; background: var(--lp-bg-soft); border: 1px solid var(--lp-line); border-radius: 16px; }
+  .gd-toc ol { columns: 2; column-gap: 32px; }
+  .gd-toc li { break-inside: avoid; }
+  /* Nothing to follow along with once the list has scrolled away */
+  .gd-toc a[aria-current] { color: var(--lp-text-2); }
+  .gd-toc a[aria-current]::before { color: var(--lp-muted); }
+  .gd-body__text { width: 100%; max-width: 760px; }
+}
+
+@media (max-width: 860px) {
+  .gd-row { grid-template-columns: 48px minmax(0, 1fr); row-gap: 14px; column-gap: 20px; }
+  .gd-row__meta { grid-column: 2; flex-direction: row; flex-wrap: wrap; gap: 4px 16px; padding-top: 0; }
+}
+
+@media (max-width: 520px) {
+  .gd-toc { padding: 16px 18px; }
+  .gd-toc ol { columns: 1; }
+  .gd-toc a { padding: 10px 0; font-size: 15px; }
+  .gd-row { grid-template-columns: 40px minmax(0, 1fr); column-gap: 14px; padding: 22px 18px; }
+  .gd-row__icon { width: 40px; height: 40px; border-radius: 10px; }
+  .gd-row__icon svg { width: 20px; height: 20px; }
+  .gd-row h3 { font-size: 18px; }
+  .gd-row__text p { font-size: 15px; }
+  .guide-prose h2 { margin-top: 52px; }
+  .guide-prose figure { padding: 14px; border-radius: 14px; }
+  .guide-prose img { border-radius: 8px; }
+  .guide-table th, .guide-table td { padding: 12px 14px; }
+}

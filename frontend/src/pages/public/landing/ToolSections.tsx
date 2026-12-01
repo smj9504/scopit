@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { SearchIcon } from './icons';
+import { SearchIcon } from '@/components/site/icons';
 import KitchenPlan from './KitchenPlan';
 import BathPlan from './BathPlan';
 

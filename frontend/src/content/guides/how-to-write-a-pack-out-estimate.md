@@ -6,6 +6,7 @@ dek: A pack-out estimate prices moving a home’s contents out of the way of the
 shortAnswer: Write it room by room. For each room, list what has to be packed, count the boxes and packing materials, and estimate the crew hours to pack, inventory and load. Then add the move, storage for as long as the repair will take, and the pack-back: unloading, unpacking, setting furniture and hauling away the packing debris. Give every line a quantity, a unit and a unit price, attach the photos, and keep the pack-out separate from the repair estimate and from contents cleaning.
 cardSummary: Room-by-room counts, the line items from packing to pack-back, and what adjusters check.
 breadcrumbName: Pack-out estimate for insurance
+topic: packing
 published: 2026-11-26
 updated: 2026-11-26
 cta: Try the live demo -> /demo/packing

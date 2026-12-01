@@ -9,7 +9,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { GUIDES, GUIDE_LOADERS } from 'virtual:guides';
-import GuideLayout from '@/components/GuideLayout';
+import GuideLayout from '@/components/guides/GuideLayout';
 import NotFoundPage from '@/pages/public/NotFoundPage';
 
 const GuidePage: React.FC = () => {
@@ -29,12 +29,13 @@ const GuidePage: React.FC = () => {
   }, [meta]);
 
   // Opening a guide from another page starts at the top; an anchor link
-  // (#section) scrolls to its heading once the body is in.
+  // (#section) scrolls to its heading once the body is in. Both jump at once:
+  // the site's smooth scrolling would run through the whole article.
   useEffect(() => {
     if (!html) return;
     const id = decodeURIComponent(window.location.hash.slice(1));
-    if (id) document.getElementById(id)?.scrollIntoView();
-    else window.scrollTo(0, 0);
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
+    else window.scrollTo({ top: 0, behavior: 'instant' });
   }, [html]);
 
   if (!meta) return <NotFoundPage />;

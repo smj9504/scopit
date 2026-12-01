@@ -1,5 +1,5 @@
 /**
- * Stroke icons used across the landing page. One stroke width and cap style so
+ * Stroke icons used across the public site (landing page and guides). One stroke width and cap style so
  * every glyph reads as part of the same set.
  */
 import React from 'react';
@@ -55,6 +55,16 @@ export const BathtubIcon: React.FC<IconProps> = (p) => (
     <path d="M7 19l-1 2" />
     <path d="M17 19l1 2" />
     <path d="M6 12V6a2 2 0 0 1 3.5-1.3" />
+  </Svg>
+);
+
+/** A document with line items, for guides about writing estimates. */
+export const EstimateIcon: React.FC<IconProps> = (p) => (
+  <Svg {...p}>
+    <path d="M6 3h9l4 4v14H6z" />
+    <path d="M15 3v4h4" />
+    <path d="M9.5 12h6" />
+    <path d="M9.5 16h6" />
   </Svg>
 );
 

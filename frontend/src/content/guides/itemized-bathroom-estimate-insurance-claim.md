@@ -6,6 +6,7 @@ dek: A bathroom packs many trades into a small room, which is why a one-line bat
 shortAnswer: List the work in the order it happens: demo, rough-in, waterproofing, tile, fixtures, paint and trim, and punch list. Give every line a quantity, a unit and a price, measured from a floor plan of the room so tile, drywall and paint quantities can be checked. Mark which surfaces are damaged, show which fixtures are only detached and reset rather than replaced, and price any upgrade the homeowner wants as a separate option.
 cardSummary: Seven phases from demo to punch list, detach-and-reset lines, and how to keep upgrades separate.
 breadcrumbName: Itemized bathroom estimate
+topic: bathrooms
 published: 2026-11-26
 updated: 2026-11-26
 cta: See the Bathroom Estimator -> /bathroom-estimate

@@ -201,6 +201,13 @@ and nothing else is edited by hand:
   crawlers don't run JS) and adds the guides to `dist/sitemap.xml` and
   `dist/llms.txt`. Don't add guide URLs to `public/sitemap.xml` or
   `public/llms.txt` by hand.
+- Optional `topic` (`packing`, `cabinets`, `bathrooms` or `estimates`, the
+  default) picks the guide's icon and label in the guide lists.
+- The pages share the landing page's header, footer, call-to-action band and
+  `site.css` (`frontend/src/components/site/`); their own parts are in
+  `frontend/src/components/guides/`. The prerender links each page's CSS by
+  looking up its `modules` (`EXTRA_PRERENDER_ROUTES` in `entrySeo.tsx`) in
+  Vite's build manifest, so a guide is styled before any JS runs.
 - Front matter is validated at build (required keys, title ≤ 60, description
   ≤ 160, dates `YYYY-MM-DD`); a bad guide stops the build with its file name.
   `draft: true` keeps a guide off the site.

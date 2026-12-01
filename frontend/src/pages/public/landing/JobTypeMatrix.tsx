@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   BoxIcon, CabinetIcon, BathtubIcon, HouseIcon, SearchIcon, PenIcon, DropletIcon, RoofIcon, TruckIcon, CheckIcon,
-} from './icons';
+} from '@/components/site/icons';
 
 const JOB_TYPES = [
   { long: 'Interior restoration', short: 'Interior', Icon: DropletIcon },

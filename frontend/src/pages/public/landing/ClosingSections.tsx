@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { CheckIcon } from './icons';
+import CtaBand from '@/components/site/CtaBand';
+import { CheckIcon } from '@/components/site/icons';
 import { BETA_END_LABEL, FAQS, PROOF_STATS, TESTIMONIALS } from './content';
 
 export const ProofSection: React.FC = () => {
@@ -62,44 +63,8 @@ export const FaqSection: React.FC = () => (
 );
 
 export const FinalCta: React.FC = () => (
-  <section className="lp-final">
-    <div className="lp-container">
-      <h2>Start with the tool you need today.</h2>
-      <Link to="/register" className="lp-btn lp-btn--lg lp-btn--light">Get started free</Link>
-    </div>
-  </section>
-);
-
-export const LandingFooter: React.FC = () => (
-  <footer className="lp-footer">
-    <div className="lp-container">
-      <div className="lp-footer__cols">
-        <div className="lp-footer__brand"><span className="lp-logo" style={{ fontSize: 20 }}>Scopit</span></div>
-        <nav aria-label="Tools">
-          <b>Tools</b>
-          <a href="#packing">Packing &amp; Moving</a>
-          <a href="#cabinets">Cabinet Estimator</a>
-          <a href="#bathrooms">Bathroom Estimator</a>
-          <a href="#roof">Roof Analyzer</a>
-          <a href="#items">Item Recommender</a>
-          <a href="#esign">PDF &amp; E-Sign</a>
-        </nav>
-        <nav aria-label="Guides">
-          <b>Guides</b>
-          <Link to="/guides">Estimating guides</Link>
-          <Link to="/packing-calculator">Packing calculator</Link>
-          <Link to="/pack-out-estimate">Pack-out estimate</Link>
-          <Link to="/insurance-packing-estimate">Insurance packing estimate</Link>
-          <Link to="/packing-report">Packing report</Link>
-        </nav>
-        <nav aria-label="Company">
-          <b>Company</b>
-          <Link to="/privacy">Privacy</Link>
-          <Link to="/terms">Terms</Link>
-          <a href="mailto:hello@scopit.work">hello@scopit.work</a>
-        </nav>
-      </div>
-      <p className="lp-footer__copy">© 2026 Scopit</p>
-    </div>
-  </footer>
+  <CtaBand
+    heading="Start with the tool you need today."
+    primary={{ label: 'Get started free', to: '/register' }}
+  />
 );

@@ -14,6 +14,7 @@ declare module 'virtual:guides' {
     id: string;
     label: string;
   }
+  export type GuideTopic = 'packing' | 'cabinets' | 'bathrooms' | 'estimates';
   export interface GuideMeta {
     slug: string;
     /** `/guides/<slug>` */
@@ -25,6 +26,7 @@ declare module 'virtual:guides' {
     shortAnswer: string;
     cardSummary: string;
     breadcrumbName: string;
+    topic: GuideTopic;
     /** YYYY-MM-DD */
     published: string;
     updated: string;

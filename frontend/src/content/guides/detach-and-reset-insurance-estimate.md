@@ -6,6 +6,7 @@ dek: Detach and reset lines are small, but a repair estimate is full of them, an
 shortAnswer: Detach and reset (D&R) means taking off an item that is not damaged so the work behind or under it can be done, then putting the same item back. It is priced as the labor to remove and reinstall it, plus any small parts that can’t be reused, not as a new item. Use it when the item is undamaged and comes off intact; write replace when the item itself is damaged or can’t be removed without breaking. Name each item, in the room where it sits, and say what work it clears.
 cardSummary: What D&R means, when to use it instead of replace, and the items it usually covers room by room.
 breadcrumbName: Detach and reset
+topic: estimates
 published: 2026-11-26
 updated: 2026-11-26
 cta: See the Cabinet Estimator -> /kitchen-cabinet-estimate

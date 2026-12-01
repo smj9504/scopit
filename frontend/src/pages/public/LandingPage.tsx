@@ -5,12 +5,14 @@
  */
 import React, { useRef } from 'react';
 import { usePageSEO } from '@/hooks/usePageSEO';
-import LandingHeader from './landing/LandingHeader';
+import { useArrivalScroll } from '@/hooks/useArrivalScroll';
+import SiteHeader from '@/components/site/SiteHeader';
+import SiteFooter from '@/components/site/SiteFooter';
 import HeroSection from './landing/HeroSection';
 import JobTypeMatrix from './landing/JobTypeMatrix';
 import ToolSections from './landing/ToolSections';
 import EstimatesSection from './landing/EstimatesSection';
-import { ProofSection, PricingSection, FaqSection, FinalCta, LandingFooter } from './landing/ClosingSections';
+import { ProofSection, PricingSection, FaqSection, FinalCta } from './landing/ClosingSections';
 import { useLandingMotion } from './landing/useLandingMotion';
 import './landing/landing.css';
 
@@ -25,10 +27,11 @@ const LandingPage: React.FC = () => {
   });
 
   useLandingMotion(rootRef);
+  useArrivalScroll();
 
   return (
     <div id="top" className="lp" ref={rootRef}>
-      <LandingHeader />
+      <SiteHeader />
       <main>
         <HeroSection />
         <JobTypeMatrix />
@@ -39,7 +42,7 @@ const LandingPage: React.FC = () => {
         <FaqSection />
         <FinalCta />
       </main>
-      <LandingFooter />
+      <SiteFooter />
     </div>
   );
 };

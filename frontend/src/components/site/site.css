@@ -1,0 +1,121 @@
+/**
+ * Scopit public site base: tokens, buttons, header, closing call to action and
+ * footer, shared by the landing page and the guides.
+ * Scoped under .lp so nothing leaks into the app shell. Each page adds its own
+ * sheet on top (landing.css, guides.css).
+ */
+.lp {
+  --lp-ink: #111827;
+  --lp-ink-hover: #1f2937;
+  --lp-text: #374151;
+  --lp-text-2: #4b5563;
+  --lp-muted: #6b7280;
+  --lp-line: #e5e7eb;
+  --lp-line-soft: #f3f4f6;
+  --lp-line-strong: #d1d5db;
+  --lp-dash: #9ca3af;
+  --lp-bg: #ffffff;
+  --lp-bg-soft: #f9fafb;
+  --lp-accent: #2563eb;
+  --lp-accent-ink: #1d4ed8;
+  --lp-accent-soft: #eff6ff;
+  --lp-success: #047857;
+  --lp-success-soft: #ecfdf5;
+  --lp-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --lp-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  background: var(--lp-bg);
+  color: var(--lp-ink);
+  font-family: var(--lp-body);
+  /* Ant Design's base text, set here too so the prerendered page doesn't shift when React mounts */
+  font-size: 14px;
+  line-height: calc(22 / 14);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+/* :where() keeps these element resets at class-level specificity so component classes win */
+.lp :where(h1, h2, h3) { font-family: var(--lp-heading); margin: 0; text-wrap: balance; }
+.lp :where(p) { margin: 0; }
+.lp :where(a) { color: inherit; text-decoration: none; }
+.lp ::selection { background: #dbeafe; color: var(--lp-ink); }
+.lp a:focus-visible, .lp button:focus-visible { outline: 2px solid var(--lp-accent); outline-offset: 3px; border-radius: 6px; }
+.lp section[id] { scroll-margin-top: 84px; }
+
+.lp-container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.lp-split { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(28px, 5vw, 56px); }
+.lp-split--reverse { flex-direction: row-reverse; }
+.lp-split > * { min-width: 0; }
+
+/* Buttons and links */
+.lp-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 10px; font-weight: 600; font-size: 15px; padding: 14px 22px;
+  background: var(--lp-ink); color: #ffffff; border: 0; cursor: pointer;
+  transition: background-color .15s ease;
+}
+.lp-btn:hover { background: var(--lp-ink-hover); color: #ffffff; }
+.lp-btn--lg { font-size: 16px; padding: 16px 26px; }
+.lp-btn--sm { font-size: 14px; padding: 12px 18px; border-radius: 8px; }
+.lp-btn--light { background: #ffffff; color: var(--lp-ink); }
+.lp-btn--light:hover { background: var(--lp-line); color: var(--lp-ink); }
+.lp-link { font-weight: 600; color: var(--lp-text); text-decoration: underline; text-underline-offset: 4px; transition: color .15s ease; }
+.lp-link:hover { color: var(--lp-ink); }
+.lp-link--light, .lp-link--light:hover { color: #ffffff; }
+
+/* Header */
+.lp-header { position: sticky; top: 0; z-index: 20; background: #ffffff; border-bottom: 1px solid var(--lp-line); }
+.lp-header__bar { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.lp-logo { font-family: var(--lp-heading); font-weight: 800; font-size: 22px; letter-spacing: -0.03em; }
+.lp-nav { display: flex; align-items: center; gap: 4px; }
+.lp-nav a { padding: 12px 14px; font-size: 14px; font-weight: 500; color: var(--lp-text-2); transition: color .15s ease; }
+.lp-nav a:hover, .lp-nav a.is-current { color: var(--lp-ink); }
+.lp-nav a.is-current { font-weight: 600; }
+.lp-header__actions { display: flex; align-items: center; gap: 8px; }
+.lp-header__login { padding: 12px 14px; font-size: 14px; font-weight: 600; }
+.lp-menu-btn {
+  display: none; width: 44px; height: 44px; align-items: center; justify-content: center;
+  border: 1px solid var(--lp-line-strong); border-radius: 8px; background: #ffffff; color: var(--lp-ink); cursor: pointer;
+}
+.lp-mobile-nav { border-top: 1px solid var(--lp-line); padding: 8px 24px 16px; display: flex; flex-direction: column; }
+.lp-mobile-nav a { padding: 14px 0; font-size: 16px; font-weight: 600; border-bottom: 1px solid var(--lp-line-soft); }
+.lp-mobile-nav a:last-child { border-bottom: 0; }
+.lp-mobile-nav a.is-current { color: var(--lp-accent-ink); }
+
+/* Hero */
+.lp-hero { padding: clamp(48px, 7vw, 88px) 0 clamp(64px, 8vw, 96px); border-bottom: 1px solid var(--lp-line-soft); }
+.lp-hero__copy { flex: 1 1 420px; display: flex; flex-direction: column; gap: 24px; }
+.lp-hero h1 { font-size: clamp(38px, 5vw, 60px); line-height: 1.05; font-weight: 800; letter-spacing: -0.035em; }
+.lp-hero__sub { font-size: 19px; line-height: 1.55; color: var(--lp-text-2); max-width: 480px; text-wrap: pretty; }
+.lp-hero__ctas { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+
+/* Section headings */
+.lp-h2 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.15; font-weight: 800; letter-spacing: -0.03em; }
+
+.lp-note { font-size: 14px; color: var(--lp-muted); }
+
+/* Call-to-action band + footer */
+.lp-final { padding: clamp(72px, 10vw, 112px) 0; background: var(--lp-ink); color: #ffffff; }
+.lp-final .lp-container { max-width: 760px; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
+.lp-final h2 { font-size: clamp(30px, 4vw, 46px); line-height: 1.1; font-weight: 800; letter-spacing: -0.035em; color: #ffffff; }
+.lp-final__body { font-size: 17px; line-height: 1.6; color: #d1d5db; max-width: 560px; text-wrap: pretty; }
+.lp-final__ctas { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px; }
+.lp-footer { padding: 56px 0 36px; border-top: 1px solid var(--lp-line); }
+.lp-footer .lp-container { display: flex; flex-direction: column; gap: 40px; }
+.lp-footer__cols { display: flex; flex-wrap: wrap; gap: 40px; }
+.lp-footer__brand { flex: 2 1 220px; }
+.lp-footer nav { flex: 1 1 160px; display: flex; flex-direction: column; font-size: 14px; }
+.lp-footer nav b { font-weight: 600; font-size: 13px; padding-bottom: 6px; }
+.lp-footer nav a { color: var(--lp-text-2); padding: 8px 0; transition: color .15s ease; }
+.lp-footer nav a:hover { color: var(--lp-ink); }
+.lp-footer__copy { font-size: 13px; color: var(--lp-muted); }
+
+.lp-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+@media (max-width: 860px) {
+  .lp-nav, .lp-header__login { display: none; }
+  .lp-menu-btn { display: inline-flex; }
+}
+
+@media (max-width: 520px) {
+  .lp-header__actions .lp-btn--sm { padding: 10px 14px; }
+}

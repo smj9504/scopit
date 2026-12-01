@@ -6,6 +6,7 @@ dek: “Please send an itemized estimate” usually means the reviewer can’t c
 shortAnswer: An adjuster has to compare your price with the damage, the photos and their own estimate, and a single number gives them nothing to compare. An itemized estimate lists each piece of work on its own line with a quantity, a unit and a unit price, grouped by room. The reviewer can check each line, and a question about one line doesn’t have to hold up the whole estimate. To itemize a lump sum, go back to your scope and measurements, list the work in the order it happens, and price each line. Don’t split the total into made-up amounts.
 cardSummary: What a reviewer checks on each line, and how to break one price into lines, with a worked example.
 breadcrumbName: Why adjusters want itemized estimates
+topic: estimates
 published: 2026-12-02
 updated: 2026-12-02
 cta: See the Bathroom Estimator -> /bathroom-estimate

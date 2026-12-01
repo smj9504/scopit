@@ -6,6 +6,7 @@ dek: Storage is the part of a pack-out that keeps growing while the repair runs.
 shortAnswer: Price storage as the unit or units the packed contents need, times the months the repair is expected to take, plus a setup charge for each unit. Size the space from the packed contents, not from the size of the house, and round up to a unit size the facility actually rents. Write the number of months on the estimate as an assumption, say why climate control is needed if you price it, and keep the move to and from storage on its own lines.
 cardSummary: Sizing the unit, the months, setup and climate control, and writing the storage lines.
 breadcrumbName: Pack-out storage
+topic: packing
 published: 2026-11-26
 updated: 2026-11-26
 cta: Try the live demo -> /demo/packing

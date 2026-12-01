@@ -6,6 +6,7 @@ dek: Replacing water-damaged base cabinets touches the countertop, the sink, the
 shortAnswer: Sketch the kitchen with every cabinet’s size and position, then price the work in the order it happens: protection and tear-out; detach and reset of the countertop, sink and appliances; the new cabinets; then countertop, backsplash, plumbing, trim, permit and debris. Mark which cabinets are damaged and which only come out to reach the damage, document why undamaged cabinets must be replaced if they can’t be matched, and price any upgrade as a separate option.
 cardSummary: Sketching the kitchen, tear-out and detach-and-reset lines, matching, and pricing upgrades separately.
 breadcrumbName: Kitchen cabinet claim estimate
+topic: cabinets
 published: 2026-11-26
 updated: 2026-11-26
 cta: See the Cabinet Estimator -> /kitchen-cabinet-estimate

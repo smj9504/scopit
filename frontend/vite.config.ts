@@ -113,6 +113,9 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
+    // Read by scripts/prerender-seo.mjs to link each prerendered page's CSS,
+    // and deleted by it, so it isn't deployed.
+    manifest: true,
     // Source maps would publish the full app source (admin pages included)
     // next to the bundle; nothing uploads them to an error tracker.
     sourcemap: false,

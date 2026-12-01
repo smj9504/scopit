@@ -7,7 +7,7 @@
 //
 // This writes a per-route copy of the shell with the real meta baked in,
 // so routes listed here get correct signals before any JS runs.
-import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -16,6 +16,37 @@ const distDir = join(__dirname, '..', 'dist');
 const template = readFileSync(join(distDir, 'index.html'), 'utf-8');
 
 const SITE_URL = 'https://www.scopit.work';
+
+// Vite's build manifest (build.manifest in vite.config.ts): which CSS and JS
+// files each source module became. It lists every module in the app, so it is
+// removed here instead of being deployed.
+const manifestDir = join(distDir, '.vite');
+const manifest = JSON.parse(readFileSync(join(manifestDir, 'manifest.json'), 'utf-8'));
+rmSync(manifestDir, { recursive: true });
+
+// Pages are lazy chunks, so the shell doesn't link their CSS. These tags link
+// it (and preload the JS), so a prerendered body is styled before any JS runs.
+// A chunk's imports come before the chunk, so a page's own rules win.
+function assetTags(modules) {
+  const css = new Set();
+  const js = new Set();
+  const seen = new Set();
+  const visit = (key) => {
+    if (seen.has(key)) return;
+    seen.add(key);
+    const chunk = manifest[key];
+    if (!chunk) throw new Error(`[prerender-seo] not in the build manifest: ${key}`);
+    if (chunk.isEntry) return; // the shell links the entry itself
+    (chunk.imports ?? []).forEach(visit);
+    (chunk.css ?? []).forEach((f) => css.add(f));
+    js.add(chunk.file);
+  };
+  modules.forEach(visit);
+  return [
+    ...[...css].map((f) => `<link rel="stylesheet" crossorigin href="/${f}">`),
+    ...[...js].map((f) => `<link rel="modulepreload" crossorigin href="/${f}">`),
+  ].join('\n    ');
+}
 
 // Load the build-time SSR bundle (vite.config.ssr.ts -> dist-ssr/entrySeo.js).
 // It renders the body of the pure content pages to static HTML so crawlers see
@@ -175,6 +206,9 @@ for (const route of [...routes, ...extraRoutes]) {
       /<div id="root"><\/div>/,
       `<div id="root">${rendered.appHtml}</div>`,
     );
+    if (route.modules) {
+      html = html.replace('</head>', `  ${assetTags(route.modules)}\n  </head>`);
+    }
     if (rendered.jsonLd) {
       html = html.replace('</head>', `${rendered.jsonLd}\n  </head>`);
     }
@@ -222,14 +256,8 @@ try {
   console.warn('[prerender-seo] render failed for /:', err?.message ?? err);
 }
 if (landing) {
-  // LandingPage is a lazy chunk, so its CSS isn't linked from the shell. Link
-  // it (and preload the JS) so the baked body is styled before any JS runs.
-  const assets = readdirSync(join(distDir, 'assets'));
-  const landingCss = assets.filter((f) => /^LandingPage-.*\.css$/.test(f));
-  const landingJs = assets.filter((f) => /^LandingPage-.*\.js$/.test(f));
   const guard =
-    landingCss.map((f) => `<link rel="stylesheet" crossorigin href="/assets/${f}">\n    `).join('') +
-    landingJs.map((f) => `<link rel="modulepreload" crossorigin href="/assets/${f}">\n    `).join('') +
+    `${assetTags(['src/pages/public/LandingPage.tsx'])}\n    ` +
     `<script>if(location.pathname!=='/')document.documentElement.setAttribute('data-spa-route','')</script>\n` +
     `    <style>[data-spa-route] [data-prerendered]{display:none}</style>\n  `;
   let html = template.replace('</head>', `${guard}</head>`);

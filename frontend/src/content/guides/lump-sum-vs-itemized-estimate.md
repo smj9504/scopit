@@ -6,6 +6,7 @@ dek: A lump sum is quick to write. An itemized estimate is easier to check and t
 shortAnswer: Use a lump sum for small, clear jobs the customer pays for directly, when one price is all they need to decide. Use an itemized estimate when someone else has to check the price, as on an insurance claim, or when hidden damage could change the work. A lump sum is faster to write but hard to check or adjust. An itemized estimate takes more measuring, but each quantity and price can be checked, and a change can be priced by the line. You can also itemize the job and still agree on one fixed price.
 cardSummary: What each format costs you, which one fits each kind of job, and how to itemize faster.
 breadcrumbName: Lump-sum vs itemized
+topic: estimates
 published: 2026-12-04
 updated: 2026-12-04
 cta: See the Cabinet Estimator -> /kitchen-cabinet-estimate

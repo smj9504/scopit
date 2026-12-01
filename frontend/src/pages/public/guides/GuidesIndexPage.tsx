@@ -3,22 +3,53 @@
  * Route: /guides  (public, indexable, prerendered with body)
  *
  * Lists every published Markdown guide in src/content/guides/, newest first,
- * so a new .md file shows up here (and in the crawlable HTML) on the next build.
+ * so a new .md file shows up here (and in the crawlable HTML) on the next
+ * build. The newest one gets the panel beside the hero, where the landing page
+ * shows the product.
  */
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { colors, fonts, borderRadius } from '@/styles/theme';
-import { useIsMobile } from '@/hooks/useIsMobile';
+import { GUIDES, type GuideMeta } from 'virtual:guides';
+import { useArrivalScroll } from '@/hooks/useArrivalScroll';
 import { Seo } from '@/components/Seo';
-import { GuideSiteFooter, GuideSiteHeader, formatGuideDate } from '@/components/GuideLayout';
-import { GUIDES } from 'virtual:guides';
+import SiteHeader from '@/components/site/SiteHeader';
+import SiteFooter from '@/components/site/SiteFooter';
+import CtaBand from '@/components/site/CtaBand';
+import HeadingText from '@/components/site/HeadingText';
+import GuideDate from '@/components/guides/GuideDate';
+import GuideList from '@/components/guides/GuideList';
 import { GUIDES_INDEX } from '@/content/guides/guidesIndex';
+import '@/components/guides/guides.css';
 
 const ORIGIN = 'https://www.scopit.work';
+const NEWEST_SECTIONS = 4;
+
+const NewestGuide: React.FC<{ guide: GuideMeta }> = ({ guide }) => (
+  <article className="gd-panel gd-newest">
+    <div className="gd-newest__body">
+      <h2><Link to={guide.path}><HeadingText text={guide.h1} /></Link></h2>
+      <p>{guide.dek}</p>
+      <ol>
+        {guide.toc.slice(0, NEWEST_SECTIONS).map((s) => (
+          <li key={s.id}><Link to={`${guide.path}#${s.id}`}>{s.label}</Link></li>
+        ))}
+      </ol>
+    </div>
+    <div className="gd-newest__foot">
+      <p className="gd-meta">
+        <GuideDate iso={guide.updated} />
+        <span>{guide.readingMinutes} min read</span>
+      </p>
+      <Link to={guide.path} className="lp-btn lp-btn--sm">Read the guide</Link>
+    </div>
+  </article>
+);
 
 const GuidesIndexPage: React.FC = () => {
-  const isMobile = useIsMobile();
+  const [newest, ...rest] = GUIDES;
+
+  useArrivalScroll();
 
   const breadcrumbLd = {
     '@context': 'https://schema.org',
@@ -41,67 +72,43 @@ const GuidesIndexPage: React.FC = () => {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: colors.bgLight, fontFamily: fonts.body }}>
+    <div className="lp">
       <Seo title={GUIDES_INDEX.title} description={GUIDES_INDEX.description} path={GUIDES_INDEX.path} />
       <Helmet>
         <script type="application/ld+json">{JSON.stringify(breadcrumbLd)}</script>
         <script type="application/ld+json">{JSON.stringify(itemListLd)}</script>
       </Helmet>
 
-      <GuideSiteHeader />
+      <SiteHeader />
 
-      <main style={{ maxWidth: 820, margin: '0 auto', padding: isMobile ? '40px 20px 56px' : '64px 24px 80px' }}>
-        <h1
-          style={{
-            fontFamily: fonts.heading,
-            fontSize: isMobile ? 30 : 42,
-            fontWeight: 800,
-            lineHeight: 1.15,
-            color: colors.textPrimary,
-            margin: '0 0 14px',
-          }}
-        >
-          {GUIDES_INDEX.h1}
-        </h1>
-        <p
-          style={{
-            fontSize: isMobile ? 17 : 19,
-            lineHeight: 1.6,
-            color: colors.textSecondary,
-            margin: '0 0 36px',
-            maxWidth: 640,
-          }}
-        >
-          {GUIDES_INDEX.subhead}
-        </p>
+      <main>
+        <section className="lp-hero">
+          <div className="lp-container lp-split">
+            <div className="lp-hero__copy">
+              <h1>{GUIDES_INDEX.h1}</h1>
+              <p className="lp-hero__sub">{GUIDES_INDEX.subhead}</p>
+            </div>
+            {newest && <NewestGuide guide={newest} />}
+          </div>
+        </section>
 
-        <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 16 }}>
-          {GUIDES.map((g) => (
-            <li key={g.slug}>
-              <article
-                style={{
-                  background: colors.bgWhite,
-                  border: `1px solid ${colors.border}`,
-                  borderRadius: borderRadius.lg,
-                  padding: isMobile ? 22 : 28,
-                }}
-              >
-                <h2 style={{ fontFamily: fonts.heading, fontSize: isMobile ? 20 : 22, fontWeight: 700, lineHeight: 1.3, margin: '0 0 8px' }}>
-                  <Link to={g.path} style={{ color: colors.textPrimary, textDecoration: 'none' }}>
-                    {g.h1}
-                  </Link>
-                </h2>
-                <p style={{ fontSize: 16, lineHeight: 1.65, color: colors.textSecondary, margin: '0 0 12px' }}>{g.dek}</p>
-                <p style={{ fontSize: 14, color: colors.textMuted, margin: 0 }}>
-                  Updated <time dateTime={g.updated}>{formatGuideDate(g.updated)}</time> · {g.readingMinutes} min read
-                </p>
-              </article>
-            </li>
-          ))}
-        </ul>
+        {rest.length > 0 && (
+          <section className="gd-more" aria-labelledby="more-guides">
+            <div className="lp-container">
+              <h2 id="more-guides" className="lp-h2">More guides</h2>
+              <GuideList guides={rest} summary="dek" />
+            </div>
+          </section>
+        )}
+
+        <CtaBand
+          heading="Start with the tool you need today."
+          primary={{ label: 'Get started free', to: '/register' }}
+          secondary={{ label: 'Try the packing demo', to: '/demo/packing' }}
+        />
       </main>
 
-      <GuideSiteFooter />
+      <SiteFooter />
     </div>
   );
 };

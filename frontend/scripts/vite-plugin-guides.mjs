@@ -37,6 +37,9 @@ const REQUIRED = [
   'breadcrumbName', 'published', 'cta', 'ctaHeading', 'ctaBody',
 ];
 const LIMITS = { title: 60, description: 160 };
+// Optional `topic`: the icon and label a guide gets in the lists (GuideList.tsx).
+const TOPICS = ['packing', 'cabinets', 'bathrooms', 'estimates'];
+const DEFAULT_TOPIC = 'estimates';
 
 const norm = (p) => p.replace(/\\/g, '/');
 
@@ -127,6 +130,10 @@ function renderGuide(file, src, publicDir) {
     if (data[k] && !/^\d{4}-\d{2}-\d{2}$/.test(data[k])) throw new Error(`[guides] ${file}: "${k}" must be YYYY-MM-DD`);
   }
 
+  if (data.topic && !TOPICS.includes(data.topic)) {
+    throw new Error(`[guides] ${file}: "topic" must be one of ${TOPICS.join(', ')}, got: ${data.topic}`);
+  }
+
   const toc = [];
   const usedIds = new Set();
   const marked = new Marked({ gfm: true });
@@ -161,9 +168,11 @@ function renderGuide(file, src, publicDir) {
   });
 
   // A paragraph holding only an image renders as a <figure>, not <p><figure>.
+  // Tables get a wrapper that scrolls sideways on a phone.
   const html = marked
     .parse(body)
-    .replace(/<p>(<figure>[\s\S]*?<\/figure>)<\/p>/g, '$1');
+    .replace(/<p>(<figure>[\s\S]*?<\/figure>)<\/p>/g, '$1')
+    .replace(/<table>[\s\S]*?<\/table>/g, '<div class="guide-table">$&</div>');
 
   // FAQ: ### questions under "## Frequently asked questions", answer = text until the next heading.
   const faqs = [];
@@ -187,6 +196,7 @@ function renderGuide(file, src, publicDir) {
     shortAnswer: data.shortAnswer,
     cardSummary: data.cardSummary,
     breadcrumbName: data.breadcrumbName,
+    topic: data.topic || DEFAULT_TOPIC,
     published: data.published,
     // A guide written ahead of its publish date shows the publish date, not the writing date.
     updated: data.updated && data.updated > data.published ? data.updated : data.published,

@@ -23,6 +23,9 @@ shortAnswer: The direct answer.
 # cardSummary: one line for the /guides list and llms.txt
 cardSummary: What the guide covers, in one line.
 breadcrumbName: Short name
+# topic: the icon and label in the guide lists: packing, cabinets, bathrooms or estimates.
+# Optional; estimates (writing estimates in general) if left out.
+topic: estimates
 # published: the day it goes live. A future date schedules it: commit and push,
 # and it appears that morning (US Eastern) on its own. The dev server shows it early.
 published: 2026-12-01
