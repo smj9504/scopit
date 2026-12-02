@@ -79,7 +79,7 @@ Guides, notes, and legal pages are Markdown with typed front matter (see `src/co
 
 | Field | Meaning |
 | --- | --- |
-| `status` | `placeholder`, `draft`, or `published`. Visitors only ever see `published` entries. Anything else gets no page, no list entry, and no share image, and Markdown links to it become plain text until it is published. Never show draft or "not final" wording on a page. |
+| `status` | `placeholder`, `draft`, or `published`. Visitors only ever see `published` entries. Anything else gets no page, no list entry, and no share image, Markdown links to it become plain text, and its URL redirects to the section page (`_redirects`, written by `postbuild`) until it is published. Never show draft or "not final" wording on a page. |
 | `lastReviewed` | Shown on the page and in lists. Update it whenever you re-check the page and its sources. |
 | `sources` | At least one per guide. `https` URLs only. |
 | `stateRules` | Every state deadline or rule goes here, each with `sourceUrl` and `lastReviewed`. Only rows with `verified: true` are shown; with none, the table is left out. |
