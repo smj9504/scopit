@@ -11,6 +11,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { STATE_CODES, LOSS_TYPE_CODES } from './shared/constants';
 import { directoryLoader } from './directory/loader';
+import { FIGURES } from './components/figures/names';
 
 const stateCode = z.enum(STATE_CODES as [string, ...string[]]);
 const lossType = z.enum(LOSS_TYPE_CODES as [string, ...string[]]);
@@ -68,7 +69,9 @@ const guides = defineCollection({
     order: z.number().int(),
     /** Set to serve the guide outside /guides/, e.g. "/what-is-a-public-adjuster/". */
     permalink: z.string().regex(/^\/[a-z0-9-/]+\/$/).optional(),
-    /** Real job-site photo. Leave unset to show the neutral placeholder. */
+    /** Drawing that explains the guide. Update it when the text it repeats changes. */
+    figure: z.enum(FIGURES).optional(),
+    /** Real job-site photo, shown instead of the drawing. */
     photo: photo.optional(),
     stateRules: z.array(stateRule).default([]),
   }),

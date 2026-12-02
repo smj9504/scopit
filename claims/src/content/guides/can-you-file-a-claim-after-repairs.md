@@ -12,6 +12,7 @@ status: draft
 attorneyReview: pending
 order: 3
 related: [before-you-repair-water-damage-checklist, will-a-claim-raise-your-premium, what-is-a-public-adjuster]
+figure: repair-timeline
 faq:
   - question: I already threw away the damaged materials. Can I still file?
     answer: You can still ask your insurer. Tell it what was thrown away, when, and why. Gather what you still have, such as photos, invoices, and the names of people who saw the damage. The missing materials may make it harder to show what happened, and the insurer will look at your policy and your records.

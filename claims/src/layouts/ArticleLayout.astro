@@ -1,13 +1,15 @@
 ---
 /**
  * Article template for homeowner guides and adjuster notes:
- * summary at top, table of contents, photo slot, body, state rules (guides),
+ * summary at top, table of contents, photo or drawing, body, state rules (guides),
  * FAQ (only real Q&A), sources, last-reviewed date, disclaimer, related list.
  */
 import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
 import PhotoSlot from '../components/PhotoSlot.astro';
+import GuideFigure from '../components/figures/GuideFigure.astro';
+import type { FigureName } from '../components/figures/names';
 import StatusBanner from '../components/StatusBanner.astro';
 import Toc from '../components/article/Toc.astro';
 import Sources from '../components/article/Sources.astro';
@@ -49,6 +51,8 @@ interface Props {
   related: RowItem[];
   relatedTitle: string;
   photo?: { src: string; alt: string };
+  /** Drawing shown when there is no photo. */
+  figure?: FigureName;
   /** True if the body mentions public adjusters or the directory. */
   mentionsDirectory?: boolean;
 }
@@ -74,6 +78,7 @@ const {
   related,
   relatedTitle,
   photo,
+  figure,
   mentionsDirectory = false,
 } = Astro.props;
 
@@ -143,7 +148,13 @@ const extraToc = [
           <p>{summary}</p>
         </section>
 
-        <PhotoSlot src={photo?.src} alt={photo?.alt} ratio="16 / 9" class="article__photo" />
+        {
+          (photo || figure) && (
+            <div class="article__figure">
+              {photo ? <PhotoSlot src={photo.src} alt={photo.alt} ratio="16 / 9" /> : figure && <GuideFigure name={figure} />}
+            </div>
+          )
+        }
 
         <div class="prose">
           <slot />
@@ -208,7 +219,7 @@ const extraToc = [
     font-size: 1.2rem;
     line-height: 1.55;
   }
-  .article__main :global(.article__photo) {
+  .article__figure {
     margin-bottom: var(--space-4);
   }
   .article__tail {

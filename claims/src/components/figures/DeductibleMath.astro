@@ -1,0 +1,113 @@
+---
+/**
+ * The two made-up examples from will-a-claim-raise-your-premium.md, drawn to
+ * one scale. Keep the numbers the same as the table in the guide, which is
+ * also this chart's table view.
+ */
+import Figure from './Figure.astro';
+
+const DEDUCTIBLE = 2500;
+const examples = [
+  { name: 'Example A', cost: 3000 },
+  { name: 'Example B', cost: 18000 },
+];
+const max = Math.max(...examples.map((e) => e.cost));
+const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
+const width = (n: number) => `width: ${((n / max) * 100).toFixed(2)}%`;
+---
+
+<Figure
+  title="What is left after the deductible"
+  note="Made-up numbers. They assume every cost is covered and that no limits or depreciation apply."
+>
+  <div class="panel">
+    <ul class="legend">
+      <li><span class="swatch swatch--deductible" aria-hidden="true"></span>Deductible, {usd(DEDUCTIBLE)} in both</li>
+      <li><span class="swatch swatch--left" aria-hidden="true"></span>Left after the deductible</li>
+    </ul>
+    {
+      examples.map((e) => (
+        <div class="example">
+          <p class="example__text">
+            <span>
+              {e.name}: {usd(e.cost)} covered
+            </span>
+            <strong>{usd(e.cost - DEDUCTIBLE)} left</strong>
+          </p>
+          <div class="bar" aria-hidden="true">
+            <span class="bar__deductible" style={width(DEDUCTIBLE)} />
+            <span class="bar__left" style={width(e.cost - DEDUCTIBLE)} />
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</Figure>
+
+<style>
+  .panel {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border-radius: var(--radius);
+    background: var(--raised);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .swatch {
+    flex: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 3px;
+  }
+  .swatch--deductible,
+  .bar__deductible {
+    background: #8f877d;
+  }
+  .swatch--left,
+  .bar__left {
+    background: #3d75d8;
+  }
+  .example__text {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
+    margin: 0 0 0.5rem;
+  }
+  .example__text strong {
+    font-weight: 500;
+  }
+  .bar {
+    display: flex;
+    height: 24px;
+  }
+  .bar__left {
+    border-left: 2px solid var(--raised);
+    border-radius: 0 4px 4px 0;
+  }
+  @media (max-width: 480px) {
+    .panel {
+      padding: var(--space-2);
+    }
+  }
+  @media (forced-colors: active) {
+    .swatch,
+    .bar span {
+      forced-color-adjust: none;
+    }
+  }
+</style>

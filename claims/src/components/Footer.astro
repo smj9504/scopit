@@ -21,43 +21,46 @@ const year = new Date().getFullYear();
         <a class="btn" href={href('/find-an-adjuster/')}>Find an adjuster</a>
       </div>
     </section>
-    <div class="site-footer__cols">
-      <nav aria-label="For homeowners">
-        <p class="label">For homeowners</p>
-        <ul>
-          <li><a href={href('/')}>Home</a></li>
-          <li><a href={href('/guides/')}>Guides</a></li>
-          <li><a href={href('/what-is-a-public-adjuster/')}>What is a public adjuster?</a></li>
-          <li><a href={href('/find-an-adjuster/')}>Find an adjuster</a></li>
-          {SITE.communityUrl && <li><a href={SITE.communityUrl}>Community</a></li>}
-        </ul>
-      </nav>
-      <nav aria-label="For adjusters">
-        <p class="label">For adjusters</p>
-        <ul>
-          <li><a href={href('/for-adjusters/')}>Estimating notes</a></li>
-          <li><a href={href('/for-adjusters/apply/')}>Apply to be listed</a></li>
-          <li><a href={href('/listing-terms/')}>PA Listing Terms</a></li>
-        </ul>
-      </nav>
-      <nav aria-label="About this site">
-        <p class="label">This site</p>
-        <ul>
-          <li><a href={href('/about/')}>About and verification</a></li>
-          <li><a href={href('/contact/')}>Contact</a></li>
-          <li><a href={href('/disclaimer/')}>Disclaimer</a></li>
-          <li><a href={href('/privacy/')}>Privacy</a></li>
-          <li><a href={href('/terms/')}>Terms</a></li>
-        </ul>
-      </nav>
+    <div class="site-footer__body">
+      <div class="site-footer__cols">
+        <nav aria-label="For homeowners">
+          <p class="label">For homeowners</p>
+          <ul>
+            <li><a href={href('/')}>Home</a></li>
+            <li><a href={href('/guides/')}>Guides</a></li>
+            <li><a href={href('/what-is-a-public-adjuster/')}>What is a public adjuster?</a></li>
+            <li><a href={href('/find-an-adjuster/')}>Find an adjuster</a></li>
+            {SITE.communityUrl && <li><a href={SITE.communityUrl}>Community</a></li>}
+          </ul>
+        </nav>
+        <nav aria-label="For adjusters">
+          <p class="label">For adjusters</p>
+          <ul>
+            <li><a href={href('/for-adjusters/')}>Estimating notes</a></li>
+            <li><a href={href('/for-adjusters/apply/')}>Apply to be listed</a></li>
+            <li><a href={href('/listing-terms/')}>PA Listing Terms</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="About this site">
+          <p class="label">This site</p>
+          <ul>
+            <li><a href={href('/about/')}>About and verification</a></li>
+            <li><a href={href('/contact/')}>Contact</a></li>
+            <li><a href={href('/disclaimer/')}>Disclaimer</a></li>
+            <li><a href={href('/privacy/')}>Privacy</a></li>
+            <li><a href={href('/terms/')}>Terms</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="site-footer__notes">
+        <p class="disclosure site-footer__disclosure">{DISCLOSURE}</p>
+        <p class="site-footer__legal">{GENERAL_DISCLAIMER}</p>
+      </div>
     </div>
-    <div class="site-footer__notes">
-      <p class="disclosure site-footer__disclosure">{DISCLOSURE}</p>
-      <p class="site-footer__legal">{GENERAL_DISCLAIMER}</p>
+    <div class="site-footer__base">
+      <p>© {year} Scopit · <a href={SITE.publisherUrl}>scopit.work</a></p>
+      <p>Covers Virginia, Maryland, and the District of Columbia.</p>
     </div>
-    <p class="site-footer__base">
-      © {year} Scopit · <a href={SITE.publisherUrl}>scopit.work</a> · Covers Virginia, Maryland, and the District of Columbia.
-    </p>
   </div>
 </footer>
 
@@ -119,14 +122,26 @@ const year = new Date().getFullYear();
     bottom: -4px;
     right: -4px;
   }
+  /* Links on the left, notes on the right, so the row fills the frame edge to edge. */
+  .site-footer__body {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
   .site-footer__cols {
     display: grid;
     gap: var(--space-3);
-    padding: var(--space-4) var(--space-4) var(--space-3);
   }
   @media (min-width: 720px) {
     .site-footer__cols {
-      grid-template-columns: repeat(3, minmax(0, 16rem));
+      grid-template-columns: repeat(3, auto);
+      justify-content: space-between;
+    }
+  }
+  @media (min-width: 1120px) {
+    .site-footer__body {
+      grid-template-columns: minmax(0, 1fr) 22rem;
+      gap: var(--space-5);
     }
   }
   .site-footer .label {
@@ -153,7 +168,7 @@ const year = new Date().getFullYear();
   .site-footer__notes {
     display: grid;
     gap: 0.75rem;
-    padding: 0 var(--space-4) var(--space-4);
+    align-content: start;
   }
   .site-footer__disclosure {
     max-width: 48rem;
@@ -166,11 +181,17 @@ const year = new Date().getFullYear();
     margin: 0;
   }
   .site-footer__base {
-    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem var(--space-3);
     padding: 1rem var(--space-4);
     border-top: 1px solid var(--rail);
     color: var(--muted);
     font-size: 0.875rem;
+  }
+  .site-footer__base p {
+    margin: 0;
   }
   .site-footer__base a {
     color: var(--muted);
@@ -186,8 +207,7 @@ const year = new Date().getFullYear();
       display: none;
     }
     .invite,
-    .site-footer__cols,
-    .site-footer__notes,
+    .site-footer__body,
     .site-footer__base {
       padding-inline: var(--gutter);
     }

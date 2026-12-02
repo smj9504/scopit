@@ -1,0 +1,19 @@
+---
+/** Picks a guide's drawing by name. Each one only restates what its guide says. */
+import type { FigureName } from './names';
+import PhotoMap from './PhotoMap.astro';
+import DeductibleMath from './DeductibleMath.astro';
+import RepairTimeline from './RepairTimeline.astro';
+import WhoWorksForWhom from './WhoWorksForWhom.astro';
+
+interface Props {
+  name: FigureName;
+}
+
+const { name } = Astro.props;
+---
+
+{name === 'photo-map' && <PhotoMap />}
+{name === 'deductible-math' && <DeductibleMath />}
+{name === 'repair-timeline' && <RepairTimeline />}
+{name === 'who-works-for-whom' && <WhoWorksForWhom />}

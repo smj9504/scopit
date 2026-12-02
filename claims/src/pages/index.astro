@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PhotoSlot from '../components/PhotoSlot.astro';
+import PhotoMap from '../components/figures/PhotoMap.astro';
 import Checklist from '../components/Checklist.astro';
 import RowList from '../components/RowList.astro';
 import Disclosure from '../components/Disclosure.astro';
@@ -41,7 +41,7 @@ const guideItems = guides.map((g) => ({
         </div>
         <p class="hero__note mono">Free to read · No sign-up · General information, not legal advice</p>
       </div>
-      <PhotoSlot ratio="4 / 3" priority class="hero__photo" />
+      <PhotoMap />
     </div>
   </section>
 

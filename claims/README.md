@@ -85,7 +85,8 @@ Guides, notes, and legal pages are Markdown with typed front matter (see `src/co
 | `stateRules` | Every state deadline or rule goes here, each with `sourceUrl` and `lastReviewed`. Rows with `verified: false` show "Pending review" instead of the rule text. |
 | `attorneyReview` | `pending` shows "Needs attorney review before launch" and blocks launch. |
 | `faq` | Only real questions answered on the page. Emits FAQPage schema once the guide is published. |
-| `photo` | `{ src, alt }` for a real job-site photo. Without it a neutral placeholder is shown (`// TODO: real photo`). |
+| `figure` | Guides only: the drawing to show, one of the names in `src/components/figures/names.ts`. The drawings repeat facts from the guide, so update both together. |
+| `photo` | `{ src, alt }` for a real job-site photo. In a guide it replaces the drawing. With neither, no image is shown. |
 
 Verified official source links for VA, MD, and DC are listed in `docs/SOURCES.md`.
 

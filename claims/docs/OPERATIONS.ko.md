@@ -131,7 +131,7 @@ Pages > Settings > Variables and Secrets > Add > **Encrypt** 선택. Production�
 ## 3단계: 출시 전 콘텐츠와 법률
 
 - [ ] 가이드 4개와 노트 4개 최종 원고 → Claude에게 붙여 주면 넣고 "published"로 바꿔 드림
-- [ ] 실제 현장 사진: 홈 1장, 가이드·노트마다 1장, 각 사진 설명(alt) 한 줄. 사람이 나오는 스톡 사진은 쓰지 않음
+- [ ] (선택) 실제 현장 사진: 가이드·노트마다 1장, 각 사진 설명(alt) 한 줄. 가이드에 사진을 넣으면 설명 그림 대신 표시됨. 스톡 사진이나 AI로 만든 사진은 쓰지 않음
 - [ ] 변호사 검토:
   - 법률 문서 4개 (Privacy, Terms, Disclaimer, PA Listing Terms)
   - 주별 규칙 표 13행

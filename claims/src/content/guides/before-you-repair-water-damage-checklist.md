@@ -10,6 +10,7 @@ status: published
 attorneyReview: not-needed
 order: 1
 related: [can-you-file-a-claim-after-repairs, will-a-claim-raise-your-premium, what-is-a-public-adjuster]
+figure: photo-map
 faq:
   - question: Can I let the plumber fix the leak before I call my insurer?
     answer: Stop the water first. If it is safe, take photos before the plumber starts, and ask them to leave you the part they remove. Talk to your insurer before you approve permanent repairs, such as new drywall, flooring, or cabinets.

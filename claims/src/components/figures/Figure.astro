@@ -1,0 +1,49 @@
+---
+/** Frame for a guide's drawing: a title and one line of context, then the drawing on a cream stage. */
+interface Props {
+  title: string;
+  note: string;
+}
+
+const { title, note } = Astro.props;
+---
+
+<figure class="figure">
+  <figcaption class="figure__head">
+    <strong>{title}</strong>
+    <span>{note}</span>
+  </figcaption>
+  <slot />
+</figure>
+
+<style>
+  .figure {
+    margin: 0;
+    padding: var(--space-3);
+    border-radius: var(--radius-lg);
+    background: var(--paper);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .figure__head {
+    margin-bottom: var(--space-2);
+  }
+  .figure__head strong {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .figure__head span {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  @media (max-width: 480px) {
+    .figure {
+      padding: var(--space-2);
+    }
+  }
+</style>

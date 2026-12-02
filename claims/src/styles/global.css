@@ -2,7 +2,8 @@
  * Scopit Claims design system, shared with Scopit Community.
  * A light, quiet look: warm white canvas, black ink, light-weight headings,
  * black and white pill buttons, cream "stages" with 16px corners, 1px
- * hairlines, and color only inside small grain-textured spheres (.orb).
+ * hairlines. Color only in the brand's grain-textured sphere (.orb) and in
+ * the guides' drawings (components/figures), where it carries meaning.
  * Light mode only. No stock imagery.
  */
 
@@ -316,8 +317,8 @@ samp {
 }
 
 /* ---------- The luminous object ---------- */
-/* A grain-textured sphere: the one place color lives. Size with --orb.
-   Scopit Claims is warm; Scopit Community uses the blue one (.orb--blue). */
+/* The brand mark: a grain-textured sphere. Size with --orb. Scopit Claims is
+   warm; Scopit Community's is blue. Not for filling image slots. */
 .orb {
   --orb: 56px;
   position: relative;
@@ -348,21 +349,6 @@ samp {
   opacity: 0.6;
   pointer-events: none;
 }
-.orb--blue {
-  background:
-    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0) 30%),
-    radial-gradient(circle at 76% 74%, rgba(255, 140, 80, 0.9), rgba(255, 140, 80, 0) 44%),
-    radial-gradient(circle at 18% 78%, rgba(150, 100, 245, 0.85), rgba(150, 100, 245, 0) 50%),
-    radial-gradient(circle at 66% 28%, rgba(104, 222, 240, 0.95), rgba(104, 222, 240, 0) 54%),
-    radial-gradient(circle at 50% 55%, #3d75d8, #24489c);
-}
-.orb--mint {
-  background:
-    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 32%),
-    radial-gradient(circle at 72% 72%, rgba(40, 150, 220, 0.85), rgba(40, 150, 220, 0) 50%),
-    radial-gradient(circle at 50% 50%, #3cc68a, #1c8a64);
-}
-
 /* A cream stage that holds a demonstration or a white panel. */
 .stage {
   background: var(--paper);
@@ -482,13 +468,10 @@ samp {
   color: var(--ink-soft);
 }
 
-/* Photo slot: reserved for real job-site photos. Until one is supplied it
-   is an empty cream stage holding the sphere. */
+/* Real job-site photo */
 .photo-slot {
-  position: relative;
   border-radius: var(--radius-lg);
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0)) no-repeat center / 80% 80%,
-    var(--paper);
+  background: var(--paper);
   overflow: hidden;
   margin: 0;
 }
@@ -496,29 +479,6 @@ samp {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-/* One sphere and two satellites, sized to the slot. */
-.photo-slot__scene {
-  position: absolute;
-  inset: 0;
-  container-type: size;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6cqw;
-}
-.photo-slot__orb--lg {
-  --orb: min(42cqw, 56cqh);
-}
-.photo-slot__orb--sm {
-  --orb: min(11cqw, 15cqh);
-  align-self: flex-start;
-  margin-top: 22cqh;
-}
-.photo-slot__orb--xs {
-  --orb: min(5cqw, 7cqh);
-  align-self: flex-end;
-  margin-bottom: 26cqh;
 }
 
 /* ---------- Rows (guide and note lists) ---------- */

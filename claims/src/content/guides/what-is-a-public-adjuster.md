@@ -13,6 +13,7 @@ attorneyReview: pending
 order: 4
 permalink: /what-is-a-public-adjuster/
 related: [before-you-repair-water-damage-checklist, can-you-file-a-claim-after-repairs, will-a-claim-raise-your-premium]
+figure: who-works-for-whom
 faq:
   - question: Do I have to hire a public adjuster to file a claim?
     answer: No. Hiring one is optional. You can report a loss and work with your insurer yourself. If you are thinking about hiring one, compare the help you need with the fee you would pay.

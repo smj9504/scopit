@@ -9,7 +9,7 @@ Run `npm run launch-check` first. It catches the content and config blockers aut
 - [ ] State-rule rows written and checked; `verified: true` on each; `lastReviewed` updated
 - [ ] FAQ entries added only where the page really answers them
 - [ ] Every guide still has a summary, sources, a last-reviewed date, and the disclaimer (the template adds the disclaimer)
-- [ ] Real job-site photos added (`photo:` in front matter, and the home hero in `src/pages/index.astro`), with useful alt text. No stock people
+- [ ] Drawings (`figure:` in a guide's front matter, and the home hero) match the final text. A real job-site photo (`photo:`, with useful alt text) replaces a guide's drawing. No stock or generated photos
 - [ ] Home page, checklist, About, and Contact copy reviewed
 - [ ] Decision on the "Xactimate" note title (docs/PLAN.md, open question 1)
 

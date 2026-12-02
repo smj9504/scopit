@@ -1,0 +1,116 @@
+---
+/**
+ * The timeline and the records to add to it, from "Records that help" in
+ * can-you-file-a-claim-after-repairs.md. No deadlines here: those stay in the
+ * guide's state table, with their sources.
+ */
+import Figure from './Figure.astro';
+
+const steps = [
+  {
+    event: 'You found the damage',
+    records: 'Photos, videos, texts, and the names of people who saw it',
+    // Camera
+    icon: 'M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5z',
+  },
+  {
+    event: 'The plumber came',
+    records: 'The invoice or report, and the part that failed',
+    // Pipe elbow with a drip
+    icon: 'M3 5h3v8H3zM6 6.5h6a5.5 5.5 0 0 1 5.5 5.5v1M6 11.5h5a1 1 0 0 1 1 1v.5M10 13h9.5v3H10zM14.75 18.5v2.5',
+  },
+  {
+    event: 'Wet materials were removed',
+    records: 'Drying records, photos, and any material that is left',
+    // Water drop
+    icon: 'M12 3.5c3.5 4.2 6 7.2 6 10.5a6 6 0 0 1-12 0c0-3.3 2.5-6.3 6-10.5zM9 14.5a3 3 0 0 0 3 3',
+  },
+  {
+    event: 'Repairs started and ended',
+    records: 'Estimates, contracts, itemized invoices, and proof of payment',
+    // Itemized invoice
+    icon: 'M6 3.5h12v17l-2.4-1.6-1.8 1.6-1.8-1.6-1.8 1.6-1.8-1.6L6 20.5zM9 8h6M9 11.5h6M9 15h3',
+  },
+  {
+    event: 'You contacted your insurer',
+    records: 'The date, the person’s name, and the main points of the call',
+    // Phone
+    icon: 'M6 4h3.2l1.5 4-2 1.6a11 11 0 0 0 5.7 5.7l1.6-2 4 1.5V18a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4 6.2 2 2 0 0 1 6 4z',
+  },
+];
+---
+
+<Figure
+  title="Put your records on a timeline"
+  note="If you aren’t sure of a date, say so. Don’t wait for every record before you contact your insurer."
+>
+  <ol class="timeline">
+    {
+      steps.map((s) => (
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={s.icon} />
+          </svg>
+          <strong>{s.event}</strong>
+          <span>{s.records}</span>
+        </li>
+      ))
+    }
+  </ol>
+</Figure>
+
+<style>
+  .timeline {
+    margin: 0;
+    padding: var(--space-3);
+    list-style: none;
+    border-radius: var(--radius);
+    background: var(--raised);
+  }
+  .timeline li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    column-gap: 1rem;
+    align-items: start;
+    padding-bottom: var(--space-3);
+  }
+  .timeline li:last-child {
+    padding-bottom: 0;
+  }
+  /* The line that joins one step to the next */
+  .timeline li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 2.75rem;
+    bottom: 0;
+    left: calc(1.375rem - 1px);
+    width: 2px;
+    background: var(--edge);
+  }
+  .timeline svg {
+    grid-row: 1 / span 2;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.625rem;
+    border-radius: 50%;
+    background: var(--paper);
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .timeline strong {
+    font-weight: 500;
+  }
+  .timeline span {
+    grid-column: 2;
+    color: var(--muted);
+  }
+  @media (max-width: 480px) {
+    .timeline {
+      padding: var(--space-2);
+    }
+  }
+</style>

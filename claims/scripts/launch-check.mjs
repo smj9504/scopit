@@ -11,7 +11,7 @@
  *   - state-rule rows not yet marked verified
  *   - placeholder D1 database ids in wrangler.toml
  * Warnings:
- *   - photo slots with no real photo yet (// TODO: real photo)
+ *   - guides and notes with neither a photo nor a drawing
  *   - Cloudflare secrets that cannot be checked from the repository
  */
 import { readdir, readFile } from 'node:fs/promises';
@@ -39,8 +39,8 @@ for (const collection of ['guides', 'notes', 'legal']) {
     if (field(fm, 'attorneyReview') === 'pending') blockers.push(`${where}: needs attorney review before launch`);
     const unverifiedRules = (fm.match(/^\s+verified:\s*false\s*$/gm) ?? []).length;
     if (unverifiedRules) blockers.push(`${where}: ${unverifiedRules} state-rule row(s) not verified`);
-    if ((collection === 'guides' || collection === 'notes') && !/^photo:/m.test(fm)) {
-      warnings.push(`${where}: no real job-site photo yet (placeholder shown)`);
+    if ((collection === 'guides' || collection === 'notes') && !/^(photo|figure):/m.test(fm)) {
+      warnings.push(`${where}: no photo or drawing (no image is shown)`);
     }
   }
 }
@@ -54,8 +54,6 @@ for (const key of ['PUBLIC_TURNSTILE_SITE_KEY', 'CLAIMS_SITE', 'PUBLIC_CONTACT_E
   if (!prodVars[key]) blockers.push(`wrangler.toml [env.production.vars]: ${key} is empty`);
 }
 if (prodVars.CLAIMS_ENV !== 'production') blockers.push('wrangler.toml [env.production.vars]: CLAIMS_ENV must be "production"');
-
-warnings.push('src/pages/index.astro: home hero photo slot has no real photo yet (// TODO: real photo)');
 
 warnings.push('Cloudflare secrets cannot be checked from here: CF_D1_API_TOKEN, CF_ACCOUNT_ID (build) and the runtime secrets in docs/DEPLOY.md section 3');
 

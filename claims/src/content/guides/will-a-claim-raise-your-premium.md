@@ -10,6 +10,7 @@ status: published
 attorneyReview: not-needed
 order: 2
 related: [before-you-repair-water-damage-checklist, can-you-file-a-claim-after-repairs, what-is-a-public-adjuster]
+figure: deductible-math
 faq:
   - question: Can my premium go up even if I never file a claim?
     answer: Yes. The Insurance Information Institute says premiums can rise because of more frequent claims and higher claim costs, including regional and nationwide trends. A higher bill at renewal doesn't always mean that your own claim caused it.
