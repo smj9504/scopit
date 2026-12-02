@@ -122,6 +122,38 @@ def test_the_purchase_order_says_what_to_order(service):
     assert order["total_boxes"] == 5
 
 
+def test_the_purchase_order_keeps_different_custom_sizes_apart(service):
+    """Every custom size has the code CUSTOM; boxes that differ in type, size or
+    glass are separate lines, and only identical ones add up."""
+    boxes = [
+        CabinetBoxCreate(code="CUSTOM", cab_type="base", width_inches=31, height_inches=34.5),
+        CabinetBoxCreate(code="CUSTOM", cab_type="base", width_inches=27, height_inches=34.5),
+        CabinetBoxCreate(code="CUSTOM", cab_type="wall", width_inches=31, height_inches=30),
+        CabinetBoxCreate(code="CUSTOM", cab_type="base", width_inches=31, height_inches=34.5, qty=2),
+        CabinetBoxCreate(code="W3036", cab_type="wall", width_inches=30, height_inches=36),
+        CabinetBoxCreate(code="W3036", cab_type="wall", width_inches=30, height_inches=36, has_glass_door=True),
+        CabinetBoxCreate(code="W3036", cab_type="wall", width_inches=30, height_inches=36,
+                         has_glass_door=True, door_pattern="lattice"),
+        CabinetBoxCreate(code="W3036", cab_type="wall", width_inches=30, height_inches=36,
+                         has_glass_door=True, door_pattern="mullion"),
+    ]
+    order = service.get_purchase_order(new_job(service, boxes=boxes)["id"])
+    described = {
+        (i["code"], i["cab_type"], i["width_inches"], i["height_inches"], i["description"], i["qty"])
+        for i in order["items"]
+    }
+    assert described == {
+        ("CUSTOM", "base", 27, 34.5, 'Base Cabinet CUSTOM (27"W x 34.5"H)', 1),
+        ("CUSTOM", "base", 31, 34.5, 'Base Cabinet CUSTOM (31"W x 34.5"H)', 3),
+        ("CUSTOM", "wall", 31, 30.0, 'Wall Cabinet CUSTOM (31"W x 30.0"H)', 1),
+        ("W3036", "wall", 30, 36.0, 'Wall Cabinet W3036 (30"W x 36.0"H)', 1),
+        ("W3036", "wall", 30, 36.0, 'Wall Cabinet W3036 (30"W x 36.0"H) - Glass Doors', 1),
+        ("W3036", "wall", 30, 36.0, 'Wall Cabinet W3036 (30"W x 36.0"H) - Diamond Lattice Glass Doors', 1),
+        ("W3036", "wall", 30, 36.0, 'Wall Cabinet W3036 (30"W x 36.0"H) - Glass Mullion Doors', 1),
+    }
+    assert order["total_boxes"] == 9
+
+
 def test_the_pdf_prints_the_new_lines(service):
     pypdf = pytest.importorskip("pypdf")
     estimate = service.calculate(new_job(service)["id"])

@@ -844,13 +844,18 @@ class CabinetEstimateService:
         if not estimate:
             return None
 
-        # Group boxes by code + location + door pattern: a lattice W3030 and a
-        # plain one are different things to order.
-        box_groups: Dict[str, Dict] = {}
+        # Only boxes that are the same thing to order share a line: a lattice
+        # W3030 and a plain one differ, and every custom size has the code
+        # CUSTOM, so the type, size, specialty and glass are in the key too.
+        box_groups: Dict[tuple, Dict] = {}
         for box in estimate.boxes:
             loc = box.location or "perimeter"
             pattern = box.door_pattern
-            key = f"{box.code}_{loc}_{pattern or ''}"
+            glass = bool(box.has_glass_door)
+            key = (
+                box.code, box.cab_type, box.width_inches, float(box.height_inches),
+                box.specialty_type or "", loc, pattern or "", glass,
+            )
             if key in box_groups:
                 box_groups[key]["qty"] += box.qty
                 continue
@@ -869,9 +874,13 @@ class CabinetEstimateService:
                     " the 45° cut and the end)"
                 ),
             }.get(box.specialty_type, "")
-            pattern_label = (
-                f" - {DOOR_PATTERN_LABELS[pattern]} Doors" if pattern in DOOR_PATTERN_LABELS else ""
-            )
+            if pattern in DOOR_PATTERN_LABELS:
+                label = DOOR_PATTERN_LABELS[pattern]
+                if glass and "Glass" not in label:  # as the calculator words it
+                    label = f"{label} Glass"
+                pattern_label = f" - {label} Doors"
+            else:
+                pattern_label = " - Glass Doors" if glass else ""
             box_groups[key] = {
                 "code": box.code,
                 "description": (
@@ -885,7 +894,10 @@ class CabinetEstimateService:
                 "qty": box.qty,
             }
 
-        items = sorted(box_groups.values(), key=lambda x: (x["cab_type"], x["code"]))
+        items = sorted(
+            box_groups.values(),
+            key=lambda x: (x["cab_type"], x["code"], x["width_inches"], x["height_inches"]),
+        )
         return {
             "estimate_id": str(estimate.id),
             "property_address": estimate.property_address,
