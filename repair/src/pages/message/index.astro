@@ -1,0 +1,271 @@
+---
+/**
+ * /message/?to=<contractor slug>[&ref=<project id>]: one message, with
+ * photos, to one contractor. The photos are attached to the email and not
+ * stored. Not indexed: it is a form, reached from a profile or project.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import FormShell from '../../components/forms/FormShell.astro';
+import Field from '../../components/forms/Field.astro';
+import PhotoPicker from '../../components/forms/PhotoPicker.astro';
+import ServiceTiles from '../../components/forms/ServiceTiles.astro';
+import { breadcrumbLd } from '../../seo/jsonld';
+import { href } from '../../site';
+import { CONTACT_METHODS, INQUIRY_CONSENT, INQUIRY_RETENTION_DAYS, LIMITS, PAY_PLANS, PROPERTY_TYPES } from '../../shared/constants';
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Contractors', path: '/contractors/' },
+  { name: 'Send a message', path: '/message/' },
+];
+---
+
+<BaseLayout
+  title="Send a message to a contractor"
+  description="Tell a contractor what needs work, add photos, and choose how you want to be contacted. Your message goes only to the contractor you picked."
+  path="/message/"
+  jsonLd={[breadcrumbLd(crumbs)]}
+  noindex
+  turnstile
+>
+  <PageHead
+    crumbs={crumbs}
+    label="Directory · Message"
+    title="Send a message <mark>with photos</mark>"
+    lede="Tell the contractor what needs work and how to reach you. Your message goes only to them, and they reply to you directly. It’s free."
+  />
+
+  <div class="container section inquiry">
+    <div class="inquiry__main">
+      <div class="to-card" data-to-card hidden>
+        <div>
+          <p class="label">To</p>
+          <p class="to-card__name" data-to-name></p>
+          <p class="muted" data-to-meta></p>
+        </div>
+        <a class="btn btn--small" data-to-profile href={href('/contractors/')}>View their work</a>
+      </div>
+
+      <section class="block" data-no-contractor hidden aria-labelledby="pick-first">
+        <h2 id="pick-first">Choose a contractor first</h2>
+        <p data-no-contractor-text>Open a contractor’s profile in the directory and press “Send a message”.</p>
+        <p><a class="btn btn--primary" href={href('/contractors/')}>Find a contractor</a></p>
+      </section>
+
+      <p data-loading class="muted" aria-live="polite">Loading…</p>
+
+      <FormShell id="inquiry-form" action="/api/inquiry" submitLabel="Send message" turnstileAction="inquiry" class="inquiry-form">
+        <input type="hidden" name="contractor" id="contractor" data-label="Contractor" />
+        <input type="hidden" name="ref" />
+
+        <fieldset id="problems" data-multi="problems" aria-describedby="problems-hint">
+          <legend>What needs work? <span class="field__optional">(optional)</span></legend>
+          <p class="field__hint" id="problems-hint">Choose any that apply.</p>
+          <ServiceTiles name="problems" mode="problem" />
+          <Field name="problemOther" label="Something else" maxlength={LIMITS.otherProblemMax} class="problem-other" placeholder="For example: garage door, chimney, basement waterproofing" />
+        </fieldset>
+
+        <PhotoPicker
+          legend="Photos"
+          hint={`Photos help the contractor understand the problem before they reply. Up to ${LIMITS.inquiryPhotosMax}: one wide shot, then close-ups.`}
+          max={LIMITS.inquiryPhotosMax}
+        />
+
+        <fieldset>
+          <legend>The problem</legend>
+          <Field
+            name="message"
+            label="Describe the problem"
+            as="textarea"
+            required
+            rows={6}
+            maxlength={LIMITS.messageMax}
+            hint="What happened, since when, and what has been done so far. A sentence or two is fine."
+          />
+          <Field name="location" label="City or ZIP code" autocomplete="postal-code" maxlength={80} hint="So the contractor knows if they cover your area. No street address needed." />
+          <fieldset class="subfieldset" id="propertyType">
+            <legend class="field__label">Type of property <span class="field__optional">(optional)</span></legend>
+            <div class="choice-grid">
+              {
+                PROPERTY_TYPES.map((p) => (
+                  <label class="choice" for={`pt-${p.code}`}>
+                    <input class="radio" type="radio" id={`pt-${p.code}`} name="propertyType" value={p.code} />
+                    <span>
+                      {p.label} <span class="muted">· {p.long}</span>
+                    </span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+          <fieldset class="subfieldset" id="payPlan">
+            <legend class="field__label">How do you expect to pay? <span class="field__optional">(optional)</span></legend>
+            <div class="choice-grid">
+              {
+                PAY_PLANS.map((p) => (
+                  <label class="choice" for={`pp-${p.code}`}>
+                    <input class="radio" type="radio" id={`pp-${p.code}`} name="payPlan" value={p.code} />
+                    <span>{p.label}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+        </fieldset>
+
+        <fieldset id="contact" aria-describedby="contact-hint contact-error">
+          <legend>How should they reach you?</legend>
+          <p class="field__hint" id="contact-hint">Enter an email address, a phone number, or both.</p>
+          <p class="field__error" id="contact-error"></p>
+          <Field name="name" label="Your name" required autocomplete="name" maxlength={LIMITS.nameMax} />
+          <div class="form-row form-row--2">
+            <Field name="email" label="Email" type="email" autocomplete="email" inputmode="email" maxlength={LIMITS.emailMax} optionalNote={false} />
+            <Field name="phone" label="Phone" type="tel" autocomplete="tel" inputmode="tel" maxlength={LIMITS.phoneMax} optionalNote={false} />
+          </div>
+          <fieldset class="subfieldset" id="preferredContact" aria-describedby="preferredContact-error">
+            <legend class="field__label">Preferred way to be contacted</legend>
+            <div class="choice-grid">
+              {
+                CONTACT_METHODS.map((m) => (
+                  <label class="choice" for={`pc-${m.code}`}>
+                    <input class="radio" type="radio" id={`pc-${m.code}`} name="preferredContact" value={m.code} />
+                    <span>{m.label}</span>
+                  </label>
+                ))
+              }
+            </div>
+            <p class="field__error" id="preferredContact-error"></p>
+          </fieldset>
+          <Field name="bestTime" label="Best time to reach you" maxlength={LIMITS.bestTimeMax} placeholder="For example: weekdays after 5 pm" />
+        </fieldset>
+
+        <div class="consent">
+          <label class="choice" for="consent">
+            <input class="check" type="checkbox" id="consent" name="consent" value="yes" aria-describedby="consent-error" />
+            <span>{INQUIRY_CONSENT}</span>
+          </label>
+          <p class="field__error" id="consent-error"></p>
+          <p class="muted consent__note">
+            We keep a record of your message for {INQUIRY_RETENTION_DAYS} days, then delete it. Photos are emailed to the
+            contractor and not stored by us. See the <a href={href('/privacy/')}>Privacy Policy</a>.
+          </p>
+        </div>
+      </FormShell>
+
+      <div class="success-panel" data-success-for="inquiry-form" hidden tabindex="-1" role="status">
+        <h2>Message sent</h2>
+        <p data-sent-to></p>
+        <p>They will reply to you directly. If you gave an email address, a copy is on its way to your inbox.</p>
+        <p>
+          Before you hire anyone: get a written estimate, check the license with the state, and don’t pay the full price
+          before the work is done.
+        </p>
+        <div class="btn-row">
+          <a class="btn" href={href('/contractors/')}>Back to the directory</a>
+          <a class="btn" href={href('/guides/')}>Read the guides</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { enhanceForm } from '../../scripts/forms';
+  import { PhotoPicker } from '../../scripts/photos';
+
+  const form = document.getElementById('inquiry-form') as HTMLFormElement;
+  const loading = document.querySelector<HTMLElement>('[data-loading]');
+  const toCard = document.querySelector<HTMLElement>('[data-to-card]')!;
+  const noContractor = document.querySelector<HTMLElement>('[data-no-contractor]')!;
+  const params = new URLSearchParams(location.search);
+  const slug = (params.get('to') || '').toLowerCase();
+  const ref = params.get('ref') || '';
+  form.hidden = true;
+
+  const fail = (text?: string) => {
+    if (loading) loading.hidden = true;
+    if (text) noContractor.querySelector('[data-no-contractor-text]')!.textContent = text;
+    noContractor.hidden = false;
+  };
+
+  interface Info {
+    slug: string;
+    businessName: string;
+    baseCity: string;
+    baseState: string;
+    serviceAreas: string[];
+    profilePath: string;
+  }
+
+  async function load() {
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return fail();
+    try {
+      const res = await fetch(`/api/contractor?slug=${encodeURIComponent(slug)}`, { headers: { Accept: 'application/json' } });
+      if (!res.ok) return fail('This contractor is no longer listed. Choose another from the directory.');
+      const { contractor } = (await res.json()) as { contractor: Info };
+      (form.elements.namedItem('contractor') as HTMLInputElement).value = contractor.slug;
+      (form.elements.namedItem('ref') as HTMLInputElement).value = /^[a-z0-9]{6,16}$/.test(ref) ? ref : '';
+      toCard.querySelector('[data-to-name]')!.textContent = contractor.businessName;
+      toCard.querySelector('[data-to-meta]')!.textContent = `Based in ${contractor.baseCity}, ${contractor.baseState}. Serves ${contractor.serviceAreas.slice(0, 4).join(', ')}${contractor.serviceAreas.length > 4 ? ', and more' : ''}.`;
+      toCard.querySelector<HTMLAnchorElement>('[data-to-profile]')!.href = contractor.profilePath;
+      document.querySelector('[data-sent-to]')!.textContent = `Your message was sent to ${contractor.businessName}.`;
+      toCard.hidden = false;
+      form.hidden = false;
+      if (loading) loading.hidden = true;
+    } catch {
+      fail('We could not load this contractor. Check your connection and reload the page.');
+    }
+  }
+  void load();
+
+  const picker = new PhotoPicker(document.querySelector<HTMLElement>('[data-photo-picker]')!, {
+    max: Number(document.querySelector<HTMLElement>('[data-photo-picker]')!.dataset.max) || 5,
+  });
+
+  enhanceForm(form, {
+    sending: 'Sending your message…',
+    validate(f, data) {
+      const errors: Record<string, string> = {};
+      const email = String(data.email || '').trim();
+      const phone = String(data.phone || '').trim();
+      if (!String(data.name || '').trim()) errors.name = 'Enter your name.';
+      if (!email && !phone) errors.contact = 'Enter an email address or a phone number, so the contractor can reach you.';
+      const method = String(data.preferredContact || '');
+      if (!method) errors.preferredContact = 'Choose how you would like to be contacted.';
+      else if (method === 'email' && !email && !errors.contact) errors.email = 'Enter your email address, or choose a phone call or text.';
+      else if (method !== 'email' && !phone && !errors.contact) errors.phone = 'Enter your phone number, or choose email.';
+      if (String(data.message || '').trim().length < 10) errors.message = 'Tell the contractor a little about the problem.';
+      if (!(f.querySelector('#consent') as HTMLInputElement).checked) errors.consent = 'Check the box to agree before sending.';
+      if (picker.busy) errors.photos = 'Wait a moment: the photos are still being prepared.';
+      return errors;
+    },
+    async buildBody(data, setStatus) {
+      const body = new FormData();
+      for (const [key, value] of Object.entries(data)) {
+        if (Array.isArray(value)) value.forEach((v) => body.append(key, v));
+        else body.append(key, value);
+      }
+      picker.items.forEach((p, i) => body.append('photos', p.full, `photo-${i + 1}.jpg`));
+      if (picker.items.length) setStatus(`Sending your message and ${picker.items.length} photo${picker.items.length === 1 ? '' : 's'}…`);
+      return body;
+    },
+    onSuccess() {
+      picker.clear();
+      toCard.hidden = true;
+    },
+  });
+</script>
+
+<style>
+  .inquiry__main {
+    max-width: 50rem;
+  }
+  .problem-other {
+    margin-top: var(--space-2);
+    max-width: 32rem;
+  }
+  #problems .tiles {
+    margin-bottom: 0;
+  }
+</style>

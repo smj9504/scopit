@@ -1,0 +1,53 @@
+# Publishes Scopit Repair's scheduled guides, one morning at a time.
+#
+# A guide in repair/src/content/articles/ whose `date:` is in the future is
+# left out of the build (src/content-helpers.ts isLive). Each morning this
+# asks Cloudflare Pages to rebuild main, which puts the guides dated today on
+# the site, in the lists, the sitemap, the RSS feed, and llms.txt. Then it
+# tells Bing (and through it ChatGPT search and Copilot) about the changed
+# pages with IndexNow. Contractor profiles and projects don't need this: they
+# are read from the database on every request.
+#
+# Needs the repository secret REPAIR_PAGES_DEPLOY_HOOK_URL (Cloudflare >
+# Workers & Pages > scopit-repair > Settings > Builds > Deploy hooks, branch
+# "main"). Without it, the run does nothing. "Run workflow" rebuilds now.
+name: Repair daily publish
+
+on:
+  schedule:
+    - cron: '7 10 * * *' # 10:07 UTC: 5-6 a.m. in Virginia, Maryland, and DC
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rebuild the site
+        id: hook
+        env:
+          HOOK: ${{ secrets.REPAIR_PAGES_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::REPAIR_PAGES_DEPLOY_HOOK_URL is not set, so nothing was published."
+            echo "sent=no" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK" > /dev/null
+          echo "sent=yes" >> "$GITHUB_OUTPUT"
+          echo "Rebuild requested."
+
+      - uses: actions/checkout@v4
+        if: steps.hook.outputs.sent == 'yes'
+        with:
+          sparse-checkout: repair/scripts
+
+      - uses: actions/setup-node@v4
+        if: steps.hook.outputs.sent == 'yes'
+        with:
+          node-version: 22
+
+      - name: Wait for the build, then tell search engines (IndexNow)
+        if: steps.hook.outputs.sent == 'yes'
+        run: |
+          sleep 420
+          node repair/scripts/indexnow.mjs 2 || echo "::warning::IndexNow submission failed; the sitemaps still list every page."

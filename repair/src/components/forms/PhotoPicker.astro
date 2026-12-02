@@ -1,0 +1,39 @@
+---
+/**
+ * Photo picker: drag and drop or choose files (on phones, the camera too).
+ * The browser shrinks each photo and strips its location data before it is
+ * sent (src/scripts/photos.ts). The fieldset id is "photos" so server errors
+ * land here.
+ */
+interface Props {
+  legend: string;
+  hint: string;
+  max: number;
+  required?: boolean;
+}
+const { legend, hint, max, required = false } = Astro.props;
+---
+
+<fieldset id="photos" class="photo-picker" data-photo-picker data-max={max} data-label="Photos" aria-describedby="photos-hint photos-error">
+  <legend>
+    {legend}
+    {!required && <span class="field__optional"> (optional)</span>}
+  </legend>
+  <p class="field__hint" id="photos-hint">{hint}</p>
+  <div class="photo-picker__drop" data-drop>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false"
+      ><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        ><path d="M6 16 a3 3 0 0 1 3 -3 h6 l3 -4 h12 l3 4 h6 a3 3 0 0 1 3 3 v20 a3 3 0 0 1 -3 3 h-30 a3 3 0 0 1 -3 -3 z"></path><circle
+          cx="24"
+          cy="25"
+          r="7"></circle></g
+      ></svg
+    >
+    <p>Drag photos here, or</p>
+    <input type="file" id="photos-input" class="photo-picker__input" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/*" multiple data-input />
+    <label for="photos-input" class="btn">Choose photos</label>
+    <p class="muted">Up to {max} photos. They are made smaller, and location data is removed, before they are sent.</p>
+  </div>
+  <p class="field__error" id="photos-error"></p>
+  <ul class="photo-list" data-list aria-label="Chosen photos"></ul>
+</fieldset>

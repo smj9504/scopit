@@ -1,0 +1,301 @@
+---
+/**
+ * /account/: a contractor's listing status, projects, and profile. A static
+ * page that reads /api/account/me; signed-out visitors see a sign-in link.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import FormShell from '../../components/forms/FormShell.astro';
+import ProfileFields from '../../components/forms/ProfileFields.astro';
+import { href, SITE } from '../../site';
+
+const crumbs = [
+  { name: 'For contractors', path: '/for-contractors/' },
+  { name: 'Your account', path: '/account/' },
+];
+---
+
+<BaseLayout title="Your contractor account" description="Manage your Scopit Repair listing: add finished projects with photos and prices, and keep your profile up to date." path="/account/" noindex>
+  <PageHead crumbs={crumbs} label="Your account" title="Your listing" />
+
+  <div class="container section">
+    <p data-loading class="muted" aria-live="polite">Loading your account…</p>
+
+    <section class="block signed-out" data-signed-out hidden aria-labelledby="out-title">
+      <h2 id="out-title">Sign in to manage your listing</h2>
+      <p>We’ll email you a one-time link. There is no password.</p>
+      <div class="btn-row">
+        <a class="btn btn--primary" href={href('/account/sign-in/')}>Sign in</a>
+        <a class="btn" href={href('/for-contractors/join/')}>List your business</a>
+      </div>
+    </section>
+
+    <div class="account-grid" data-account hidden>
+      <div>
+        <section class="status-panel" data-status-panel aria-live="polite"></section>
+
+        <section class="section-block" aria-labelledby="projects-title">
+          <div class="section__head">
+            <h2 id="projects-title">Projects</h2>
+            <a class="btn btn--primary" href={href('/account/project/?id=new')}>Add a project</a>
+          </div>
+          <p class="muted" data-no-projects hidden>
+            No projects yet. Add your first one: a few photos, the city, and about what it cost. Profiles with recent work
+            are shown first.
+          </p>
+          <ul class="own-projects" data-projects></ul>
+        </section>
+
+        <section class="section-block" aria-labelledby="profile-title">
+          <details class="profile-edit" data-profile-details>
+            <summary><h2 id="profile-title">Edit your profile</h2></summary>
+            <FormShell id="profile-form" action="/api/account/profile" submitLabel="Save profile">
+              <ProfileFields />
+            </FormShell>
+          </details>
+        </section>
+      </div>
+
+      <aside class="account-aside">
+        <dl class="facts-list">
+          <div><dt class="label">Business</dt><dd data-business></dd></div>
+          <div><dt class="label">Public profile</dt><dd data-public></dd></div>
+          <div><dt class="label">Messages in the last 30 days</dt><dd class="mono" data-messages></dd></div>
+          <div><dt class="label">Messages go to</dt><dd data-email></dd></div>
+        </dl>
+        <p class="muted">To change your email address, write to <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
+        <button class="btn" type="button" data-sign-out>Sign out</button>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { enhanceForm, sendJson } from '../../scripts/forms';
+  import { SERVICES } from '../../shared/services';
+  import { priceLabel } from '../../shared/format';
+
+  interface Photo {
+    id: string;
+    thumb: string;
+  }
+  interface Project {
+    id: string;
+    status: string;
+    title: string;
+    service: string;
+    city: string;
+    state: string;
+    paymentType: string;
+    costLow: number | null;
+    costHigh: number | null;
+    deductible: number | null;
+    publicPath: string | null;
+    photos: Photo[];
+  }
+  interface Profile {
+    status: string;
+    live: boolean;
+    publicPath: string | null;
+    email: string;
+    businessName: string;
+    [key: string]: unknown;
+  }
+
+  const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+  const label = (code: string) => SERVICES.find((s) => s.code === code)?.label ?? code;
+
+  function statusPanel(p: Profile, projects: Project[]) {
+    const panel = $('[data-status-panel]');
+    panel.innerHTML = '';
+    const h = document.createElement('h2');
+    const text = document.createElement('p');
+    if (p.live) {
+      h.textContent = 'Your listing is live';
+      text.textContent = 'Owners can see your profile and published projects and send you messages.';
+    } else if (p.status === 'pending') {
+      h.textContent = 'Your listing is being reviewed';
+      text.textContent = projects.length
+        ? 'Thanks for adding your work. We’ll email you when the listing is approved, usually within two business days.'
+        : 'Add your first project while you wait: listings with real work are approved faster. We’ll email you when it’s live.';
+    } else {
+      h.textContent = 'Your listing is not shown';
+      text.textContent = 'Write to us if you have questions about your listing.';
+    }
+    panel.append(h, text);
+    if (p.publicPath) {
+      const a = document.createElement('a');
+      a.className = 'btn';
+      a.href = p.publicPath;
+      a.textContent = 'View your public profile';
+      panel.append(a);
+    }
+  }
+
+  function badge(p: Project, live: boolean): HTMLElement {
+    const b = document.createElement('span');
+    b.className = 'badge';
+    if (p.status === 'hidden') {
+      b.classList.add('badge--hidden');
+      b.textContent = 'Hidden by Scopit';
+    } else if (p.status === 'published' && p.photos.length === 0) {
+      b.textContent = 'Needs a photo';
+    } else if (p.status === 'published') {
+      b.classList.toggle('badge--live', live);
+      b.textContent = live ? 'Live' : 'Published (shows once approved)';
+    } else {
+      b.textContent = 'Draft';
+    }
+    return b;
+  }
+
+  function renderProjects(projects: Project[], live: boolean) {
+    const list = $('[data-projects]');
+    list.innerHTML = '';
+    $('[data-no-projects]').hidden = projects.length > 0;
+    for (const p of projects) {
+      const li = document.createElement('li');
+      li.className = 'own-project';
+      const thumb = document.createElement('div');
+      thumb.className = 'own-project__thumb';
+      if (p.photos[0]) {
+        const img = document.createElement('img');
+        img.src = p.photos[0].thumb;
+        img.alt = '';
+        thumb.append(img);
+      } else {
+        thumb.textContent = 'No photo';
+      }
+      const body = document.createElement('div');
+      const title = document.createElement('p');
+      title.className = 'own-project__title';
+      title.textContent = `${p.title} `;
+      title.append(badge(p, live));
+      const meta = document.createElement('p');
+      meta.className = 'own-project__meta';
+      meta.textContent = `${label(p.service)} · ${p.city}, ${p.state} · ${priceLabel(p).headline} · ${p.photos.length} photo${p.photos.length === 1 ? '' : 's'}`;
+      const actions = document.createElement('div');
+      actions.className = 'btn-row';
+      const edit = document.createElement('a');
+      edit.className = 'btn btn--small';
+      edit.href = `/account/project/?id=${encodeURIComponent(p.id)}`;
+      edit.textContent = 'Edit';
+      actions.append(edit);
+      if (p.publicPath) {
+        const view = document.createElement('a');
+        view.className = 'btn btn--small';
+        view.href = p.publicPath;
+        view.textContent = 'View';
+        actions.append(view);
+      }
+      body.append(title, meta, actions);
+      li.append(thumb, body);
+      list.append(li);
+    }
+  }
+
+  function fillProfile(p: Profile) {
+    const form = document.getElementById('profile-form') as HTMLFormElement;
+    for (const [key, value] of Object.entries(p)) {
+      const el = form.elements.namedItem(key);
+      if (key === 'trades' && Array.isArray(value)) {
+        form.querySelectorAll<HTMLInputElement>('input[name="trades"]').forEach((b) => (b.checked = value.includes(b.value)));
+      } else if (key === 'serviceAreas' && Array.isArray(value) && el instanceof HTMLTextAreaElement) {
+        el.value = value.join('\n');
+      } else if (el instanceof HTMLInputElement && el.type === 'checkbox') {
+        el.checked = Boolean(value);
+      } else if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) {
+        el.value = value == null ? '' : String(value);
+      }
+    }
+  }
+
+  function aside(p: Profile, messages: number) {
+    $('[data-business]').textContent = p.businessName;
+    const pub = $('[data-public]');
+    pub.innerHTML = '';
+    if (p.publicPath) {
+      const a = document.createElement('a');
+      a.href = p.publicPath;
+      a.textContent = `${location.host}${p.publicPath}`;
+      pub.append(a);
+    } else {
+      pub.textContent = 'Not live yet';
+    }
+    $('[data-messages]').textContent = String(messages);
+    $('[data-email]').textContent = p.email;
+  }
+
+  async function load() {
+    const reply = await sendJson('/api/account/me', 'GET');
+    $('[data-loading]').hidden = true;
+    if (!reply.ok) {
+      $('[data-signed-out]').hidden = false;
+      return;
+    }
+    const profile = reply.profile as Profile;
+    const projects = reply.projects as Project[];
+    document.querySelector('.page-head h1')!.textContent = profile.businessName;
+    statusPanel(profile, projects);
+    renderProjects(projects, profile.live);
+    fillProfile(profile);
+    aside(profile, Number(reply.messagesLast30Days) || 0);
+    $('[data-account]').hidden = false;
+  }
+  void load();
+
+  const profileForm = document.getElementById('profile-form') as HTMLFormElement;
+  enhanceForm(profileForm, {
+    noTurnstile: true,
+    request: { method: 'PUT' },
+    sending: 'Saving…',
+    onSuccess(reply, form) {
+      const p = reply.profile as Profile;
+      fillProfile(p);
+      aside(p, Number($('[data-messages]').textContent) || 0);
+      document.querySelector('.page-head h1')!.textContent = p.businessName;
+      const status = form.querySelector<HTMLElement>('[data-status]');
+      if (status) status.textContent = 'Saved.';
+      return false;
+    },
+  });
+
+  $('[data-sign-out]').addEventListener('click', async () => {
+    await sendJson('/api/account/sign-out', 'POST');
+    location.href = '/';
+  });
+</script>
+
+<style>
+  .section-block {
+    margin-top: var(--space-5);
+  }
+  .status-panel :global(h2) {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .profile-edit summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  .profile-edit summary::-webkit-details-marker {
+    display: none;
+  }
+  .profile-edit summary h2 {
+    display: inline;
+  }
+  .profile-edit summary::after {
+    content: ' +';
+    color: var(--muted);
+    font-size: 1.5rem;
+  }
+  .profile-edit[open] summary::after {
+    content: ' −';
+  }
+  .profile-edit[open] summary {
+    margin-bottom: var(--space-3);
+  }
+  .account-aside .btn {
+    margin-top: var(--space-2);
+  }
+</style>

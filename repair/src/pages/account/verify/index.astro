@@ -1,0 +1,67 @@
+---
+/**
+ * /account/verify/?token=…: where sign-in links land. The token is used only
+ * when the person presses the button, so email scanners that open links
+ * can't use it up.
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHead from '../../../components/PageHead.astro';
+import { href } from '../../../site';
+
+const crumbs = [
+  { name: 'For contractors', path: '/for-contractors/' },
+  { name: 'Sign in', path: '/account/verify/' },
+];
+---
+
+<BaseLayout title="Finish signing in" description="Finish signing in to your Scopit Repair contractor account with the one-time link from your email." path="/account/verify/" noindex>
+  <PageHead crumbs={crumbs} label="For contractors" title="Finish signing in" />
+  <div class="container section narrow">
+    <div class="block" data-verify>
+      <p>Press the button to confirm your email and sign in on this device.</p>
+      <button class="btn btn--primary" type="button" data-go>Continue to my account</button>
+      <p class="form-status" role="status" aria-live="polite" data-msg></p>
+    </div>
+    <div class="block" data-bad hidden>
+      <h2>This link doesn’t work</h2>
+      <p data-bad-text>It may have expired or already been used.</p>
+      <p><a class="btn" href={href('/account/sign-in/')}>Get a new sign-in link</a></p>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { sendJson } from '../../../scripts/forms';
+
+  const token = new URLSearchParams(location.search).get('token') || '';
+  const box = document.querySelector<HTMLElement>('[data-verify]')!;
+  const bad = document.querySelector<HTMLElement>('[data-bad]')!;
+  const msg = document.querySelector<HTMLElement>('[data-msg]')!;
+  const go = document.querySelector<HTMLButtonElement>('[data-go]')!;
+
+  // Remove the token from the address bar and history.
+  history.replaceState(null, '', location.pathname);
+
+  if (!token) {
+    box.hidden = true;
+    bad.hidden = false;
+  }
+  go.addEventListener('click', async () => {
+    go.disabled = true;
+    msg.textContent = 'Signing in…';
+    const reply = await sendJson('/api/account/verify', 'POST', { token });
+    if (reply.ok) {
+      location.replace('/account/');
+      return;
+    }
+    box.hidden = true;
+    bad.hidden = false;
+    if (reply.message) bad.querySelector('[data-bad-text]')!.textContent = reply.message;
+  });
+</script>
+
+<style>
+  .narrow {
+    max-width: 34rem;
+  }
+</style>

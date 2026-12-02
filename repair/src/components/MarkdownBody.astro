@@ -1,0 +1,13 @@
+---
+/** Renders an entry's Markdown HTML: author comments removed, links to articles that are not live yet shown as plain text. */
+import { hiddenPaths } from '../content-helpers';
+import { publicHtml } from '../site';
+
+interface Props {
+  html: string;
+}
+const { html } = Astro.props;
+const hidden = await hiddenPaths();
+---
+
+<Fragment set:html={publicHtml(html, hidden)} />

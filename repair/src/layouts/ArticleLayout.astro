@@ -1,0 +1,284 @@
+---
+/**
+ * Article template: summary at the top, table of contents, photo (if any),
+ * body, FAQ (only real Q&A), sources, last-reviewed date, a link to
+ * contractors who do this kind of work, and related articles.
+ * Only live articles are rendered: anything else fails the build.
+ */
+import BaseLayout from './BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import Toc from '../components/article/Toc.astro';
+import Sources from '../components/article/Sources.astro';
+import Faq from '../components/article/Faq.astro';
+import RowList from '../components/RowList.astro';
+import MarkdownBody from '../components/MarkdownBody.astro';
+import ServiceIcon from '../components/ServiceIcon.astro';
+import { articleLd, breadcrumbLd, faqLd } from '../seo/jsonld';
+import { formatDate, toIsoDate } from '../shared/dates';
+import { getService, topicLabel } from '../shared/services';
+import { absoluteUrl, href, SITE } from '../site';
+import {
+  articleOgImage,
+  articlePath,
+  entryHeadings,
+  getArticles,
+  isLive,
+  topicPath,
+  type Article,
+} from '../content-helpers';
+
+interface Props {
+  article: Article;
+}
+
+const { article } = Astro.props;
+if (!isLive(article)) {
+  throw new Error(`${article.id} is not live (status "${article.data.status}", date ${toIsoDate(article.data.date)}). Only live articles get a page.`);
+}
+const d = article.data;
+const path = articlePath(article);
+const topic = { code: d.category, label: topicLabel(d.category) };
+const service = getService(d.category);
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Guides', path: '/guides/' },
+  { name: topic.label, path: topicPath(topic.code) },
+  { name: d.title, path },
+];
+
+const all = await getArticles();
+const picked = d.related.map((id) => all.find((a) => a.id === id)).filter((a): a is Article => Boolean(a));
+const sameTopic = all.filter((a) => a.id !== article.id && a.data.category === d.category && !picked.includes(a));
+const others = all.filter((a) => a.id !== article.id && !picked.includes(a) && !sameTopic.includes(a));
+const related = [...picked, ...sameTopic, ...others].slice(0, 3).map((a) => ({
+  title: a.data.title,
+  description: a.data.description,
+  path: articlePath(a),
+  date: a.data.date,
+  topic: { code: a.data.category, label: topicLabel(a.data.category) },
+}));
+
+const ogImage = articleOgImage(article);
+const jsonLd: Record<string, unknown>[] = [
+  breadcrumbLd(crumbs),
+  articleLd({
+    title: d.title,
+    description: d.description,
+    path,
+    image: ogImage,
+    datePublished: toIsoDate(d.date),
+    dateModified: toIsoDate(d.updated),
+    section: topic.label,
+    keywords: d.tags,
+  }),
+];
+if (d.faq.length > 0) jsonLd.push(faqLd(d.faq));
+
+const headings = entryHeadings(article);
+const extraToc = [
+  ...(d.faq.length ? [{ slug: 'questions', text: 'Common questions' }] : []),
+  ...(d.sources.length ? [{ slug: 'sources', text: 'Sources' }] : []),
+];
+---
+
+<BaseLayout
+  title={d.title}
+  description={d.description}
+  path={path}
+  ogImage={ogImage}
+  ogImageAlt={`${d.title}: Scopit Repair guide`}
+  ogType="article"
+  jsonLd={jsonLd}
+  publishedTime={toIsoDate(d.date)}
+  modifiedTime={toIsoDate(d.updated)}
+  section={topic.label}
+  tags={d.tags}
+>
+  <PageHead crumbs={crumbs} label={`Guide · ${topic.label}`} title={d.title}>
+    <dl class="article-meta">
+      <div>
+        <dt class="label">Published</dt>
+        <dd class="mono"><time datetime={toIsoDate(d.date)}>{formatDate(d.date)}</time></dd>
+      </div>
+      <div>
+        <dt class="label">Last reviewed</dt>
+        <dd class="mono"><time datetime={toIsoDate(d.updated)}>{formatDate(d.updated)}</time></dd>
+      </div>
+      <div>
+        <dt class="label">Topic</dt>
+        <dd><a href={href(topicPath(topic.code))}>{topic.label}</a></dd>
+      </div>
+    </dl>
+  </PageHead>
+
+  <div class="container article">
+    <div class="article__grid">
+      <aside class="article__aside">
+        <Toc headings={headings} extra={extraToc} />
+      </aside>
+      <article class="article__main">
+        <section class="block article__summary" aria-labelledby="summary-title">
+          <p class="label" id="summary-title">In short</p>
+          <p>{d.summary}</p>
+        </section>
+
+        {
+          d.photo && (
+            <figure class="photo-slot article__photo">
+              <img src={d.photo.src} alt={d.photo.alt} loading="lazy" decoding="async" />
+            </figure>
+          )
+        }
+
+        <div class="prose">
+          <MarkdownBody html={article.rendered?.html ?? ''} />
+          <Faq items={d.faq} />
+          <Sources sources={d.sources} lastReviewed={d.updated} />
+        </div>
+
+        {
+          service && (
+            <aside class="find-pro" aria-labelledby="find-pro-title">
+              <ServiceIcon code={service.code} size={56} />
+              <div>
+                <h2 id="find-pro-title">Need a {service.pro.toLowerCase()}?</h2>
+                <p>
+                  See {service.pros.toLowerCase()} in {SITE.region} with photos of finished jobs and about what they cost.
+                  Sending a message is free.
+                </p>
+                <div class="btn-row">
+                  <a class="btn btn--primary" href={href(`/contractors/${service.code}/`)}>Find {service.pros.toLowerCase()}</a>
+                  <a class="btn" href={href(`/work/${service.code}/`)}>See recent {service.label.toLowerCase()} jobs</a>
+                </div>
+              </div>
+            </aside>
+          )
+        }
+
+        <div class="share article__share" data-share data-url={absoluteUrl(path)} data-title={d.title}>
+          <p class="label">Share this guide</p>
+          <div class="btn-row">
+            <a class="btn btn--small" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(absoluteUrl(path))}`} rel="noopener" target="_blank">Facebook</a>
+            <button class="btn btn--small" type="button" data-copy hidden>Copy link</button>
+            <button class="btn btn--small" type="button" data-native-share hidden>Share…</button>
+          </div>
+          <p class="share__status muted" role="status" data-share-status></p>
+        </div>
+
+        <aside class="notice disclaimer-box" aria-label="Disclaimer">
+          <p class="label">Disclaimer</p>
+          <p>
+            General information, not professional advice for your property. Some repairs need a licensed contractor
+            and a permit. When in doubt, stop and call a pro, especially with electricity, gas, roofs, and structural
+            damage.
+          </p>
+        </aside>
+      </article>
+    </div>
+
+    {
+      related.length > 0 && (
+        <section class="section article__related" aria-labelledby="related">
+          <div class="section__head">
+            <h2 id="related">Related guides</h2>
+            <a href={href('/guides/')}>All guides</a>
+          </div>
+          <RowList items={related} />
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2.5rem;
+    margin: var(--space-3) 0 0;
+  }
+  .article-meta dt {
+    margin: 0;
+  }
+  .article-meta dd {
+    margin: 0.15rem 0 0;
+    font-size: 1rem;
+  }
+  .article {
+    padding-top: var(--space-4);
+  }
+  .article__grid {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .article__aside,
+  .article__main {
+    min-width: 0;
+  }
+  .article__main {
+    max-width: calc(var(--measure) + 2px);
+  }
+  .article__summary {
+    margin-bottom: var(--space-3);
+  }
+  .article__summary .label {
+    margin-bottom: 0.4rem;
+  }
+  .article__summary p:last-child {
+    font-size: 1.2rem;
+    line-height: 1.55;
+  }
+  .article__photo {
+    aspect-ratio: 3 / 2;
+    margin-bottom: var(--space-4);
+  }
+  .find-pro {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 1rem;
+    margin-top: var(--space-4);
+    padding: var(--space-3);
+    border-radius: var(--radius-lg);
+    background: var(--raised);
+    box-shadow: var(--lift);
+  }
+  .find-pro h2 {
+    font-size: 1.375rem;
+    font-weight: 400;
+    margin-bottom: 0.5rem;
+  }
+  .find-pro p {
+    color: var(--ink-soft);
+  }
+  .article__share {
+    margin-top: var(--space-4);
+  }
+  .disclaimer-box {
+    margin-top: var(--space-3);
+  }
+  .disclaimer-box .label {
+    margin-bottom: 0.4rem;
+  }
+  .disclaimer-box p:last-child {
+    font-size: 1rem;
+  }
+  .article__related {
+    margin-top: var(--space-4);
+    border-top: var(--rule);
+  }
+  @media (max-width: 480px) {
+    .find-pro {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (min-width: 1000px) {
+    .article__grid {
+      grid-template-columns: 15rem minmax(0, 1fr);
+      gap: var(--space-5);
+    }
+    .article__aside :global(.toc) {
+      position: sticky;
+      top: 1.5rem;
+    }
+  }
+</style>

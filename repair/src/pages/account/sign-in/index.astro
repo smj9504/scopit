@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHead from '../../../components/PageHead.astro';
+import FormShell from '../../../components/forms/FormShell.astro';
+import Field from '../../../components/forms/Field.astro';
+import { LIMITS, SIGN_IN_LINK_MINUTES } from '../../../shared/constants';
+import { href } from '../../../site';
+
+const crumbs = [
+  { name: 'For contractors', path: '/for-contractors/' },
+  { name: 'Sign in', path: '/account/sign-in/' },
+];
+---
+
+<BaseLayout
+  title="Contractor sign-in"
+  description="Sign in to your Scopit Repair contractor account with a one-time link sent to your email. No password to remember."
+  path="/account/sign-in/"
+  noindex
+  turnstile
+>
+  <PageHead crumbs={crumbs} label="For contractors" title="Sign in" lede="Enter the email address of your listing. We’ll send you a one-time sign-in link. There is no password." />
+  <div class="container section narrow">
+    <FormShell id="signin-form" action="/api/sign-in" submitLabel="Email me a sign-in link" turnstileAction="signin">
+      <fieldset>
+        <legend class="sr-only">Email</legend>
+        <Field name="email" label="Email" type="email" required autocomplete="email" inputmode="email" maxlength={LIMITS.emailMax} />
+      </fieldset>
+    </FormShell>
+    <div class="success-panel" data-success-for="signin-form" hidden tabindex="-1" role="status">
+      <h2>Check your email</h2>
+      <p data-signin-message></p>
+      <p class="muted">The link works once and expires in {SIGN_IN_LINK_MINUTES} minutes. Open it on this device to stay signed in here.</p>
+    </div>
+    <p class="muted narrow__foot">Not listed yet? <a href={href('/for-contractors/join/')}>List your business</a>.</p>
+  </div>
+</BaseLayout>
+
+<script>
+  import { enhanceForm } from '../../../scripts/forms';
+  const form = document.getElementById('signin-form') as HTMLFormElement;
+  enhanceForm(form, {
+    validate(_f, data): Record<string, string> {
+      return String(data.email || '').trim() ? {} : { email: 'Enter your email address.' };
+    },
+    onSuccess(reply) {
+      document.querySelector('[data-signin-message]')!.textContent = String(reply.message || '');
+    },
+  });
+</script>
+
+<style>
+  .narrow {
+    max-width: 34rem;
+  }
+  .narrow__foot {
+    margin-top: var(--space-3);
+  }
+</style>

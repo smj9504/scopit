@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { breadcrumbLd } from '../seo/jsonld';
+import { href, SITE } from '../site';
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Contact', path: '/contact/' },
+];
+---
+
+<BaseLayout
+  title="Contact Scopit Repair"
+  description="How to reach the people who run Scopit Repair: questions about the site, a listing, a project, or your information."
+  path="/contact/"
+  jsonLd={[breadcrumbLd(crumbs)]}
+>
+  <PageHead crumbs={crumbs} label="Contact" title="Contact us" />
+  <div class="container section">
+    <div class="prose">
+      <p>
+        Email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>. We usually reply within two business days.
+      </p>
+      <ul>
+        <li>
+          <strong>About a repair:</strong> we can’t give advice on your property or recommend a contractor. Use the
+          <a href={href('/contractors/')}> directory</a> to message one directly.
+        </li>
+        <li><strong>Contractors:</strong> to change your email address or remove your listing, write from the email on your listing.</li>
+        <li><strong>A project that shouldn’t be here:</strong> send us its link and what is wrong with it.</li>
+        <li><strong>Your information:</strong> see the <a href={href('/privacy/')}>Privacy Policy</a>, then write to us.</li>
+      </ul>
+    </div>
+  </div>
+</BaseLayout>

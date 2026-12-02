@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RowList from '../components/RowList.astro';
+import { articlePath, getArticles } from '../content-helpers';
+import { href } from '../site';
+
+const items = (await getArticles()).slice(0, 5).map((a) => ({ title: a.data.title, description: a.data.description, path: articlePath(a) }));
+---
+
+<BaseLayout
+  title="Page not found"
+  description="This page doesn't exist or has moved. Try the repair guides or the contractor directory for Virginia, Maryland, and DC."
+  path="/404/"
+  noindex
+>
+  <section class="container section">
+    <p class="label">Error 404</p>
+    <h1>We can’t find that page.</h1>
+    <p class="lede">It may have moved or been removed.</p>
+    <div class="btn-row nf-links">
+      <a class="btn btn--primary" href={href('/')}>Go to the home page</a>
+      <a class="btn" href={href('/contractors/')}>Find a contractor</a>
+      <a class="btn" href={href('/guides/')}>Read the guides</a>
+    </div>
+    {
+      items.length > 0 && (
+        <>
+          <h2 class="nf-title">Latest guides</h2>
+          <RowList items={items} label="Latest guides" />
+        </>
+      )
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  .nf-links {
+    margin: var(--space-3) 0 var(--space-5);
+  }
+  .nf-title {
+    font-size: 1.5rem;
+  }
+</style>

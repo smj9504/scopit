@@ -1,0 +1,100 @@
+---
+/**
+ * /topics/<code>/: every guide in one topic, plus (for a trade) a link to
+ * the contractors who do that work and their recent jobs. Built only for
+ * topics with at least one live guide.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import RowList from '../../components/RowList.astro';
+import ServiceIcon from '../../components/ServiceIcon.astro';
+import TopicChips from '../../components/TopicChips.astro';
+import { articlePath, getTopics, topicPath, type Article } from '../../content-helpers';
+import { breadcrumbLd } from '../../seo/jsonld';
+import { getService } from '../../shared/services';
+import { clip } from '../../shared/format';
+import { absoluteUrl, href, SITE } from '../../site';
+
+export async function getStaticPaths() {
+  const topics = await getTopics();
+  return topics.map((t) => ({ params: { topic: t.code }, props: { topic: t } }));
+}
+
+interface Props {
+  topic: { code: string; label: string; blurb: string; articles: Article[] };
+}
+
+const { topic } = Astro.props;
+const service = getService(topic.code);
+const path = topicPath(topic.code);
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Guides', path: '/guides/' },
+  { name: topic.label, path },
+];
+const items = topic.articles.map((a) => ({ title: a.data.title, description: a.data.description, path: articlePath(a), date: a.data.date }));
+const title = `${topic.label} guides for homeowners and building owners`;
+const description = `${topic.blurb} Plain-language ${topic.label.toLowerCase()} guides for ${SITE.region}${service ? `, and ${service.pros.toLowerCase()} who show their work` : ''}.`;
+---
+
+<BaseLayout
+  title={title}
+  description={clip(description, 158)}
+  path={path}
+  ogImage={`/og/topics/${topic.code}.png`}
+  ogImageAlt={`${topic.label} guides: Scopit Repair`}
+  jsonLd={[
+    breadcrumbLd(crumbs),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: title,
+      url: absoluteUrl(path),
+      hasPart: items.map((i) => ({ '@type': 'Article', headline: i.title, url: absoluteUrl(i.path) })),
+    },
+  ]}
+>
+  <PageHead crumbs={crumbs} label="Topic" title={topic.label} lede={topic.blurb}>
+    <div class="topic-icon"><ServiceIcon code={topic.code} size={64} /></div>
+  </PageHead>
+  <div class="container section">
+    <TopicChips current={topic.code} />
+    <RowList items={items} label={`${topic.label} guides`} />
+  </div>
+
+  {
+    service && (
+      <section class="container section topic-pros" aria-labelledby="pros-title">
+        <div class="section__head">
+          <h2 id="pros-title">{service.pros} who show their work</h2>
+          <a href={href(`/contractors/${service.code}/`)}>All {service.pros.toLowerCase()}</a>
+        </div>
+        <p class="muted">Finished {service.label.toLowerCase()} jobs with photos, the city, and about what each cost.</p>
+        <div data-recent-work data-service={service.code} data-limit="3" hidden>
+          <ol class="cards cards--projects" />
+        </div>
+        <div class="btn-row topic-pros__links">
+          <a class="btn btn--primary" href={href(`/contractors/${service.code}/`)}>Find {service.pros.toLowerCase()}</a>
+          <a class="btn" href={href(`/work/${service.code}/`)}>Recent {service.label.toLowerCase()} jobs</a>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .topic-icon {
+    margin-top: var(--space-3);
+    width: 64px;
+    height: 64px;
+  }
+  .topic-pros {
+    border-top: 1px solid var(--rail);
+  }
+  .topic-pros [data-recent-work] {
+    margin-bottom: var(--space-3);
+  }
+  .topic-pros__links {
+    margin-top: var(--space-3);
+  }
+</style>

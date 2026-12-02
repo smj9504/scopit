@@ -1,0 +1,132 @@
+---
+/**
+ * The contractor profile fields, shared by the join form and the account
+ * page's "Edit profile". Field names match src/server/validate.ts.
+ */
+import Field from './Field.astro';
+import ServiceTiles from './ServiceTiles.astro';
+import { LIMITS, STATES } from '../../shared/constants';
+import { US_STATES } from '../../shared/us-states';
+import { LICENSE_LOOKUPS } from '../../shared/licenses';
+
+interface Props {
+  /** Join form: also asks for the email address. */
+  join?: boolean;
+}
+const { join = false } = Astro.props;
+---
+
+<fieldset>
+  <legend>Your business</legend>
+  <Field name="businessName" label="Business name" required autocomplete="organization" maxlength={LIMITS.nameMax} />
+  <Field name="contactName" label="Your name" required autocomplete="name" maxlength={LIMITS.nameMax} hint="Shown only in emails to you, not on your profile." />
+  {
+    join && (
+      <Field
+        name="email"
+        label="Email"
+        type="email"
+        required
+        autocomplete="email"
+        inputmode="email"
+        maxlength={LIMITS.emailMax}
+        hint="Messages from owners and your sign-in links go here. Never shown publicly."
+      />
+    )
+  }
+  <Field name="phone" label="Phone" type="tel" required autocomplete="tel" inputmode="tel" maxlength={LIMITS.phoneMax} />
+  <label class="check-row" for="showPhone">
+    <input class="check" type="checkbox" id="showPhone" name="showPhone" value="yes" />
+    <span>Show this phone number on my profile, so owners can call me directly</span>
+  </label>
+  <Field name="website" label="Website" inputmode="url" autocomplete="url" maxlength={LIMITS.urlMax} placeholder="example.com" />
+  <div class="form-row form-row--2">
+    <Field name="baseCity" label="City your business is in" required autocomplete="address-level2" maxlength={LIMITS.cityMax} />
+    <Field
+      name="baseState"
+      label="State"
+      as="select"
+      required
+      autocomplete="address-level1"
+      placeholderOption="Choose a state"
+      options={US_STATES}
+    />
+  </div>
+</fieldset>
+
+<fieldset id="trades" data-multi="trades" aria-describedby="trades-hint trades-error">
+  <legend>The work you do</legend>
+  <p class="field__hint" id="trades-hint">Choose up to {LIMITS.tradesMax}. Your profile shows in the directory for each one.</p>
+  <p class="field__error" id="trades-error"></p>
+  <ServiceTiles name="trades" mode="trade" compact />
+  <label class="check-row accepts-insurance" for="acceptsInsurance">
+    <input class="check" type="checkbox" id="acceptsInsurance" name="acceptsInsurance" value="yes" />
+    <span>I work on insurance claim jobs</span>
+  </label>
+</fieldset>
+
+<fieldset>
+  <legend>Where you work</legend>
+  <Field
+    name="serviceAreas"
+    label="Cities and counties you serve"
+    as="textarea"
+    required
+    rows={4}
+    hint={`One per line, as City, ST. Virginia, Maryland, and DC only. Up to ${LIMITS.serviceAreasMax}. For example: Fairfax, VA · Montgomery County, MD · Washington, DC`}
+  />
+</fieldset>
+
+<fieldset>
+  <legend>About your business</legend>
+  <Field
+    name="description"
+    label="Description"
+    as="textarea"
+    required
+    rows={6}
+    maxlength={LIMITS.descriptionMax}
+    hint={`What you do, how long you’ve done it, and what owners should know. ${LIMITS.descriptionMin}–${LIMITS.descriptionMax} characters, no links.`}
+  />
+</fieldset>
+
+<fieldset>
+  <legend>License <span class="field__optional">(optional, recommended)</span></legend>
+  <p class="field__hint">
+    Shown on your profile with a link to the state’s lookup, so owners can check it. If we check it ourselves, the
+    profile says so with the date.
+  </p>
+  <div class="form-row form-row--2">
+    <Field
+      name="licenseState"
+      label="Issued by"
+      as="select"
+      placeholderOption="Choose"
+      options={STATES.map((s) => ({ value: s.code, label: s.name }))}
+      optionalNote={false}
+    />
+    <Field name="licenseNumber" label="License number" maxlength={LIMITS.licenseMax} optionalNote={false} />
+  </div>
+  <ul class="lookups">
+    {
+      Object.values(LICENSE_LOOKUPS).map((l) => (
+        <li>
+          <a href={l.url} rel="noopener" target="_blank">
+            {l.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</fieldset>
+
+<style>
+  .accepts-insurance {
+    margin-top: var(--space-2);
+  }
+  .lookups {
+    margin: var(--space-2) 0 0;
+    padding-left: 1.1rem;
+    font-size: 0.9375rem;
+  }
+</style>

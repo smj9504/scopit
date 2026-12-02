@@ -1,0 +1,27 @@
+# Scopit Repair (repair/): independent of the Scopit app's CI.
+# Runs type checks, unit tests, the build, and the built-site checks.
+name: Repair site
+
+on:
+  push:
+    branches: [main]
+    paths: ['repair/**', '.github/workflows/repair.yml']
+  pull_request:
+    paths: ['repair/**', '.github/workflows/repair.yml']
+
+jobs:
+  check:
+    name: Check, test, build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: repair
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: repair/.nvmrc
+          cache: npm
+          cache-dependency-path: repair/package-lock.json
+      - run: npm ci
+      - run: npm run ci

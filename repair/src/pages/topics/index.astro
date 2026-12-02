@@ -1,0 +1,81 @@
+---
+/** /topics/: every repair topic, with the guides in each. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import ServiceIcon from '../../components/ServiceIcon.astro';
+import { articlePath, getTopics, topicPath } from '../../content-helpers';
+import { breadcrumbLd } from '../../seo/jsonld';
+import { href } from '../../site';
+
+const topics = await getTopics();
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Topics', path: '/topics/' },
+];
+---
+
+<BaseLayout
+  title="Repair topics: roofs, water damage, plumbing, and more"
+  description="Browse Scopit Repair's guides by topic: roofing, siding, water damage, plumbing, electrical, heating and cooling, mold, and more."
+  path="/topics/"
+  jsonLd={[breadcrumbLd(crumbs)]}
+>
+  <PageHead crumbs={crumbs} label="Guides by topic" title="Repair <mark>topics</mark>" lede="Pick the part of the house or building that needs attention." />
+  <div class="container section">
+    <ul class="topic-grid">
+      {
+        topics.map((t) => (
+          <li class="topic-card">
+            <ServiceIcon code={t.code} size={48} />
+            <h2 class="topic-card__title">
+              <a href={href(topicPath(t.code))}>{t.label}</a>
+            </h2>
+            <p class="muted">{t.blurb}</p>
+            <ul class="topic-card__list">
+              {t.articles.slice(0, 3).map((a) => (
+                <li>
+                  <a href={href(articlePath(a))}>{a.data.title}</a>
+                </li>
+              ))}
+            </ul>
+            {t.articles.length > 3 && (
+              <p>
+                <a href={href(topicPath(t.code))}>All {t.articles.length} guides</a>
+              </p>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .topic-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-3);
+  }
+  .topic-card {
+    border-radius: var(--radius-lg);
+    background: var(--paper);
+    padding: var(--space-3);
+  }
+  .topic-card > :last-child {
+    margin-bottom: 0;
+  }
+  .topic-card__title {
+    font-size: 1.375rem;
+    margin: 0.5rem 0 0.25rem;
+  }
+  .topic-card__list {
+    padding-left: 1.1rem;
+    font-size: 1rem;
+  }
+  .topic-card__list li + li {
+    margin-top: 0.35rem;
+  }
+</style>

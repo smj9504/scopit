@@ -1,0 +1,151 @@
+---
+/**
+ * Shared header. Owners' links first; contractors get one link to their
+ * own section. No JavaScript: on small screens the links wrap to a second row.
+ */
+import { href } from '../site';
+
+interface Props {
+  /** Site path of the current page, used to mark the current link. Empty in the /shell/ template. */
+  path: string;
+}
+
+const { path } = Astro.props;
+
+const links = [
+  { label: 'Guides', path: '/guides/', match: ['/guides/', '/topics/'] },
+  { label: 'Find a contractor', path: '/contractors/', match: ['/contractors/', '/message/'] },
+  { label: 'Recent jobs', path: '/work/', match: ['/work/'] },
+];
+const forContractors = path.startsWith('/for-contractors/') || path.startsWith('/account/');
+const current = (match: string[]) => Boolean(path) && match.some((m) => path.startsWith(m));
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href={href('/')}>
+      <span class="orb brand__orb" aria-hidden="true"></span>
+      <span class="brand__name">Scopit</span>{' '}<span class="brand__tag">Repair</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        {
+          links.map((l) => (
+            <li>
+              <a href={href(l.path)} aria-current={current(l.match) ? 'page' : undefined}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="site-header__end">
+      <a class="site-header__link" href={href('/for-contractors/')} aria-current={forContractors ? 'page' : undefined}
+        >For contractors</a
+      >
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--rail);
+    background: var(--bg);
+  }
+  .site-header__inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'brand end'
+      'nav nav';
+    align-items: center;
+    column-gap: 2rem;
+  }
+  .brand {
+    grid-area: brand;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 64px;
+    color: var(--ink);
+    text-decoration: none;
+    justify-self: start;
+  }
+  .brand__orb {
+    --orb: 22px;
+    margin-right: 0.3rem;
+  }
+  .brand__name {
+    font-weight: 600;
+    font-size: 1.3rem;
+    letter-spacing: -0.02em;
+  }
+  .brand__tag {
+    font-weight: 400;
+    font-size: 1.3rem;
+    letter-spacing: -0.02em;
+    color: var(--muted);
+  }
+  .site-header__end {
+    grid-area: end;
+  }
+  .site-header__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.875rem;
+    border-radius: var(--pill);
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .site-header__link:hover,
+  .site-header__link[aria-current='page'] {
+    background: var(--paper);
+  }
+  .site-nav {
+    grid-area: nav;
+    border-top: 1px solid var(--rail);
+  }
+  .site-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0.25rem 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.125rem;
+  }
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border-radius: var(--pill);
+    color: var(--ink-soft);
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .site-nav li:first-child a {
+    margin-left: -0.75rem;
+  }
+  .site-nav a:hover,
+  .site-nav a[aria-current='page'] {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  @media (min-width: 900px) {
+    .site-header__inner {
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas: 'brand nav end';
+    }
+    .site-nav {
+      border-top: 0;
+    }
+    .site-nav li:first-child a {
+      margin-left: 0;
+    }
+  }
+</style>

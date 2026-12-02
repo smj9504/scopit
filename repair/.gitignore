@@ -1,0 +1,11 @@
+# Scopit Repair (independent of the Scopit app in ../frontend and ../backend)
+node_modules/
+dist/
+.astro/
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/

@@ -1,0 +1,53 @@
+---
+/** One page of the /guides/ list: page 1 at /guides/, later pages at /guides/page/N/. Newest first. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from './PageHead.astro';
+import RowList from './RowList.astro';
+import Pagination from './Pagination.astro';
+import TopicChips from './TopicChips.astro';
+import { ARTICLES_PER_PAGE, articleListPath, articlePageCount, articlePath, getArticles } from '../content-helpers';
+import { breadcrumbLd } from '../seo/jsonld';
+import { topicLabel } from '../shared/services';
+import { SITE } from '../site';
+
+interface Props {
+  page: number;
+}
+
+const { page } = Astro.props;
+const articles = await getArticles();
+const last = articlePageCount(articles.length);
+const first = (page - 1) * ARTICLES_PER_PAGE;
+const items = articles.slice(first, first + ARTICLES_PER_PAGE).map((a) => ({
+  title: a.data.title,
+  description: a.data.description,
+  path: articlePath(a),
+  date: a.data.date,
+  topic: { code: a.data.category, label: topicLabel(a.data.category) },
+}));
+const path = articleListPath(page);
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Guides', path: '/guides/' },
+  ...(page > 1 ? [{ name: `Page ${page}`, path }] : []),
+];
+const title = page > 1 ? `Home and building repair guides, page ${page} of ${last}` : `Home and building repair guides for ${SITE.region}`;
+const description =
+  page > 1
+    ? `Page ${page} of ${last} of Scopit Repair’s plain-language guides to roofs, water damage, plumbing, siding, and other repairs.`
+    : 'Plain-language guides to roofs, water damage, plumbing, siding, and other repairs, for homeowners and building owners in Virginia, Maryland, and DC.';
+---
+
+<BaseLayout title={title} description={description} path={path} jsonLd={[breadcrumbLd(crumbs)]}>
+  <PageHead
+    crumbs={crumbs}
+    label={page > 1 ? `Guides · Page ${page} of ${last}` : 'Guides · A new one most days'}
+    title="Repair guides, in <mark>plain language</mark>"
+    lede="What to check, what to do first, and what to ask before you hire. Each guide lists its sources and the date it was last reviewed."
+  />
+  <div class="container section">
+    <TopicChips />
+    {items.length > 0 ? <RowList items={items} label={page > 1 ? `Guides, page ${page}` : 'Guides'} start={first + 1} /> : <p class="muted">The first guides are on their way.</p>}
+    <Pagination current={page} last={last} pathFor={articleListPath} label="Guide pages" />
+  </div>
+</BaseLayout>

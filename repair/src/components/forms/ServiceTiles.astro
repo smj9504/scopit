@@ -1,0 +1,31 @@
+---
+/**
+ * Category tiles with their drawings, as checkboxes. Used for "What needs
+ * work?" on the message form and for a contractor's trades.
+ */
+import { SERVICES } from '../../shared/services';
+import { iconSvg } from '../../shared/icons';
+
+interface Props {
+  name: string;
+  /** "problem" shows what goes wrong (Roof: leaks…); "trade" shows the category name. */
+  mode: 'problem' | 'trade';
+  compact?: boolean;
+}
+const { name, mode, compact = false } = Astro.props;
+---
+
+<div class:list={['tiles', { 'tiles--compact': compact }]}>
+  {
+    SERVICES.map((s) => (
+      <label class="tile" for={`${name}-${s.code}`}>
+        <input type="checkbox" id={`${name}-${s.code}`} name={name} value={s.code} />
+        <span class="tile__face">
+          <Fragment set:html={iconSvg(s.code, { size: compact ? 36 : 44 })} />
+          <span class="tile__label">{mode === 'problem' ? s.problem : s.label}</span>
+          {!compact && <span class="tile__hint">{mode === 'problem' ? s.hint : s.blurb}</span>}
+        </span>
+      </label>
+    ))
+  }
+</div>

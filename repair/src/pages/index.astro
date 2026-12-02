@@ -1,0 +1,318 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RowList from '../components/RowList.astro';
+import { articlePath, getArticles } from '../content-helpers';
+import { organizationLd, websiteLd } from '../seo/jsonld';
+import { iconSvg } from '../shared/icons';
+import { SERVICES, topicLabel } from '../shared/services';
+import { href, SITE } from '../site';
+
+const latest = (await getArticles()).slice(0, 5).map((a) => ({
+  title: a.data.title,
+  description: a.data.description,
+  path: articlePath(a),
+  date: a.data.date,
+  topic: { code: a.data.category, label: topicLabel(a.data.category) },
+}));
+const heroServices = ['roofing', 'siding', 'water-damage', 'plumbing', 'electrical', 'hvac', 'kitchen-bath', 'handyman']
+  .map((code) => SERVICES.find((s) => s.code === code))
+  .filter((s): s is (typeof SERVICES)[number] => Boolean(s));
+---
+
+<BaseLayout
+  title="Repair guides and contractors who show their work, in VA, MD, and DC"
+  description="Free repair guides for homes and buildings in Virginia, Maryland, and DC, and contractors who post finished jobs with photos and what they cost."
+  path="/"
+  jsonLd={[organizationLd(), websiteLd()]}
+>
+  <section class="hero">
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <p class="label">For homeowners and building owners in Virginia, Maryland, and DC</p>
+        <h1>
+          <span class="hero__line">Something needs fixing?</span>{' '}
+          <mark class="hero__line">See the work before you call.</mark>
+        </h1>
+        <p class="lede">
+          Read plain-language repair guides. Then find a local contractor who shows finished jobs with photos, the city,
+          and about what each one cost.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href={href('/contractors/')}>Find a contractor</a>
+          <a class="btn" href={href('/guides/')}>Read the guides</a>
+        </div>
+        <p class="hero__note mono">Free · No sign-up to read or to send a message</p>
+      </div>
+      <nav class="stage hero__pick" aria-labelledby="pick-title">
+        <p class="hero__pick-title" id="pick-title">What needs work?</p>
+        <ul class="pick-grid">
+          {
+            heroServices.map((s) => (
+              <li>
+                <a class="pick" href={href(`/contractors/${s.code}/`)}>
+                  <Fragment set:html={iconSvg(s.code, { size: 40 })} />
+                  <span class="pick__label">{s.problem}</span>
+                  <span class="pick__hint">{s.hint}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="hero__pick-more"><a href={href('/contractors/')}>Something else</a></p>
+      </nav>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="how-title">
+    <div class="container">
+      <div class="section__head"><h2 id="how-title">How it works</h2></div>
+      <ol class="steps">
+        <li>
+          <span class="steps__num mono" aria-hidden="true">01</span>
+          <h3>Look at real jobs</h3>
+          <p>
+            Contractors post the jobs they finished: photos, the city, and about what it cost. For insurance jobs they
+            show the deductible, because that is usually what the owner paid.
+          </p>
+        </li>
+        <li>
+          <span class="steps__num mono" aria-hidden="true">02</span>
+          <h3>Send one message, with photos</h3>
+          <p>
+            Pick what needs work, add a few photos, and say how you’d like to be reached: phone, text, or email. The
+            message goes only to the contractor you chose.
+          </p>
+        </li>
+        <li>
+          <span class="steps__num mono" aria-hidden="true">03</span>
+          <h3>Hire with your eyes open</h3>
+          <p>
+            Our guides cover what to check and what to ask before you sign. Always get a written estimate and check the
+            license with the state.
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" data-recent-work data-limit="6" hidden aria-labelledby="recent-title">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="recent-title">Recent jobs and what they cost</h2>
+        <a href={href('/work/')}>All recent jobs</a>
+      </div>
+      <ol class="cards cards--projects"></ol>
+    </div>
+  </section>
+
+  {
+    latest.length > 0 && (
+      <section class="section" aria-labelledby="guides-title">
+        <div class="container">
+          <div class="section__head">
+            <h2 id="guides-title">Latest guides</h2>
+            <a href={href('/guides/')}>All guides</a>
+          </div>
+          <RowList items={latest} label="Latest guides" />
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section about-strip" aria-labelledby="about-title">
+    <div class="container about-strip__grid">
+      <div>
+        <p class="label">About this site</p>
+        <h2 id="about-title">Who runs this site</h2>
+      </div>
+      <div class="about-strip__body">
+        <p>
+          Scopit Repair is run by <a href={SITE.publisherUrl}>Scopit</a>, a company that makes estimating software for
+          repair and restoration contractors. We are not a contractor and we don’t do, inspect, or guarantee any work.
+        </p>
+        <ul class="facts">
+          <li><span class="facts__mark" aria-hidden="true">—</span> Free to read, free to send a message. No ads.</li>
+          <li><span class="facts__mark" aria-hidden="true">—</span> We never sell your information. A message goes only to the contractor you pick.</li>
+          <li><span class="facts__mark" aria-hidden="true">—</span> No paid placement, ratings, or reviews. Contractors with the newest work come first.</li>
+          <li><span class="facts__mark" aria-hidden="true">—</span> Homes, rentals, and commercial buildings.</li>
+        </ul>
+        <p>
+          Dealing with an insurance claim? Our sister site <a href={SITE.claimsUrl}>Scopit Claims</a> explains how claims
+          work.
+        </p>
+        <div class="btn-row about-strip__links">
+          <a class="btn" href={href('/about/')}>How the directory works</a>
+          <a class="btn" href={href('/for-contractors/')}>For contractors</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    border-bottom: 1px solid var(--rail);
+    padding-block: var(--space-4) var(--space-5);
+  }
+  .hero__grid {
+    display: grid;
+    gap: var(--space-4);
+    align-items: center;
+  }
+  .hero h1 {
+    margin-top: var(--space-2);
+  }
+  .hero__line {
+    display: block;
+  }
+  .hero .lede {
+    margin-bottom: var(--space-3);
+  }
+  .hero__note {
+    margin: var(--space-2) 0 0;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  @media (min-width: 960px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: var(--space-5);
+    }
+  }
+  .hero__pick {
+    padding: var(--space-3);
+  }
+  .hero__pick-title {
+    font-size: 1.25rem;
+    font-weight: 500;
+    margin: 0 0 var(--space-2);
+  }
+  .pick-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  @media (min-width: 560px) {
+    .pick-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 960px) {
+    .pick-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1180px) {
+    .pick-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .pick {
+    display: grid;
+    align-content: start;
+    gap: 0.2rem;
+    height: 100%;
+    padding: 0.85rem;
+    border-radius: var(--radius);
+    background: var(--raised);
+    box-shadow: var(--lift);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .pick:hover {
+    box-shadow:
+      0 0 0 1px var(--edge),
+      0 2px 6px rgba(0, 0, 0, 0.06);
+  }
+  .pick:focus-visible {
+    outline: none;
+    box-shadow: var(--lift), var(--ring);
+  }
+  .pick__label {
+    font-weight: 500;
+    margin-top: 0.25rem;
+  }
+  .pick__hint {
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    color: var(--muted);
+  }
+  .hero__pick-more {
+    margin: var(--space-2) 0 0;
+    font-size: 1rem;
+  }
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+  @media (min-width: 860px) {
+    .steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-4);
+    }
+  }
+  .steps li {
+    border-top: var(--hair);
+    padding-top: var(--space-2);
+  }
+  .steps__num {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  .steps h3 {
+    font-size: 1.25rem;
+    margin-bottom: 0.5rem;
+  }
+  .steps p {
+    color: var(--ink-soft);
+    margin: 0;
+  }
+  .about-strip__grid {
+    display: grid;
+    gap: var(--space-2) var(--space-5);
+    width: calc(100% - 2 * var(--gutter));
+    max-width: calc(var(--container) - 2 * var(--gutter));
+    background: var(--paper);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4) var(--space-3);
+  }
+  @media (min-width: 640px) {
+    .about-strip__grid {
+      padding: var(--space-5) var(--space-4);
+    }
+  }
+  @media (min-width: 960px) {
+    .about-strip__grid {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
+  }
+  .about-strip__body {
+    max-width: var(--measure);
+  }
+  .facts {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-3) 0;
+    border-top: 1px solid rgba(0, 0, 0, 0.07);
+  }
+  .facts li {
+    display: grid;
+    grid-template-columns: 1.5rem 1fr;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+  }
+  .facts__mark {
+    color: var(--faint);
+  }
+  .about-strip__links {
+    margin-top: var(--space-3);
+  }
+</style>

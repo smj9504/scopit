@@ -1,0 +1,60 @@
+---
+import '../styles/global.css';
+import '../styles/repair.css';
+import Seo from '../components/Seo.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { href } from '../site';
+
+export interface Props {
+  title: string;
+  description: string;
+  /** Site path without the base, e.g. "/guides/". */
+  path: string;
+  ogImage?: string;
+  ogImageAlt?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>[];
+  publishedTime?: string;
+  modifiedTime?: string;
+  section?: string;
+  tags?: string[];
+  /** Load the Cloudflare Turnstile script (form pages only). */
+  turnstile?: boolean;
+  /**
+   * Build the template for server-rendered pages (/shell/): the <head> tags
+   * and <main> are left as markers that the directory functions fill in.
+   */
+  shell?: boolean;
+}
+
+const { path, turnstile = false, shell = false, ...seo } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fdfcfc" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="preload" href={href('/fonts/inter-latin-400-normal.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={href('/fonts/inter-latin-300-normal.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title="Scopit Repair guides" href={href('/rss.xml')} />
+    {shell ? <Fragment set:html={'<!--ssr:head-->'} /> : <Seo path={path} {...seo} />}
+    {turnstile && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header path={shell ? '' : path} />
+    <main id="main" tabindex="-1">
+      {shell ? <Fragment set:html={'<!--ssr:main-->'} /> : <slot />}
+    </main>
+    <Footer />
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

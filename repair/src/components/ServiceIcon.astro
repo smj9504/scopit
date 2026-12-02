@@ -1,0 +1,13 @@
+---
+/** A category's line drawing (src/shared/icons.ts). Decorative: always next to its label. */
+import { iconSvg } from '../shared/icons';
+
+interface Props {
+  code: string;
+  size?: number;
+  class?: string;
+}
+const { code, size = 48, class: className } = Astro.props;
+---
+
+<Fragment set:html={iconSvg(code, { size, className })} />

@@ -1,0 +1,173 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import { breadcrumbLd } from '../../seo/jsonld';
+import { LIMITS } from '../../shared/constants';
+import { href, SITE } from '../../site';
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'For contractors', path: '/for-contractors/' },
+];
+---
+
+<BaseLayout
+  title="List your contracting business and show your finished jobs"
+  description="Handymen, plumbers, roofers, and other contractors in VA, MD, and DC: list your business free, post finished jobs with photos and prices, get messages by email."
+  path="/for-contractors/"
+  jsonLd={[breadcrumbLd(crumbs)]}
+>
+  <PageHead
+    crumbs={crumbs}
+    label="For contractors · Virginia, Maryland, DC"
+    title="Show your finished jobs. <mark>Hear from owners who saw them.</mark>"
+    lede="List your business for free. Post each job you finish with photos, the city, and about what it cost. Homeowners and building owners message you directly, with photos of their problem."
+  >
+    <div class="btn-row fc-actions">
+      <a class="btn btn--primary" href={href('/for-contractors/join/')}>List your business</a>
+      <a class="btn" href={href('/account/')}>Sign in</a>
+    </div>
+  </PageHead>
+
+  <section class="section">
+    <div class="container fc-grid">
+      <div>
+        <h2>What you get</h2>
+        <ul class="fc-list">
+          <li>
+            <strong>A profile page</strong> with your work, the areas you serve, your license, and a message button. Built
+            to be found on Google and in AI search tools like ChatGPT.
+          </li>
+          <li>
+            <strong>A page for every job</strong>: photos, the city, the kind of property, and the price. Share it on
+            Facebook or send the link to the next customer who asks “have you done one like mine?”
+          </li>
+          <li>
+            <strong>Messages in your inbox</strong>, with the owner’s photos attached and how they want to be reached:
+            call, text, or email. A message goes only to you, never to a list of competitors.
+          </li>
+          <li><strong>Newest work first.</strong> No paid placement. Profiles with recent projects show at the top.</li>
+        </ul>
+      </div>
+      <aside class="stage fc-aside" aria-labelledby="price-title">
+        <p class="label" id="price-title">Showing prices</p>
+        <p class="fc-aside__big">Cash job: about what it cost.</p>
+        <p class="fc-aside__big">Insurance job: the deductible only.</p>
+        <p class="muted">
+          On an insurance job the owner usually pays only the deductible, so that is the number owners want to see. A
+          range is fine for a cash job.
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <div class="container">
+      <h2 id="steps-title">How it works</h2>
+      <ol class="fc-steps">
+        <li><span class="mono">01</span><h3>Join</h3><p>About five minutes: your business, the work you do, and the cities you serve. Then confirm your email.</p></li>
+        <li><span class="mono">02</span><h3>Add a project</h3><p>Up to {LIMITS.projectPhotosMax} photos, the city, and the price. Photos are shrunk and stripped of location data in your browser.</p></li>
+        <li><span class="mono">03</span><h3>We review</h3><p>Usually within two business days. Then your profile and projects go live, and you can keep adding work any time.</p></li>
+        <li><span class="mono">04</span><h3>Answer messages</h3><p>They arrive at your email with photos. Reply directly; we are not in the middle.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="good-title">
+    <div class="container fc-grid">
+      <div>
+        <h2 id="good-title">A project post that gets messages</h2>
+        <ul class="fc-list">
+          <li>Start with the finished result, then before and during shots.</li>
+          <li>One wide photo that shows the whole area, then close-ups of the details you are proud of.</li>
+          <li>Leave out faces, house numbers, license plates, and anything personal. Ask the owner before you post.</li>
+          <li>Say what was wrong and what you did, in plain words: “Replaced 40 sq ft of rotted sheathing and re-shingled the back slope.”</li>
+          <li>Give an honest price. A range is fine. For insurance jobs, post only the deductible.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>The rules</h2>
+        <ul class="fc-list">
+          <li>Only post work your company did.</li>
+          <li>Keep your license and insurance current. If you list a license number, owners can check it with the state from your profile.</li>
+          <li>We can hide a project or remove a listing that breaks the <a href={href('/listing-terms/')}>Listing Terms</a>.</li>
+        </ul>
+        <p class="muted">Questions? Email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href={href('/for-contractors/join/')}>List your business</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .fc-actions {
+    margin-top: var(--space-3);
+  }
+  .fc-grid {
+    display: grid;
+    gap: var(--space-4);
+    align-items: start;
+  }
+  @media (min-width: 960px) {
+    .fc-grid {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: var(--space-5);
+    }
+  }
+  .fc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 var(--space-3);
+    border-top: var(--hair);
+  }
+  .fc-list li {
+    padding: 0.85rem 0;
+    border-bottom: var(--hair);
+  }
+  .fc-list strong {
+    font-weight: 500;
+  }
+  .fc-aside {
+    padding: var(--space-3);
+  }
+  .fc-aside__big {
+    font-size: 1.375rem;
+    font-weight: 300;
+    line-height: 1.3;
+    margin: 0.5rem 0;
+  }
+  .fc-steps {
+    list-style: none;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+  @media (min-width: 760px) {
+    .fc-steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1100px) {
+    .fc-steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .fc-steps li {
+    border-top: var(--hair);
+    padding-top: var(--space-2);
+  }
+  .fc-steps .mono {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .fc-steps h3 {
+    margin: 0.4rem 0;
+  }
+  .fc-steps p {
+    color: var(--ink-soft);
+    margin: 0;
+  }
+</style>

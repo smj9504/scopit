@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { breadcrumbLd, organizationLd } from '../seo/jsonld';
+import { INQUIRY_RETENTION_DAYS, PRICE_NOTE } from '../shared/constants';
+import { LICENSE_LOOKUPS } from '../shared/licenses';
+import { href, SITE } from '../site';
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'About', path: '/about/' },
+];
+---
+
+<BaseLayout
+  title="About Scopit Repair and how the contractor directory works"
+  description="Who runs Scopit Repair, how contractors are reviewed, what the prices on projects mean, how licenses are shown, and what happens to your messages."
+  path="/about/"
+  jsonLd={[breadcrumbLd(crumbs), organizationLd()]}
+>
+  <PageHead crumbs={crumbs} label="About" title="About this site" lede="Plain-language repair guides and a directory of contractors who show their finished work, for Virginia, Maryland, and DC." />
+
+  <div class="container section">
+    <div class="prose">
+      <h2 id="who">Who runs it</h2>
+      <p>
+        Scopit Repair is run by <a href={SITE.publisherUrl}>Scopit</a>, a company that makes estimating software for repair
+        and restoration contractors. We are not a contractor. We don’t do, inspect, or guarantee any work, and we are not
+        part of any agreement you make with a contractor.
+      </p>
+
+      <h2 id="guides">The guides</h2>
+      <p>
+        Each guide lists its sources, the date it was published, and the date it was last reviewed. We write for owners who
+        need to decide what to do next, not for people who want to do every repair themselves. When something is
+        dangerous or needs a licensed pro, the guide says so.
+      </p>
+
+      <h2 id="directory">How the directory works</h2>
+      <ul>
+        <li>Contractors join for free. We review each new listing before it appears.</li>
+        <li>Contractors post their own finished projects: photos, the city, the kind of property, and the price.</li>
+        <li>Profiles with the newest projects come first. There is no paid placement, and there are no ratings or reviews.</li>
+        <li>We can hide a project or remove a listing that breaks the <a href={href('/listing-terms/')}>Listing Terms</a>.</li>
+        <li>A listing is not a recommendation. Before you hire, get a written estimate and check the license.</li>
+      </ul>
+
+      <h2 id="prices">What the prices mean</h2>
+      <p>
+        For a job the owner paid for, the project shows about what it cost, as one amount or a range. For an insurance
+        claim job, it shows only the deductible, because that is usually all the owner paid out of pocket.
+      </p>
+      <p>{PRICE_NOTE} We don’t check the prices against invoices.</p>
+
+      <h2 id="licenses">Licenses</h2>
+      <p>
+        A contractor can list a license number. The profile then links to the state’s own lookup, so you can check it. When
+        we have checked it ourselves, the profile says “Checked by Scopit” with the date.
+      </p>
+      <ul>
+        {
+          Object.values(LICENSE_LOOKUPS).map((l) => (
+            <li>
+              <a href={l.url} rel="noopener">
+                {l.label}
+              </a>
+              . “{l.rule}” ({l.ruleSource})
+            </li>
+          ))
+        }
+      </ul>
+
+      <h2 id="messages">Your messages</h2>
+      <p>
+        A message goes only to the contractor you chose, with your photos attached. We don’t sell your information or add
+        you to any list. We keep a record of the message for {INQUIRY_RETENTION_DAYS} days, then delete it; photos are not
+        stored. See the <a href={href('/privacy/')}>Privacy Policy</a>.
+      </p>
+
+      <h2 id="claims">Insurance claims</h2>
+      <p>
+        If the repair is part of an insurance claim, our sister site <a href={SITE.claimsUrl}>Scopit Claims</a> explains how
+        claims work, in plain language.
+      </p>
+
+      <h2 id="contact">Contact</h2>
+      <p>Email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>. We read every message.</p>
+    </div>
+  </div>
+</BaseLayout>

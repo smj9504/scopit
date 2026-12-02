@@ -1,0 +1,12 @@
+---
+/**
+ * Template for the server-rendered directory pages (functions/contractors,
+ * functions/work). The functions read this file through env.ASSETS and fill
+ * the <!--ssr:head--> and <!--ssr:main--> markers; visitors get a 404 here
+ * (functions/shell). Built with the same header, footer, styles, and
+ * scripts as every other page, so a style change reaches both.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout shell title="" description="" path="/shell/" />

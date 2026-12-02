@@ -1,0 +1,30 @@
+---
+/** Links to every topic that has at least one live guide. */
+import { getTopics, topicPath } from '../content-helpers';
+import { iconSvg } from '../shared/icons';
+import { href } from '../site';
+
+interface Props {
+  current?: string;
+}
+const { current } = Astro.props;
+const topics = await getTopics();
+---
+
+{
+  topics.length > 1 && (
+    <nav class="chips-nav" aria-label="Topics">
+      <ul class="chips">
+        {topics.map((t) => (
+          <li>
+            <a class="chip" href={href(topicPath(t.code))} aria-current={t.code === current ? 'page' : undefined}>
+              <Fragment set:html={iconSvg(t.code, { size: 22 })} />
+              <span>{t.label}</span>
+              <span class="chip__count">{t.articles.length}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}

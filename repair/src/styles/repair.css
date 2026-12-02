@@ -1,0 +1,820 @@
+/* =====================================================================
+   Scopit Repair additions: directory cards, chips, photo gallery, price
+   box, the problem tiles and photo picker on forms, and the account pages.
+   These also style the server-rendered directory pages (they use the
+   /shell/ page's copy of this stylesheet), so keep class names stable.
+   ===================================================================== */
+
+/* The hidden attribute must win over component display rules (.btn is inline-flex). */
+[hidden] {
+  display: none !important;
+}
+
+.btn--small {
+  min-height: 40px;
+  padding: 0.45rem 1rem;
+  font-size: 0.9375rem;
+}
+.btn--danger {
+  color: var(--error);
+}
+.note {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  max-width: 70ch;
+}
+.count {
+  font-size: 0.875rem;
+  color: var(--muted);
+  margin-bottom: 0.75rem;
+}
+.empty h2 {
+  margin-top: 0.25rem;
+}
+.aside-title {
+  font-size: 1.3rem;
+}
+.how {
+  padding-left: 1.1rem;
+  margin-bottom: var(--space-2);
+}
+.how li + li {
+  margin-top: 0.4rem;
+}
+
+/* ---------- Chips (kind-of-work filters) ---------- */
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.chips-nav {
+  margin-bottom: var(--space-3);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: var(--pill);
+  background: var(--raised);
+  box-shadow: var(--lift);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.chip:hover {
+  background: var(--bg);
+}
+.chip svg {
+  width: 22px;
+  height: 22px;
+  margin-left: -0.35rem;
+}
+.chip__count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.chip[aria-current='page'] {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: none;
+}
+.chip[aria-current='page'] .chip__count {
+  color: rgba(255, 255, 255, 0.7);
+}
+.chip[aria-current='page'] svg {
+  filter: invert(1) grayscale(1) brightness(2);
+}
+
+.city-filter {
+  margin-bottom: var(--space-3);
+  max-width: 26rem;
+}
+.city-filter .label {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+.city-filter__row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* ---------- Directory layout ---------- */
+.directory {
+  display: grid;
+  gap: var(--space-4);
+}
+.directory__main {
+  min-width: 0;
+}
+@media (min-width: 1100px) {
+  .directory {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    gap: var(--space-5);
+    align-items: start;
+  }
+  .directory__aside {
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+
+/* ---------- Cards (contractors and projects) ---------- */
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--space-3);
+}
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  background: var(--raised);
+  box-shadow: var(--lift);
+  overflow: hidden;
+}
+.card__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--paper);
+}
+.card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.card__media--empty {
+  display: grid;
+  place-items: center;
+  color: var(--ink-soft);
+}
+.card__count {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: var(--pill);
+  background: rgba(0, 0, 0, 0.68);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.card__body {
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+  padding: 1rem 1.125rem 0.5rem;
+  flex: 1;
+}
+.card__body > * {
+  margin: 0;
+}
+.card__kicker {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.card__title {
+  font-size: 1.1875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.card__title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+/* The whole card opens the page; the buttons stay on top. */
+.card__title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.card:hover .card__title a {
+  text-decoration: underline;
+  text-decoration-color: var(--edge);
+}
+.card:has(.card__title a:focus-visible) {
+  box-shadow: var(--lift), var(--ring);
+}
+.card__title a:focus-visible {
+  outline: none;
+}
+.card__meta,
+.card__areas {
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+.card__price {
+  font-size: 1.0625rem;
+}
+.card__price strong {
+  font-weight: 600;
+}
+.card__flag {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.card__actions {
+  position: relative;
+  z-index: 2;
+  padding: 0.5rem 1.125rem 1.125rem;
+}
+.card .tag-list {
+  margin: 0.15rem 0;
+}
+
+/* ---------- Page heads ---------- */
+/* Also set in PageHead.astro's scoped style; repeated here for the server-rendered pages. */
+.page-head__label {
+  margin: var(--space-3) 0 0;
+}
+.crumbs + h1 {
+  margin-top: var(--space-3);
+}
+.profile-head__actions {
+  margin-top: var(--space-3);
+}
+
+/* ---------- Profile and project pages ---------- */
+.profile,
+.project {
+  display: grid;
+  gap: var(--space-4);
+}
+.profile__main,
+.project__main {
+  min-width: 0;
+}
+.profile__about {
+  margin-top: var(--space-5);
+}
+@media (min-width: 1000px) {
+  .profile,
+  .project {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: var(--space-5);
+    align-items: start;
+  }
+  .profile__aside,
+  .project__aside {
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+.facts-list {
+  margin: 0 0 var(--space-3);
+  border-top: var(--hair);
+}
+.facts-list > div {
+  padding: 0.75rem 0;
+  border-bottom: var(--hair);
+}
+.facts-list dt {
+  margin-bottom: 0.15rem;
+}
+.facts-list dd {
+  margin: 0;
+  font-size: 1rem;
+}
+.trades-drawn {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: var(--space-3);
+}
+.trade-drawn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 500;
+}
+.trade-drawn svg {
+  flex: none;
+  border-radius: 10px;
+  background: var(--paper);
+  padding: 4px;
+  width: 44px;
+  height: 44px;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  gap: 0.5rem;
+}
+.gallery__item {
+  margin: 0;
+  min-width: 0;
+}
+.gallery__item a {
+  display: block;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--paper);
+  aspect-ratio: 4 / 3;
+}
+.gallery__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gallery__item--lead {
+  grid-column: 1 / -1;
+}
+.gallery__item--lead a {
+  aspect-ratio: auto;
+}
+.gallery__item--lead img {
+  height: auto;
+  max-height: 70vh;
+  object-fit: contain;
+  margin-inline: auto;
+}
+.gallery figcaption {
+  font-size: 0.875rem;
+  color: var(--muted);
+  margin-top: 0.3rem;
+}
+.project__text {
+  margin-top: var(--space-4);
+}
+.price-box {
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  padding: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.price-box > * {
+  margin: 0;
+}
+.price-box__headline {
+  font-size: 2rem;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 0.25rem 0 0.5rem;
+}
+.price-box__detail {
+  font-weight: 500;
+}
+.price-box__note {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.by-card {
+  margin-bottom: var(--space-3);
+}
+.by-card > * {
+  margin: 0 0 0.5rem;
+}
+.by-card__name {
+  font-size: 1.3rem;
+}
+.share .btn-row {
+  margin-top: 0.4rem;
+}
+.share__status {
+  font-size: 0.9375rem;
+  margin: 0.4rem 0 0;
+}
+.share__status:empty {
+  display: none;
+}
+.more-work {
+  border-top: 1px solid var(--rail);
+}
+
+/* Photo viewer (progressive: without JavaScript the links open the photo). */
+.viewer {
+  border: 0;
+  padding: 0;
+  max-width: 100vw;
+  max-height: 100vh;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.94);
+  color: #fff;
+}
+.viewer::backdrop {
+  background: rgba(0, 0, 0, 0.94);
+}
+.viewer__frame {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+.viewer__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+}
+.viewer__bar p {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+.viewer img {
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto;
+  object-fit: contain;
+  min-height: 0;
+}
+.viewer button {
+  min-height: 44px;
+  min-width: 44px;
+  border: 0;
+  border-radius: var(--pill);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font: 500 1rem/1 var(--font-sans);
+  padding: 0 1rem;
+  cursor: pointer;
+}
+.viewer button:focus-visible {
+  outline: 2px solid #fff;
+}
+.viewer__nav {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+
+/* ---------- Pager (server-rendered lists) ---------- */
+.pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: var(--space-4);
+}
+
+/* ---------- Tiles: problems on the message form, trades on the join form ---------- */
+.tiles {
+  display: grid;
+  /* Two per row on a phone, so the list of sixteen stays short. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
+  gap: 0.6rem;
+}
+.tile {
+  position: relative;
+  cursor: pointer;
+}
+.tile input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.tile__face {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 0.2rem;
+  height: 100%;
+  padding: 0.85rem 0.9rem 0.9rem;
+  border-radius: var(--radius);
+  background: var(--raised);
+  box-shadow: var(--lift);
+  transition: box-shadow 120ms ease;
+}
+.tile__face svg {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 0.2rem;
+}
+.tile__label {
+  font-weight: 500;
+  line-height: 1.3;
+}
+.tile__hint {
+  font-size: 0.875rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.tile:hover .tile__face {
+  box-shadow:
+    0 0 0 1px var(--edge),
+    0 2px 6px rgba(0, 0, 0, 0.06);
+}
+.tile input:checked + .tile__face {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.tile input:checked + .tile__face::after {
+  content: '';
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--ink)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 0.85rem no-repeat;
+}
+.tile input:focus-visible + .tile__face {
+  box-shadow:
+    0 0 0 2px var(--ink),
+    var(--ring);
+}
+.tile input:disabled + .tile__face {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.tiles--compact {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+}
+.tiles--compact .tile__face {
+  grid-template-columns: 36px 1fr;
+  grid-template-rows: auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 2.2rem 0.6rem 0.7rem;
+}
+.tiles--compact .tile__face svg {
+  width: 36px;
+  height: 36px;
+  margin: 0;
+}
+
+/* ---------- Photo picker ---------- */
+.photo-picker__drop {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: var(--space-3);
+  border: 1.5px dashed var(--edge);
+  border-radius: var(--radius-lg);
+  background: var(--raised);
+  text-align: center;
+}
+.photo-picker__drop.is-over {
+  border-color: var(--focus);
+  background: #f4f8ff;
+}
+.photo-picker__drop p {
+  margin: 0;
+}
+.photo-picker__input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.photo-picker__input:focus-visible + .btn {
+  box-shadow: var(--lift), var(--ring);
+}
+.photo-list {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+  gap: 0.75rem;
+}
+.photo-list:empty {
+  display: none;
+}
+.photo-item {
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+}
+.photo-item__img {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--paper);
+}
+.photo-item__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-item__badge {
+  position: absolute;
+  left: 0.4rem;
+  top: 0.4rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: var(--pill);
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.photo-item__state {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0.5rem;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.78);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.photo-item__state--error {
+  color: var(--error);
+}
+.photo-item__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 0.6rem;
+  border: 0;
+  border-radius: var(--pill);
+  background: var(--raised);
+  box-shadow: var(--lift);
+  color: var(--ink);
+  font: 500 0.875rem/1 var(--font-sans);
+  cursor: pointer;
+}
+.icon-btn:hover {
+  background: var(--bg);
+}
+.icon-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--lift), var(--ring);
+}
+.icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.photo-item .input {
+  min-height: 40px;
+  font-size: 0.9375rem;
+  padding: 0.4rem 0.6rem;
+}
+
+/* ---------- Forms: small additions ---------- */
+.subfieldset {
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 0 var(--space-2) !important;
+  background: transparent !important;
+  min-width: 0;
+}
+.subfieldset legend {
+  font-size: 1.125rem;
+  margin: 0 0 0.25rem;
+  padding: 0;
+}
+.form legend .field__optional {
+  font-size: 1rem;
+}
+.form fieldset > .field__hint {
+  margin-bottom: var(--space-2);
+}
+.input--money {
+  max-width: 12rem;
+}
+.check-row {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr;
+  gap: 0.6rem;
+  align-items: start;
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+.consent {
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  padding: 0.5rem var(--space-3) var(--space-2);
+}
+.consent .choice span {
+  font-weight: 500;
+}
+.consent__note {
+  font-size: 1rem;
+  margin: 0.25rem 0 0;
+}
+
+/* ---------- Message page: who it goes to ---------- */
+.to-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  border-radius: var(--radius-lg);
+  background: var(--raised);
+  box-shadow: var(--lift);
+  padding: 1rem 1.25rem;
+  margin-bottom: var(--space-3);
+}
+.to-card p {
+  margin: 0;
+}
+.to-card__name {
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+/* ---------- Account ---------- */
+.account-grid {
+  display: grid;
+  gap: var(--space-4);
+}
+.account-grid > * {
+  min-width: 0;
+}
+@media (min-width: 1000px) {
+  .account-grid {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: var(--space-5);
+    align-items: start;
+  }
+}
+.status-panel {
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  padding: var(--space-3);
+}
+.status-panel > :last-child {
+  margin-bottom: 0;
+}
+.own-projects {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: var(--hair);
+}
+.own-project {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  padding: 1rem 0;
+  border-bottom: var(--hair);
+}
+.own-project__thumb {
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--paper);
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.own-project__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.own-project__title {
+  font-size: 1.125rem;
+  font-weight: 500;
+  margin: 0;
+}
+.own-project__meta {
+  font-size: 0.9375rem;
+  color: var(--muted);
+  margin: 0.15rem 0 0.5rem;
+}
+.badge {
+  display: inline-block;
+  padding: 0.05rem 0.6rem;
+  border-radius: var(--pill);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  vertical-align: 0.1em;
+}
+.badge--live {
+  background: #e7f4ea;
+  color: #14532d;
+}
+.badge--hidden {
+  background: var(--error-bg);
+  color: var(--error);
+}
+
+/* Only without JavaScript. src/scripts/site.ts puts .js on <html>. */
+.js [data-hide-with-js] {
+  display: none !important;
+}

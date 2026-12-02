@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHead from '../../../components/PageHead.astro';
+import FormShell from '../../../components/forms/FormShell.astro';
+import ProfileFields from '../../../components/forms/ProfileFields.astro';
+import { breadcrumbLd } from '../../../seo/jsonld';
+import { JOIN_AGREEMENTS, LIMITS } from '../../../shared/constants';
+import { href } from '../../../site';
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'For contractors', path: '/for-contractors/' },
+  { name: 'List your business', path: '/for-contractors/join/' },
+];
+---
+
+<BaseLayout
+  title="List your business on Scopit Repair"
+  description="Free listing for contractors in Virginia, Maryland, and DC. Add your business, then post finished jobs with photos, the city, and the price."
+  path="/for-contractors/join/"
+  jsonLd={[breadcrumbLd(crumbs)]}
+  turnstile
+>
+  <PageHead
+    crumbs={crumbs}
+    label="For contractors · Free"
+    title="List your <mark>business</mark>"
+    lede="About five minutes. After you confirm your email, you can add projects right away. We review new listings, usually within two business days."
+  >
+    <p class="muted join-signin">Already listed? <a href={href('/account/')}>Sign in</a>.</p>
+  </PageHead>
+
+  <div class="container section join">
+    <FormShell id="join-form" action="/api/join" submitLabel="Create my listing" turnstileAction="join">
+      <ProfileFields join />
+
+      <fieldset>
+        <legend>Agreements</legend>
+        {
+          JOIN_AGREEMENTS.map((a) => (
+            <div class="agreement">
+              <label class="choice" for={`agree_${a.key}`}>
+                <input class="check" type="checkbox" id={`agree_${a.key}`} name={`agree_${a.key}`} value="yes" aria-describedby={`agree_${a.key}-error`} />
+                <span>
+                  {a.key === 'listingTerms' ? (
+                    <>
+                      I have read and agree to the <a href={href('/listing-terms/')}>Contractor Listing Terms</a>.
+                    </>
+                  ) : (
+                    a.label
+                  )}
+                </span>
+              </label>
+              <p class="field__error" id={`agree_${a.key}-error`} />
+            </div>
+          ))
+        }
+      </fieldset>
+    </FormShell>
+
+    <div class="success-panel" data-success-for="join-form" hidden tabindex="-1" role="status">
+      <h2>Check your email</h2>
+      <p>
+        We sent a link to <strong data-email></strong>. Open it to confirm your address and sign in. Then add your first
+        project: up to {LIMITS.projectPhotosMax} photos, the city, and the price.
+      </p>
+      <p class="muted">
+        No email after a few minutes? Check spam, or ask for a new link on the <a href={href('/account/sign-in/')}>sign-in page</a>.
+      </p>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { enhanceForm } from '../../../scripts/forms';
+
+  const form = document.getElementById('join-form') as HTMLFormElement;
+  enhanceForm(form, {
+    validate(f, data) {
+      const errors: Record<string, string> = {};
+      f.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('.field [required]').forEach((el) => {
+        if (!el.value.trim()) errors[el.name] = 'This field is required.';
+      });
+      const trades = data.trades;
+      if (!trades || (Array.isArray(trades) && trades.length === 0)) errors.trades = 'Choose at least one kind of work you do.';
+      f.querySelectorAll<HTMLInputElement>('input[name^="agree_"]').forEach((box) => {
+        if (!box.checked) errors[box.name] = 'You must agree to this to be listed.';
+      });
+      return errors;
+    },
+    onSuccess() {
+      const email = (form.elements.namedItem('email') as HTMLInputElement).value;
+      document.querySelector('[data-email]')!.textContent = email;
+    },
+  });
+
+  // Keep the trade choices to the limit.
+  const MAX = 8;
+  const boxes = [...form.querySelectorAll<HTMLInputElement>('input[name="trades"]')];
+  const sync = () => {
+    const n = boxes.filter((b) => b.checked).length;
+    for (const b of boxes) b.disabled = !b.checked && n >= MAX;
+  };
+  boxes.forEach((b) => b.addEventListener('change', sync));
+</script>
+
+<style>
+  .join {
+    max-width: 52rem;
+  }
+  .join-signin {
+    margin: var(--space-2) 0 0;
+  }
+  .agreement + .agreement {
+    border-top: var(--hair);
+  }
+  .agreement .choice span {
+    font-weight: 400;
+  }
+</style>

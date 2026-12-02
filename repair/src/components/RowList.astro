@@ -1,0 +1,69 @@
+---
+/** Numbered rows with thin dividers, used for article lists. */
+import { href } from '../site';
+import { formatDateShort, toIsoDate } from '../shared/dates';
+import { iconSvg } from '../shared/icons';
+
+export interface RowItem {
+  title: string;
+  description: string;
+  path: string;
+  date?: Date;
+  /** Topic code: shows its drawing and label. */
+  topic?: { code: string; label: string };
+}
+
+interface Props {
+  items: RowItem[];
+  label?: string;
+  /** Number of the first row, when the list continues from an earlier page. */
+  start?: number;
+}
+
+const { items, label, start = 1 } = Astro.props;
+---
+
+<ol class="rows" aria-label={label} start={start === 1 ? undefined : start}>
+  {
+    items.map((item, i) => (
+      <li class="row">
+        <a class="row__link" href={href(item.path)}>
+          <span class="row__num" aria-hidden="true">
+            {String(start + i).padStart(2, '0')}
+          </span>
+          <span>
+            <span class="row__title">{item.title}</span>
+            <span class="row__desc">{item.description}</span>
+          </span>
+          <span class="row__meta">
+            {item.topic && (
+              <span class="row__topic">
+                <Fragment set:html={iconSvg(item.topic.code, { size: 22 })} />
+                {item.topic.label}
+              </span>
+            )}
+            {item.date && <time datetime={toIsoDate(item.date)}>{formatDateShort(item.date)}</time>}
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .row__topic {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-right: 0.75rem;
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+  @media (min-width: 760px) {
+    .row__topic {
+      display: flex;
+      justify-content: flex-end;
+      margin: 0 0 0.25rem;
+    }
+  }
+</style>

@@ -1,0 +1,399 @@
+---
+/**
+ * /account/project/?id=<id|new>: add or edit one project. Saves the text,
+ * then uploads each new photo (shrunk in the browser), then publishes or
+ * keeps it as a draft.
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHead from '../../../components/PageHead.astro';
+import FormShell from '../../../components/forms/FormShell.astro';
+import Field from '../../../components/forms/Field.astro';
+import PhotoPicker from '../../../components/forms/PhotoPicker.astro';
+import { LIMITS, PRICE_NOTE, PROPERTY_TYPES, STATES } from '../../../shared/constants';
+import { SERVICES } from '../../../shared/services';
+import { href } from '../../../site';
+
+const crumbs = [
+  { name: 'Your account', path: '/account/' },
+  { name: 'Project', path: '/account/project/' },
+];
+---
+
+<BaseLayout title="Add or edit a project" description="Add a finished job to your Scopit Repair profile: photos, the city, the kind of work, and about what it cost." path="/account/project/" noindex>
+  <PageHead crumbs={crumbs} label="Your account" title="Add a project" lede="One finished job: photos, where it was, what you did, and about what it cost." />
+
+  <div class="container section editor">
+    <p data-loading class="muted" aria-live="polite">Loading…</p>
+    <section class="block" data-signed-out hidden>
+      <h2>Sign in first</h2>
+      <p><a class="btn btn--primary" href={href('/account/sign-in/')}>Sign in</a></p>
+    </section>
+    <section class="block" data-missing hidden>
+      <h2>Project not found</h2>
+      <p><a class="btn" href={href('/account/')}>Back to your account</a></p>
+    </section>
+    <p class="notice notice--error" data-hidden-note hidden>
+      Scopit hid this project, so it is not shown on the site. You can still edit it. Email us if you think it was a mistake.
+    </p>
+
+    <FormShell id="project-form" action="/api/account/projects" submitLabel="Publish project" class="project-form">
+      <fieldset>
+        <legend>The job</legend>
+        <Field name="title" label="Title" required maxlength={LIMITS.projectTitleMax} hint="What you did, in a few words. For example: “Roof replacement after hail” or “Burst pipe: drywall and floor repair”." />
+        <Field name="service" label="Kind of work" as="select" required placeholderOption="Choose one" options={SERVICES.map((s) => ({ value: s.code, label: s.label }))} />
+        <div class="form-row form-row--2">
+          <Field name="city" label="City or county" required maxlength={LIMITS.cityMax} hint="No street address." />
+          <Field name="state" label="State" as="select" required placeholderOption="Choose" options={STATES.map((s) => ({ value: s.code, label: s.name }))} />
+        </div>
+        <fieldset class="subfieldset" id="propertyType" aria-describedby="propertyType-error">
+          <legend class="field__label">Property</legend>
+          <div class="choice-grid">
+            {
+              PROPERTY_TYPES.map((p) => (
+                <label class="choice" for={`pt-${p.code}`}>
+                  <input class="radio" type="radio" id={`pt-${p.code}`} name="propertyType" value={p.code} />
+                  <span>{p.label}</span>
+                </label>
+              ))
+            }
+          </div>
+          <p class="field__error" id="propertyType-error"></p>
+        </fieldset>
+        <Field name="completedOn" label="Month finished" type="month" placeholder="2026-10" hint="Year and month, for example 2026-10." />
+      </fieldset>
+
+      <fieldset>
+        <legend>Price</legend>
+        <fieldset class="subfieldset" id="paymentType" aria-describedby="paymentType-error">
+          <legend class="field__label">How was it paid for?</legend>
+          <div class="choice-grid choice-grid--2">
+            <label class="choice" for="pay-cash">
+              <input class="radio" type="radio" id="pay-cash" name="paymentType" value="cash" />
+              <span>Paid by the owner <span class="muted">· show about what it cost</span></span>
+            </label>
+            <label class="choice" for="pay-insurance">
+              <input class="radio" type="radio" id="pay-insurance" name="paymentType" value="insurance" />
+              <span>Insurance claim <span class="muted">· show only the deductible</span></span>
+            </label>
+          </div>
+          <p class="field__error" id="paymentType-error"></p>
+        </fieldset>
+        <div data-pay="cash" hidden>
+          <div class="form-row form-row--2">
+            <Field name="costLow" label="About what it cost" inputmode="decimal" inputClass="input--money" placeholder="$12,500" hint="Whole dollars." optionalNote={false} />
+            <Field name="costHigh" label="Up to (for a range)" inputmode="decimal" inputClass="input--money" placeholder="$14,000" />
+          </div>
+        </div>
+        <div data-pay="insurance" hidden>
+          <Field name="deductible" label="Deductible the owner paid" inputmode="decimal" inputClass="input--money" placeholder="$1,000" hint="Insurance paid the rest. Only the deductible is shown." optionalNote={false} />
+        </div>
+        <p class="note">{PRICE_NOTE}</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>What you did</legend>
+        <Field
+          name="description"
+          label="Description"
+          as="textarea"
+          required
+          rows={6}
+          maxlength={LIMITS.projectTextMax}
+          hint="What was wrong, what you did, and anything the owner liked. Plain words; no links."
+        />
+      </fieldset>
+
+      <section class="saved-photos" data-saved-photos hidden aria-labelledby="saved-title">
+        <h2 id="saved-title" class="saved-photos__title">Photos on this project</h2>
+        <p class="field__hint">The first photo is the cover. Use the arrows to change the order.</p>
+        <ul class="photo-list" data-saved-list></ul>
+      </section>
+
+      <PhotoPicker
+        legend="Add photos"
+        hint={`Up to ${LIMITS.projectPhotosMax} per project. Finished result first, then before and during. Leave out faces, house numbers, and anything personal.`}
+        max={LIMITS.projectPhotosMax}
+        required
+      />
+
+      <Fragment slot="before-submit">
+        <div class="btn-row editor__extra">
+          <button class="btn" type="button" data-draft>Save as draft</button>
+          <button class="btn btn--danger" type="button" data-delete hidden>Delete project</button>
+        </div>
+      </Fragment>
+    </FormShell>
+  </div>
+</BaseLayout>
+
+<script>
+  import { clearErrors, serialize, setStatus, showErrors, sendJson, type ServerReply } from '../../../scripts/forms';
+  import { PhotoPicker } from '../../../scripts/photos';
+
+  interface SavedPhoto {
+    id: string;
+    thumb: string;
+    caption: string;
+  }
+  interface Project {
+    id: string;
+    status: string;
+    title: string;
+    service: string;
+    city: string;
+    state: string;
+    propertyType: string;
+    paymentType: string;
+    costLow: number | null;
+    costHigh: number | null;
+    deductible: number | null;
+    description: string;
+    completedOn: string;
+    photos: SavedPhoto[];
+  }
+
+  const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+  const form = document.getElementById('project-form') as HTMLFormElement;
+  const params = new URLSearchParams(location.search);
+  let projectId = params.get('id') && params.get('id') !== 'new' ? (params.get('id') as string) : null;
+  let saved: SavedPhoto[] = [];
+  const MAX = Number($('[data-photo-picker]').dataset.max) || 12;
+  form.hidden = true;
+
+  const picker = new PhotoPicker($('[data-photo-picker]'), { max: MAX, existing: () => saved.length, captions: true });
+
+  /* ----- Price fields follow the payment type ----- */
+  const syncPay = () => {
+    const type = (form.elements.namedItem('paymentType') as RadioNodeList).value;
+    form.querySelectorAll<HTMLElement>('[data-pay]').forEach((el) => (el.hidden = el.dataset.pay !== type));
+  };
+  form.addEventListener('change', (e) => {
+    if ((e.target as HTMLInputElement).name === 'paymentType') syncPay();
+  });
+
+  /* ----- Saved photos: order, captions, remove ----- */
+  function renderSaved() {
+    const list = $('[data-saved-list]');
+    list.innerHTML = '';
+    $('[data-saved-photos]').hidden = saved.length === 0;
+    saved.forEach((p, i) => {
+      const li = document.createElement('li');
+      li.className = 'photo-item';
+      const box = document.createElement('div');
+      box.className = 'photo-item__img';
+      const img = document.createElement('img');
+      img.src = p.thumb;
+      img.alt = '';
+      box.append(img);
+      if (i === 0) {
+        const b = document.createElement('span');
+        b.className = 'photo-item__badge';
+        b.textContent = 'Cover';
+        box.append(b);
+      }
+      const tools = document.createElement('div');
+      tools.className = 'photo-item__tools';
+      const mk = (text: string, aria: string, disabled: boolean, fn: () => void) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'icon-btn';
+        btn.textContent = text;
+        btn.setAttribute('aria-label', aria);
+        btn.disabled = disabled;
+        btn.addEventListener('click', fn);
+        return btn;
+      };
+      tools.append(
+        mk('←', `Move photo ${i + 1} earlier`, i === 0, () => {
+          [saved[i - 1], saved[i]] = [saved[i]!, saved[i - 1]!];
+          renderSaved();
+        }),
+        mk('→', `Move photo ${i + 1} later`, i === saved.length - 1, () => {
+          [saved[i + 1], saved[i]] = [saved[i]!, saved[i + 1]!];
+          renderSaved();
+        }),
+        mk('Remove', `Remove photo ${i + 1}`, false, async () => {
+          if (!projectId || !confirm('Remove this photo from the project?')) return;
+          const reply = await sendJson(`/api/account/projects/${projectId}/photos/${p.id}`, 'DELETE');
+          if (reply.ok) {
+            saved = saved.filter((x) => x.id !== p.id);
+            renderSaved();
+          } else {
+            alert(reply.message || 'Could not remove the photo.');
+          }
+        }),
+      );
+      const caption = document.createElement('input');
+      caption.className = 'input';
+      caption.type = 'text';
+      caption.maxLength = 140;
+      caption.value = p.caption;
+      caption.placeholder = 'Caption (optional)';
+      caption.setAttribute('aria-label', `Caption for photo ${i + 1} (optional)`);
+      caption.addEventListener('input', () => (p.caption = caption.value));
+      li.append(box, tools, caption);
+      list.append(li);
+    });
+  }
+
+  /* ----- Load ----- */
+  function fill(p: Project) {
+    for (const key of ['title', 'service', 'city', 'state', 'description', 'completedOn'] as const) {
+      const el = form.elements.namedItem(key) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null;
+      if (el) el.value = p[key] ?? '';
+    }
+    const money = (n: number | null) => (n == null ? '' : n.toLocaleString('en-US'));
+    (form.elements.namedItem('costLow') as HTMLInputElement).value = money(p.costLow);
+    (form.elements.namedItem('costHigh') as HTMLInputElement).value = money(p.costHigh);
+    (form.elements.namedItem('deductible') as HTMLInputElement).value = money(p.deductible);
+    form.querySelectorAll<HTMLInputElement>('input[name="propertyType"], input[name="paymentType"]').forEach((r) => {
+      r.checked = r.value === (r.name === 'propertyType' ? p.propertyType : p.paymentType);
+    });
+    syncPay();
+    saved = p.photos.map((x) => ({ id: x.id, thumb: x.thumb, caption: x.caption }));
+    renderSaved();
+    $('[data-hidden-note]').hidden = p.status !== 'hidden';
+    $('[data-delete]').hidden = false;
+    document.querySelector('.page-head h1')!.textContent = 'Edit project';
+    form.querySelector<HTMLButtonElement>('button[type="submit"]')!.textContent = p.status === 'published' ? 'Save and keep published' : 'Publish project';
+  }
+
+  async function load() {
+    const me = await sendJson('/api/account/me', 'GET');
+    $('[data-loading]').hidden = true;
+    if (!me.ok) {
+      $('[data-signed-out]').hidden = false;
+      return;
+    }
+    if (projectId) {
+      const reply = await sendJson(`/api/account/projects/${encodeURIComponent(projectId)}`, 'GET');
+      if (!reply.ok) {
+        $('[data-missing]').hidden = false;
+        return;
+      }
+      fill(reply.project as Project);
+    }
+    form.hidden = false;
+  }
+  void load();
+
+  /* ----- Save ----- */
+  function check(data: Record<string, string | string[]>, publish: boolean): Record<string, string> {
+    const errors: Record<string, string> = {};
+    for (const name of ['title', 'service', 'city', 'state', 'description']) if (!String(data[name] || '').trim()) errors[name] = 'This field is required.';
+    if (!data.propertyType) errors.propertyType = 'Choose the type of property.';
+    if (!data.paymentType) errors.paymentType = 'Choose how the job was paid for.';
+    else if (data.paymentType === 'cash' && !String(data.costLow || '').trim()) errors.costLow = 'Enter about what the job cost.';
+    else if (data.paymentType === 'insurance' && !String(data.deductible || '').trim()) errors.deductible = 'Enter the deductible the owner paid.';
+    if (picker.busy) errors.photos = 'Wait a moment: the photos are still being prepared.';
+    else if (publish && saved.length + picker.items.length === 0) errors.photos = 'Add at least one photo before you publish, or save as a draft.';
+    return errors;
+  }
+
+  let busy = false;
+  async function save(publish: boolean) {
+    if (busy) return;
+    clearErrors(form);
+    const data = serialize(form);
+    const errors = check(data, publish);
+    if (Object.keys(errors).length) return showErrors(form, errors);
+    busy = true;
+    form.setAttribute('aria-busy', 'true');
+    form.querySelectorAll('button').forEach((b) => b.setAttribute('disabled', ''));
+    const done = () => {
+      busy = false;
+      form.removeAttribute('aria-busy');
+      form.querySelectorAll('button').forEach((b) => b.removeAttribute('disabled'));
+      renderSaved();
+    };
+
+    setStatus(form, 'Saving the project…');
+    const body = {
+      ...data,
+      photoOrder: saved.map((p) => p.id),
+      captions: Object.fromEntries(saved.map((p) => [p.id, p.caption])),
+    };
+    let reply: ServerReply = projectId
+      ? await sendJson(`/api/account/projects/${projectId}`, 'PUT', body)
+      : await sendJson('/api/account/projects', 'POST', body);
+    if (!reply.ok) {
+      done();
+      return reply.errors ? showErrors(form, reply.errors, reply.message) : showErrors(form, { form: reply.message || 'Could not save.' }, 'We could not save this.');
+    }
+    if (!projectId) {
+      projectId = (reply.project as Project).id;
+      history.replaceState(null, '', `/account/project/?id=${projectId}`);
+      $('[data-delete]').hidden = false;
+    }
+
+    // Upload new photos one at a time, so a slow connection only retries one.
+    const queue = [...picker.items];
+    for (const [i, item] of queue.entries()) {
+      setStatus(form, `Uploading photo ${i + 1} of ${queue.length}…`);
+      picker.setState(item.id, 'Uploading…');
+      const fd = new FormData();
+      fd.append('photo', item.full, 'photo.jpg');
+      fd.append('thumb', item.thumb, 'thumb.jpg');
+      fd.append('width', String(item.width));
+      fd.append('height', String(item.height));
+      fd.append('caption', item.caption);
+      let up: ServerReply;
+      try {
+        const res = await fetch(`/api/account/projects/${projectId}/photos`, { method: 'POST', body: fd, credentials: 'same-origin' });
+        up = (await res.json().catch(() => ({ ok: false, message: `Upload failed (error ${res.status}).` }))) as ServerReply;
+      } catch {
+        up = { ok: false, message: 'The upload stopped. Check your connection and press save again.' };
+      }
+      if (!up.ok) {
+        picker.setState(item.id, 'Not uploaded', true);
+        done();
+        return showErrors(form, { photos: (up.errors?.photos as string) || up.message || 'A photo could not be uploaded.' }, 'Some photos were not uploaded. The project was saved; press save again to retry.');
+      }
+      const photo = up.photo as { id: string; thumb: string; caption: string };
+      saved.push({ id: photo.id, thumb: photo.thumb, caption: photo.caption });
+      picker.remove(item.id);
+    }
+
+    setStatus(form, publish ? 'Publishing…' : 'Saving…');
+    reply = await sendJson(`/api/account/projects/${projectId}/publish`, 'POST', { publish });
+    if (!reply.ok) {
+      done();
+      return reply.errors ? showErrors(form, reply.errors, reply.message) : showErrors(form, { form: reply.message || 'Could not publish.' }, 'The project was saved but not published.');
+    }
+    location.href = `/account/?saved=${encodeURIComponent(projectId)}`;
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    void save(true);
+  });
+  $('[data-draft]').addEventListener('click', () => void save(false));
+  $('[data-delete]').addEventListener('click', async () => {
+    if (!projectId || !confirm('Delete this project and all its photos? This can’t be undone.')) return;
+    const reply = await sendJson(`/api/account/projects/${projectId}`, 'DELETE');
+    if (reply.ok) location.href = '/account/';
+    else alert(reply.message || 'Could not delete the project.');
+  });
+</script>
+
+<style>
+  .editor {
+    max-width: 52rem;
+  }
+  .editor > [data-hidden-note] {
+    margin-bottom: var(--space-3);
+  }
+  .saved-photos {
+    border-radius: var(--radius-lg);
+    background: var(--paper);
+    padding: var(--space-3);
+  }
+  .saved-photos__title {
+    font-size: 1.25rem;
+    font-weight: 500;
+    margin: 0 0 0.5rem;
+  }
+  .editor__extra {
+    margin-bottom: 0.25rem;
+  }
+</style>

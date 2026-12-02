@@ -1,0 +1,65 @@
+# Cloudflare Pages configuration for Scopit Repair.
+# Docs: https://developers.cloudflare.com/pages/functions/wrangler-configuration/
+#
+# Secrets (RESEND_API_KEY, TURNSTILE_SECRET_KEY, ADMIN_PASSWORD, IP_HASH_SALT,
+# ...) are NOT set here. Set them in the Cloudflare dashboard (Settings >
+# Variables and Secrets) or with `wrangler pages secret put NAME`. Local
+# values go in .dev.vars. Setup steps: docs/DEPLOY.md.
+
+name = "scopit-repair"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-10-01"
+
+# ---- Local development (`npm run preview`) ----
+[vars]
+REPAIR_ENV = "development"
+REPAIR_SITE = "http://localhost:8789"
+EMAIL_PROVIDER = "log"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "scopit-repair"
+database_id = "cf0d7246-82aa-4d27-89ba-abe18b56c0e9"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "scopit-repair-media"
+
+# ---- Preview deployments (non-production branches) ----
+# Own database and bucket, so test submissions never touch real listings.
+# These vars are also read at BUILD time on Cloudflare (scripts/build-env.mjs).
+[env.preview.vars]
+REPAIR_ENV = "preview"
+REPAIR_SITE = "https://preview.scopit-repair.pages.dev"
+EMAIL_PROVIDER = "resend"
+PUBLIC_TURNSTILE_SITE_KEY = "0x4AAAAAAGdFhVNcIq1g1kw0"   # Turnstile widget "scopit-repair" (public value)
+PUBLIC_CONTACT_EMAIL = "repair@scopit.work"
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "scopit-repair-preview"
+database_id = "c3b67fe9-ecc5-497d-8756-c6697793a174"
+migrations_dir = "migrations"
+
+[[env.preview.r2_buckets]]
+binding = "MEDIA"
+bucket_name = "scopit-repair-media-preview"
+
+# ---- Production ----
+[env.production.vars]
+REPAIR_ENV = "production"
+REPAIR_SITE = "https://repair.scopit.work"
+EMAIL_PROVIDER = "resend"
+PUBLIC_TURNSTILE_SITE_KEY = "0x4AAAAAAGdFhVNcIq1g1kw0"   # Turnstile widget "scopit-repair" (public value)
+PUBLIC_CONTACT_EMAIL = "repair@scopit.work"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "scopit-repair"
+database_id = "cf0d7246-82aa-4d27-89ba-abe18b56c0e9"
+migrations_dir = "migrations"
+
+[[env.production.r2_buckets]]
+binding = "MEDIA"
+bucket_name = "scopit-repair-media"
