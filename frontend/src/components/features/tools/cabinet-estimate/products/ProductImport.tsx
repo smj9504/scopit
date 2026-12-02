@@ -13,7 +13,7 @@
  * - By hand.
  */
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Button, Card, Col, Input, Modal, Row, Space, Spin, Typography, message } from 'antd';
 import { CameraOutlined, EditOutlined, LinkOutlined, ShoppingOutlined } from '@ant-design/icons';
 import { productLibraryService } from '@/services/productLibraryService';
@@ -70,13 +70,12 @@ const ProductImport: React.FC<ProductImportProps> = ({ open, onClose, onDraft })
   const [reading, setReading] = useState<'url' | 'shot' | 'page' | null>(null);
   const [blockedNote, setBlockedNote] = useState<string | null>(null);
   const shotInput = useRef<HTMLInputElement>(null);
-  const bookmarklet = useRef<HTMLAnchorElement>(null);
-  const href = useMemo(() => bookmarkletHref(window.location.origin), []);
-
   // Set by hand rather than as a prop, which React flags for javascript: links.
-  useEffect(() => {
-    bookmarklet.current?.setAttribute('href', href);
-  });
+  // A ref callback, not an effect: the Modal puts its content on the page after
+  // this component's effects have run, so an effect finds no link to set yet.
+  const setBookmarklet = useCallback((link: HTMLAnchorElement | null) => {
+    link?.setAttribute('href', bookmarkletHref(window.location.origin));
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -162,8 +161,8 @@ const ProductImport: React.FC<ProductImportProps> = ({ open, onClose, onDraft })
                 <li>Click the bookmark: the product opens here, filled in, to check and save.</li>
               </ol>
               <a
-                ref={bookmarklet}
-                // Replaced by the bookmarklet itself once mounted (see the effect above).
+                ref={setBookmarklet}
+                // Replaced by the bookmarklet itself once mounted (see setBookmarklet).
                 href="#bookmarklet"
                 onClick={(e) => {
                   e.preventDefault();
@@ -265,7 +264,7 @@ const ProductImport: React.FC<ProductImportProps> = ({ open, onClose, onDraft })
                   type="warning"
                   showIcon
                   style={{ marginTop: 8 }}
-                  message={`${blockedNote}. Use the bookmark on that page, or paste a screenshot of it on the right.`}
+                  message={`${blockedNote}. Use the bookmark on that page, or add a picture of it under “From a screenshot” and click Read there.`}
                 />
               )}
             </>
