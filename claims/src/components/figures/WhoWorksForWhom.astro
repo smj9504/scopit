@@ -1,35 +1,15 @@
 ---
 /**
  * The table in what-is-a-public-adjuster.md as two groups: who works for, and
- * is paid by, the insurer or you.
+ * is paid by, the insurer or you. The groups are in data.ts.
  */
 import Figure from './Figure.astro';
+import { FIGURE_TEXT, WHO_GROUPS as groups } from './data';
 
-const groups = [
-  {
-    payer: 'The insurer',
-    label: 'They work for the insurer, and the insurer pays them',
-    // Office building
-    icon: 'M5 20.5v-17h10v17M15 9.5h4v11M3 20.5h18M8 7h1M11 7h1M8 10.5h1M11 10.5h1M8 14h1M11 14h1M9 20.5v-3h2v3',
-    people: [
-      { name: 'Company adjuster', detail: 'An employee. Reviews the damage and claim.' },
-      { name: 'Independent adjuster', detail: 'Not an employee, but does the same work.' },
-    ],
-  },
-  {
-    payer: 'You',
-    label: 'They work for you, and you pay them',
-    // House
-    icon: 'M3.5 11.5 12 4l8.5 7.5M6 9.5v11h12v-11M10 20.5v-6h4v6',
-    people: [
-      { name: 'Public adjuster', detail: 'Helps prepare and negotiate your claim.' },
-      { name: 'Contractor', detail: 'Prices and does the repair work.' },
-    ],
-  },
-];
+const { title, note } = FIGURE_TEXT['who-works-for-whom'];
 ---
 
-<Figure title="Who works for whom" note="Before you sign anything, ask: Who do you work for, and who pays you?">
+<Figure title={title} note={note}>
   <div class="groups">
     {
       groups.map((g) => (

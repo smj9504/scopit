@@ -1,25 +1,17 @@
 ---
 /**
  * The two made-up examples from will-a-claim-raise-your-premium.md, drawn to
- * one scale. Keep the numbers the same as the table in the guide, which is
- * also this chart's table view.
+ * one scale. The numbers are in data.ts.
  */
 import Figure from './Figure.astro';
+import { DEDUCTIBLE, DEDUCTIBLE_EXAMPLES as examples, FIGURE_TEXT, usd } from './data';
 
-const DEDUCTIBLE = 2500;
-const examples = [
-  { name: 'Example A', cost: 3000 },
-  { name: 'Example B', cost: 18000 },
-];
+const { title, note } = FIGURE_TEXT['deductible-math'];
 const max = Math.max(...examples.map((e) => e.cost));
-const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
 const width = (n: number) => `width: ${((n / max) * 100).toFixed(2)}%`;
 ---
 
-<Figure
-  title="What is left after the deductible"
-  note="Made-up numbers. They assume every cost is covered and that no limits or depreciation apply."
->
+<Figure title={title} note={note}>
   <div class="panel">
     <ul class="legend">
       <li><span class="swatch swatch--deductible" aria-hidden="true"></span>Deductible, {usd(DEDUCTIBLE)} in both</li>
