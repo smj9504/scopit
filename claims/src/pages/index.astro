@@ -4,7 +4,7 @@ import PhotoMap from '../components/figures/PhotoMap.astro';
 import Checklist from '../components/Checklist.astro';
 import RowList from '../components/RowList.astro';
 import Disclosure from '../components/Disclosure.astro';
-import { getGuides, guidePath } from '../content-helpers';
+import { getGuides, guideLink, guidePath } from '../content-helpers';
 import { organizationLd, websiteLd } from '../seo/jsonld';
 import { href } from '../site';
 import { BEFORE_THE_PLUMBER_LEAVES } from '../data/checklists';
@@ -15,8 +15,8 @@ const guideItems = guides.map((g) => ({
   description: g.data.description,
   path: guidePath(g),
   lastReviewed: g.data.lastReviewed,
-  flag: g.data.status === 'published' ? undefined : 'Draft',
 }));
+const afterRepairs = await guideLink('can-you-file-a-claim-after-repairs');
 ---
 
 <BaseLayout
@@ -62,7 +62,7 @@ const guideItems = guides.map((g) => ({
         id="checklist"
         title="Water damage checklist"
         items={BEFORE_THE_PLUMBER_LEAVES}
-        footLink={{ label: 'Can you still file after repairs are done?', path: '/guides/can-you-file-a-claim-after-repairs/' }}
+        footLink={afterRepairs ? { label: 'Can you still file after repairs are done?', path: afterRepairs } : undefined}
       />
     </div>
   </section>

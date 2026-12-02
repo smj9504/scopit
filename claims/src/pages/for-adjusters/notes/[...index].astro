@@ -6,13 +6,18 @@ import { getNotes, notePath } from '../../../content-helpers';
 import { breadcrumbLd } from '../../../seo/jsonld';
 import { href } from '../../../site';
 
-const notes = await getNotes();
+/** /for-adjusters/notes/. Built only once a note is published, so the list is never empty. */
+export async function getStaticPaths() {
+  const notes = await getNotes();
+  return notes.length ? [{ params: { index: undefined }, props: { notes } }] : [];
+}
+
+const { notes } = Astro.props;
 const items = notes.map((n) => ({
   title: n.data.title,
   description: n.data.description,
   path: notePath(n),
   lastReviewed: n.data.lastReviewed,
-  flag: n.data.status === 'published' ? undefined : 'Draft',
 }));
 const crumbs = [
   { name: 'For adjusters', path: '/for-adjusters/' },

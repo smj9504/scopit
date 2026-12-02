@@ -3,7 +3,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from '../components/PageHead.astro';
-import StatusBanner from '../components/StatusBanner.astro';
 import MarkdownBody from '../components/MarkdownBody.astro';
 import Disclosure from '../components/Disclosure.astro';
 import Toc from '../components/article/Toc.astro';
@@ -46,7 +45,6 @@ const headings = entryHeadings(entry);
   <div class="container section legal">
     <aside class="legal__aside"><Toc headings={headings} /></aside>
     <div class="legal__main">
-      {pending && <StatusBanner status="draft" attorneyReview="pending" />}
       <div class="prose">
         <MarkdownBody html={entry.rendered?.html ?? ''} />
       </div>

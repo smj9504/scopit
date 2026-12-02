@@ -21,14 +21,37 @@ export function noteOgImage(note: Note): string {
   return `/og/notes/${note.id}.png`;
 }
 
+/**
+ * Only published guides and notes reach the site. Drafts and placeholders get
+ * no page, no list entry, no OG image, and no links (see unpublishedPaths).
+ */
+export function isPublished(entry: { data: { status: string } }): boolean {
+  return entry.data.status === 'published';
+}
+
+/** Published guides, in list order. */
 export async function getGuides(): Promise<Guide[]> {
-  const all = await getCollection('guides');
+  const all = await getCollection('guides', isPublished);
   return all.sort((a, b) => a.data.order - b.data.order);
 }
 
+/** Published notes, in list order. */
 export async function getNotes(): Promise<Note[]> {
-  const all = await getCollection('notes');
+  const all = await getCollection('notes', isPublished);
   return all.sort((a, b) => a.data.order - b.data.order);
+}
+
+/** Path of a published guide, or undefined while it is unpublished. For links written into pages by hand. */
+export async function guideLink(id: string): Promise<string | undefined> {
+  const guide = (await getGuides()).find((g) => g.id === id);
+  return guide ? guidePath(guide) : undefined;
+}
+
+/** Paths of guides and notes that are not published. Links to them in Markdown become plain text. */
+export async function unpublishedPaths(): Promise<Set<string>> {
+  const guides = await getCollection('guides', (e) => !isPublished(e));
+  const notes = await getCollection('notes', (e) => !isPublished(e));
+  return new Set([...guides.map(guidePath), ...notes.map(notePath)]);
 }
 
 export async function getAdjusters(): Promise<Adjuster[]> {
@@ -36,11 +59,6 @@ export async function getAdjusters(): Promise<Adjuster[]> {
   return all.sort((a, b) =>
     a.data.businessName.localeCompare(b.data.businessName, 'en', { sensitivity: 'base' }),
   );
-}
-
-/** Placeholder and draft pages are noindexed and left out of the sitemap. */
-export function isIndexable(entry: { data: { status: string } }): boolean {
-  return entry.data.status === 'published';
 }
 
 export function iso(date: Date): string {

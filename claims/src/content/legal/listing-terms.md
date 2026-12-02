@@ -1,6 +1,6 @@
 ---
 title: PA Listing Terms
-description: The terms public adjusters agree to when they apply for a free listing in the Scopit Claims directory. Draft pending attorney review.
+description: The terms public adjusters agree to when they apply for a free listing in the Scopit Claims directory.
 lastUpdated: 2026-11-09
 attorneyReview: pending
 section: adjusters

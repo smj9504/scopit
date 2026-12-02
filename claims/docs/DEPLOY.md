@@ -159,7 +159,7 @@ To switch providers, implement `NewsletterProvider` in `src/server/newsletter.ts
 
 ## 10. Search Console (and optional analytics)
 
-- **Search Console:** add a Domain property for `scopit.work` (DNS TXT record in Cloudflare), or a URL-prefix property for `https://claims.scopit.work/`. Submit `https://claims.scopit.work/sitemap.xml`. The sitemap lists only pages that are published (not placeholder, draft, or pending legal review).
+- **Search Console:** add a Domain property for `scopit.work` (DNS TXT record in Cloudflare), or a URL-prefix property for `https://claims.scopit.work/`. Submit `https://claims.scopit.work/sitemap.xml`. The sitemap lists only indexable pages: unpublished guides and notes are not built at all, and legal pages pending attorney review are noindexed.
 - **Analytics: off.** The site loads no analytics script. To add Plausible later (paid, from about $9 a month), subscribe, add the site `claims.scopit.work`, and set `PUBLIC_PLAUSIBLE_DOMAIN = "claims.scopit.work"` in `wrangler.toml` `[env.production.vars]`. The script then loads, `postbuild` adds Plausible to the CSP, and no cookie banner is needed because Plausible sets no cookies. Update the Privacy Policy at the same time.
 
 ## 11. Protect /admin with Cloudflare Access (later, optional)

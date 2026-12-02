@@ -11,11 +11,12 @@
  */
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { loadBuildEnv } from './build-env.mjs';
 
 loadBuildEnv();
 
-const DIST = new URL('../dist/', import.meta.url).pathname;
+const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const errors = [];
 
 async function walk(dir) {

@@ -1,11 +1,16 @@
 ---
-/** Renders an entry's Markdown HTML with base-aware internal links. */
-import { withBaseLinks } from '../site';
+/**
+ * Renders an entry's Markdown HTML: author comments removed, links to
+ * unpublished guides or notes shown as plain text, internal links base-aware.
+ */
+import { unpublishedPaths } from '../content-helpers';
+import { publicHtml, withBaseLinks } from '../site';
 
 interface Props {
   html: string;
 }
 const { html } = Astro.props;
+const hidden = await unpublishedPaths();
 ---
 
-<Fragment set:html={withBaseLinks(html)} />
+<Fragment set:html={withBaseLinks(publicHtml(html, hidden))} />

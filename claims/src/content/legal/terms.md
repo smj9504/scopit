@@ -1,6 +1,6 @@
 ---
 title: Terms of Use
-description: The terms for using Scopit Claims, its guides, its public adjuster directory, and its contact forms. Draft pending attorney review.
+description: The terms for using Scopit Claims, its guides, its public adjuster directory, and its contact forms.
 lastUpdated: 2026-11-09
 attorneyReview: pending
 section: shared

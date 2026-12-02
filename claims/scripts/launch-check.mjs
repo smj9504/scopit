@@ -5,25 +5,29 @@
  *
  *   npm run launch-check
  *
+ * Unpublished guides and notes are not built or linked, so they never block
+ * launch. Only what visitors can see is checked.
+ *
  * Blockers:
- *   - guides or notes still marked placeholder or draft
- *   - guides or legal pages with attorney review pending
- *   - state-rule rows not yet marked verified
+ *   - legal pages, or published guides, with attorney review pending
  *   - placeholder D1 database ids in wrangler.toml
  * Warnings:
- *   - guides and notes with neither a photo nor a drawing
+ *   - guides and notes that are not published (hidden from the site)
+ *   - published guides with unverified state-rule rows (those rows are hidden)
+ *   - published guides and notes with neither a photo nor a drawing
  *   - Cloudflare secrets that cannot be checked from the repository
  */
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parse } from 'smol-toml';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const blockers = [];
 const warnings = [];
 
 function frontMatter(text) {
-  const m = text.match(/^---\n([\s\S]*?)\n---/);
+  const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   return m ? m[1] : '';
 }
 const field = (fm, name) => fm.match(new RegExp(`^${name}:\\s*(.+)$`, 'm'))?.[1]?.trim().replace(/^["']|["']$/g, '');
@@ -35,10 +39,13 @@ for (const collection of ['guides', 'notes', 'legal']) {
     const fm = frontMatter(text);
     const where = `src/content/${collection}/${file}`;
     const status = field(fm, 'status');
-    if (status && status !== 'published') blockers.push(`${where}: status is "${status}" (needs final text, then status: published)`);
-    if (field(fm, 'attorneyReview') === 'pending') blockers.push(`${where}: needs attorney review before launch`);
+    if (status && status !== 'published') {
+      warnings.push(`${where}: status is "${status}", so it is not on the site (no page, list entry, or links)`);
+      continue;
+    }
+    if (field(fm, 'attorneyReview') === 'pending') blockers.push(`${where}: shown on the site but needs attorney review`);
     const unverifiedRules = (fm.match(/^\s+verified:\s*false\s*$/gm) ?? []).length;
-    if (unverifiedRules) blockers.push(`${where}: ${unverifiedRules} state-rule row(s) not verified`);
+    if (unverifiedRules) warnings.push(`${where}: ${unverifiedRules} state-rule row(s) not verified (left out of the table)`);
     if ((collection === 'guides' || collection === 'notes') && !/^(photo|figure):/m.test(fm)) {
       warnings.push(`${where}: no photo or drawing (no image is shown)`);
     }

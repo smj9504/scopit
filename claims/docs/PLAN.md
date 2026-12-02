@@ -31,8 +31,9 @@ Built from the "Build Scopit Claims (production website)" brief. This records wh
 | Inquiry goes only to selected PAs, with consent | `handleInquiry` emails each selected PA separately (reply-to = homeowner); exact consent text stored; tested |
 | PA must be licensed where the property is | Inquiry is refused unless each selected PA has a verified, current license in that state |
 | No fake data in production | Dev fixture is labeled, noindexed, and refused on Cloudflare and production builds; postbuild fails if "DEV FIXTURE" appears in a production build |
-| State rules cite a source and show a review date | `stateRules` schema requires `sourceUrl` and `lastReviewed` per row; unverified rows show "Pending review" |
-| Legal pages are drafts until reviewed | `attorneyReview: pending` shows a banner, noindexes the page, and blocks `launch-check` |
+| State rules cite a source and show a review date | `stateRules` schema requires `sourceUrl` and `lastReviewed` per row; unverified rows are not shown |
+| Legal pages are reviewed before launch | `attorneyReview: pending` noindexes the page and blocks `launch-check` (no banner on the page) |
+| Visitors never see unfinished content | Only `status: published` guides and notes are built, listed, or linked; `ArticleLayout` fails the build for anything else |
 | No email beyond confirmations and inquiries | Only five templates exist (`src/server/email-templates.ts`) |
 
 ## Phases (all done in this branch)

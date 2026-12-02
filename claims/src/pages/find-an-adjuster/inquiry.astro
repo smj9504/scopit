@@ -4,12 +4,13 @@ import PageHead from '../../components/PageHead.astro';
 import Disclosure from '../../components/Disclosure.astro';
 import FormShell from '../../components/forms/FormShell.astro';
 import Field from '../../components/forms/Field.astro';
-import { getAdjusters } from '../../content-helpers';
+import { getAdjusters, guideLink } from '../../content-helpers';
 import { breadcrumbLd } from '../../seo/jsonld';
 import { href } from '../../site';
 import { INQUIRY_CONSENT, INQUIRY_RETENTION_DAYS, LIMITS, LOSS_TYPES, REPAIR_STATUSES, STATES } from '../../shared/constants';
 
 const adjusters = await getAdjusters();
+const publicAdjusterGuide = await guideLink('what-is-a-public-adjuster');
 const crumbs = [
   { name: 'Home', path: '/' },
   { name: 'Find an adjuster', path: '/find-an-adjuster/' },
@@ -152,8 +153,13 @@ const crumbs = [
               about this message.
             </p>
             <p>
-              Before you sign anything, read the contract and check the license yourself.{' '}
-              <a href={href('/what-is-a-public-adjuster/')}>What to ask a public adjuster</a>.
+              Before you sign anything, read the contract and check the license yourself.
+              {publicAdjusterGuide && (
+                <>
+                  {' '}
+                  <a href={href(publicAdjusterGuide)}>What to ask a public adjuster</a>.
+                </>
+              )}
             </p>
           </div>
         </div>

@@ -4,7 +4,7 @@ import PageHead from '../../components/PageHead.astro';
 import Disclosure from '../../components/Disclosure.astro';
 import LicenseLines from '../../components/directory/LicenseLines.astro';
 import LicenseLookups from '../../components/directory/LicenseLookups.astro';
-import { getAdjusters } from '../../content-helpers';
+import { getAdjusters, guideLink } from '../../content-helpers';
 import { breadcrumbLd } from '../../seo/jsonld';
 import { href } from '../../site';
 import { LOSS_TYPES, STATES, lossTypeLabel, stateName } from '../../shared/constants';
@@ -15,6 +15,7 @@ const crumbs = [
   { name: 'Find an adjuster', path: '/find-an-adjuster/' },
 ];
 const hasFixture = adjusters.some((a) => a.data.fixture);
+const publicAdjusterGuide = await guideLink('what-is-a-public-adjuster');
 ---
 
 <BaseLayout
@@ -44,7 +45,7 @@ const hasFixture = adjusters.some((a) => a.data.fixture);
         <li>A message you send goes only to the adjusters you pick.</li>
         <li>A listing is not a recommendation. Read any contract before you sign.</li>
       </ul>
-      <p><a href={href('/what-is-a-public-adjuster/')}>What is a public adjuster?</a></p>
+      {publicAdjusterGuide && <p><a href={href(publicAdjusterGuide)}>What is a public adjuster?</a></p>}
       <LicenseLookups />
     </aside>
 
@@ -67,10 +68,14 @@ const hasFixture = adjusters.some((a) => a.data.fixture);
               We list a public adjuster only after checking their license with the state, so this directory starts
               empty and grows one verified listing at a time.
             </p>
-            <p>
-              In the meantime, you can check any public adjuster’s license yourself with the links on this page, and
-              read <a href={href('/what-is-a-public-adjuster/')}>what a public adjuster does</a> before you hire one.
-            </p>
+            {publicAdjusterGuide ? (
+              <p>
+                In the meantime, you can check any public adjuster’s license yourself with the links on this page, and
+                read <a href={href(publicAdjusterGuide)}>what a public adjuster does</a> before you hire one.
+              </p>
+            ) : (
+              <p>In the meantime, you can check any public adjuster’s license yourself with the links on this page.</p>
+            )}
           </section>
         ) : (
           <>

@@ -22,7 +22,7 @@ const source = z.object({
   url: z.url({ protocol: /^https$/ }),
 });
 
-/** Publication status. Anything but "published" is noindexed and blocks launch. */
+/** Publication status. Only "published" entries are built, listed, or linked; visitors never see the rest. */
 const status = z.enum(['placeholder', 'draft', 'published']);
 
 const faq = z.object({ question: z.string(), answer: z.string() });
@@ -34,7 +34,7 @@ const faq = z.object({ question: z.string(), answer: z.string() });
 const stateRule = z.object({
   state: stateCode,
   topic: z.string(),
-  /** Plain-language statement of the rule. Leave as "Pending review" until verified. */
+  /** Plain-language statement of the rule. Shown only once verified is true. */
   rule: z.string(),
   sourceTitle: z.string(),
   sourceUrl: z.url({ protocol: /^https$/ }),
@@ -59,7 +59,7 @@ const guides = defineCollection({
     lossTypes: z.array(lossType).default([]),
     sources: z.array(source).min(1),
     status,
-    /** "pending" shows a review flag and blocks launch. */
+    /** "pending" blocks launch once the guide is published. Nothing is shown on the page. */
     attorneyReview: z.enum(['not-needed', 'pending', 'done']).default('not-needed'),
     /** Only real questions answered on the page. Emits FAQPage schema when published. */
     faq: z.array(faq).default([]),

@@ -15,8 +15,23 @@ const items = notes.map((n) => ({
   description: n.data.description,
   path: notePath(n),
   lastReviewed: n.data.lastReviewed,
-  flag: n.data.status === 'published' ? undefined : 'Draft',
 }));
+// Until a note is published, the page leads with the directory and the notes section is left out.
+const head = items.length
+  ? {
+      metaTitle: 'Estimating notes for public adjusters and estimators',
+      description:
+        'Practical estimating notes for public adjusters and restoration estimators, plus free, license-verified listing in the VA, MD, and DC directory.',
+      title: 'Estimating notes from the <mark>restoration side</mark>',
+      lede: 'Short, practical notes on scope, documentation, and estimates for water, fire, and contents losses. Written by Scopit, the team behind estimating software for restoration contractors.',
+    }
+  : {
+      metaTitle: 'Free directory listing for public adjusters in VA, MD, and DC',
+      description:
+        'Public adjusters licensed in Virginia, Maryland, or DC can get a free, license-verified listing in the Scopit Claims directory, plus estimating notes by email.',
+      title: 'For public adjusters in <mark>Virginia, Maryland, and DC</mark>',
+      lede: 'A free, license-verified listing in our directory, and estimating notes by email. From Scopit, the team behind estimating software for restoration contractors.',
+    };
 const crumbs = [
   { name: 'Scopit Claims', path: '/' },
   { name: 'For adjusters', path: '/for-adjusters/' },
@@ -24,8 +39,8 @@ const crumbs = [
 ---
 
 <BaseLayout
-  title="Estimating notes for public adjusters and estimators"
-  description="Practical estimating notes for public adjusters and restoration estimators, plus free, license-verified listing in the VA, MD, and DC directory."
+  title={head.metaTitle}
+  description={head.description}
   path="/for-adjusters/"
   section="adjusters"
   jsonLd={[breadcrumbLd(crumbs)]}
@@ -34,19 +49,23 @@ const crumbs = [
   <PageHead
     crumbs={crumbs}
     label="For public adjusters and estimators"
-    title="Estimating notes from the <mark>restoration side</mark>"
-    lede="Short, practical notes on scope, documentation, and estimates for water, fire, and contents losses. Written by Scopit, the team behind estimating software for restoration contractors."
+    title={head.title}
+    lede={head.lede}
   />
 
-  <section class="section" id="notes" aria-labelledby="notes-title">
-    <div class="container">
-      <div class="section__head">
-        <h2 id="notes-title">Estimating notes</h2>
-        <a href={href('/for-adjusters/notes/')}>All notes</a>
+  {
+    items.length > 0 && (
+    <section class="section" id="notes" aria-labelledby="notes-title">
+      <div class="container">
+        <div class="section__head">
+          <h2 id="notes-title">Estimating notes</h2>
+          <a href={href('/for-adjusters/notes/')}>All notes</a>
+        </div>
+        <RowList items={items} label="Estimating notes" />
       </div>
-      <RowList items={items} label="Estimating notes" />
-    </div>
-  </section>
+    </section>
+    )
+  }
 
   <section class="section" aria-labelledby="newsletter-title">
     <div class="container adj-grid">

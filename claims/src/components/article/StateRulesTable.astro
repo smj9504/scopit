@@ -1,8 +1,8 @@
 ---
 /**
  * State rules table. Each row carries its own source link and last-reviewed
- * date. Rows with verified: false are labeled "Pending review" in place of the
- * rule text, so an unchecked statement is never presented as fact.
+ * date. ArticleLayout passes only verified rows, so an unchecked statement is
+ * never shown.
  */
 import { stateName } from '../../shared/constants';
 import { formatDateShort, toIsoDate } from '../../shared/dates';
@@ -23,19 +23,12 @@ interface Props {
 }
 
 const { rows, caption } = Astro.props;
-const anyPending = rows.some((r) => !r.verified);
 ---
 
 {
   rows.length > 0 && (
     <section class="state-rules" aria-labelledby="state-rules">
       <h2 id="state-rules">Virginia, Maryland, and DC at a glance</h2>
-      {anyPending && (
-        <p class="notice notice--draft state-rules__pending">
-          <strong>Needs attorney review before launch.</strong> Rows marked “Pending review” have not been checked yet.
-          Follow the source link for the official text.
-        </p>
-      )}
       <div class="table-wrap" role="region" aria-labelledby="state-rules-caption" tabindex="0">
         <table class="table">
           <caption id="state-rules-caption" class="sr-only">
@@ -55,7 +48,7 @@ const anyPending = rows.some((r) => !r.verified);
               <tr>
                 <th scope="row">{stateName(r.state)}</th>
                 <td>{r.topic}</td>
-                <td>{r.verified ? r.rule : <em>Pending review.</em>}</td>
+                <td>{r.rule}</td>
                 <td>
                   <a href={r.sourceUrl} rel="noopener">
                     {r.sourceTitle}
@@ -74,9 +67,6 @@ const anyPending = rows.some((r) => !r.verified);
 }
 
 <style>
-  .state-rules__pending {
-    margin-bottom: var(--space-2);
-  }
   .state-rules tbody th {
     font-family: var(--font-sans);
     font-size: 1rem;

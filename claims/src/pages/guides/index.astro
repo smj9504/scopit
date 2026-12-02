@@ -16,7 +16,6 @@ const items = guides.map((g) => ({
   description: g.data.description,
   path: guidePath(g),
   lastReviewed: g.data.lastReviewed,
-  flag: g.data.status === 'published' ? undefined : 'Draft',
 }));
 ---
 

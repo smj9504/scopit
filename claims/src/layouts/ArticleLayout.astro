@@ -3,6 +3,7 @@
  * Article template for homeowner guides and adjuster notes:
  * summary at top, table of contents, photo or drawing, body, state rules (guides),
  * FAQ (only real Q&A), sources, last-reviewed date, disclaimer, related list.
+ * Only published entries are rendered: anything else fails the build.
  */
 import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
@@ -10,7 +11,6 @@ import PageHead from '../components/PageHead.astro';
 import PhotoSlot from '../components/PhotoSlot.astro';
 import GuideFigure from '../components/figures/GuideFigure.astro';
 import type { FigureName } from '../components/figures/names';
-import StatusBanner from '../components/StatusBanner.astro';
 import Toc from '../components/article/Toc.astro';
 import Sources from '../components/article/Sources.astro';
 import DisclaimerBox from '../components/article/DisclaimerBox.astro';
@@ -34,7 +34,6 @@ interface Props {
   date: Date;
   lastReviewed: Date;
   status: 'placeholder' | 'draft' | 'published';
-  attorneyReview?: 'not-needed' | 'pending' | 'done';
   states?: string[];
   sources: { title: string; publisher: string; url: string }[];
   faq?: { question: string; answer: string }[];
@@ -69,7 +68,6 @@ const {
   date,
   lastReviewed,
   status,
-  attorneyReview = 'not-needed',
   states = [],
   sources,
   faq = [],
@@ -82,7 +80,11 @@ const {
   mentionsDirectory = false,
 } = Astro.props;
 
-const published = status === 'published';
+if (status !== 'published') {
+  throw new Error(`${path} is "${status}". Only published guides and notes get a page; list them with getGuides() or getNotes().`);
+}
+// Only checked rows are shown. Unchecked ones stay in the file until they are verified.
+const shownRules = stateRules.filter((r) => r.verified);
 const jsonLd: Record<string, unknown>[] = [
   breadcrumbLd(crumbs),
   articleLd({
@@ -95,11 +97,11 @@ const jsonLd: Record<string, unknown>[] = [
     section: audience === 'homeowners' ? 'Homeowner guides' : 'Estimating notes',
   }),
 ];
-// FAQPage only for real, published Q&A that is visible on the page.
-if (published && faq.length > 0) jsonLd.push(faqLd(faq));
+// FAQPage only for real Q&A that is visible on the page.
+if (faq.length > 0) jsonLd.push(faqLd(faq));
 
 const extraToc = [
-  ...(stateRules.length ? [{ slug: 'state-rules', text: 'Virginia, Maryland, and DC at a glance' }] : []),
+  ...(shownRules.length ? [{ slug: 'state-rules', text: 'Virginia, Maryland, and DC at a glance' }] : []),
   ...(faq.length ? [{ slug: 'questions', text: 'Common questions' }] : []),
   ...(sources.length ? [{ slug: 'sources', text: 'Sources' }] : []),
 ];
@@ -113,7 +115,6 @@ const extraToc = [
   ogImage={ogImage}
   ogImageAlt={`${title} — Scopit Claims`}
   ogType="article"
-  noindex={!published}
   jsonLd={jsonLd}
   publishedTime={toIsoDate(date)}
   modifiedTime={toIsoDate(lastReviewed)}
@@ -141,8 +142,6 @@ const extraToc = [
         <Toc headings={headings} extra={extraToc} />
       </aside>
       <article class="article__main">
-        <StatusBanner status={status} attorneyReview={attorneyReview} />
-
         <section class="block article__summary" aria-labelledby="summary-title">
           <p class="label" id="summary-title">In short</p>
           <p>{summary}</p>
@@ -158,7 +157,7 @@ const extraToc = [
 
         <div class="prose">
           <slot />
-          <StateRulesTable rows={stateRules} caption={`State rules mentioned in “${title}”, with sources`} />
+          <StateRulesTable rows={shownRules} caption={`State rules mentioned in “${title}”, with sources`} />
           <Faq items={faq} />
           <Sources sources={sources} lastReviewed={lastReviewed} />
         </div>

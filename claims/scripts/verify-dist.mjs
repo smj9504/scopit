@@ -13,8 +13,9 @@
  */
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const DIST = new URL('../dist/', import.meta.url).pathname;
+const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const DISCLOSURE = 'Run by Scopit. Free to use. Scopit does not receive payment from listed adjusters.';
 const failures = [];
 const fail = (page, msg) => failures.push(`${page}: ${msg}`);

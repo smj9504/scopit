@@ -4,8 +4,8 @@ Run `npm run launch-check` first. It catches the content and config blockers aut
 
 ## Content
 
-- [ ] Final text pasted into the four guides; `status: published` set on each
-- [ ] Final text for the four estimating notes; `status: published`
+- [ ] Final text pasted into the four guides; `status: published` set on each (until then a guide is not on the site at all)
+- [ ] Final text for the four estimating notes; `status: published` (the notes list and nav link appear once one is published)
 - [ ] State-rule rows written and checked; `verified: true` on each; `lastReviewed` updated
 - [ ] FAQ entries added only where the page really answers them
 - [ ] Every guide still has a summary, sources, a last-reviewed date, and the disclaimer (the template adds the disclaimer)

@@ -1,8 +1,11 @@
 ---
 import { href, SITE } from '../site';
 import { DISCLOSURE, GENERAL_DISCLAIMER } from '../shared/constants';
+import { getNotes, guideLink } from '../content-helpers';
 
 const year = new Date().getFullYear();
+const publicAdjusterGuide = await guideLink('what-is-a-public-adjuster');
+const hasNotes = (await getNotes()).length > 0;
 ---
 
 <footer class="site-footer">
@@ -28,7 +31,7 @@ const year = new Date().getFullYear();
           <ul>
             <li><a href={href('/')}>Home</a></li>
             <li><a href={href('/guides/')}>Guides</a></li>
-            <li><a href={href('/what-is-a-public-adjuster/')}>What is a public adjuster?</a></li>
+            {publicAdjusterGuide && <li><a href={href(publicAdjusterGuide)}>What is a public adjuster?</a></li>}
             <li><a href={href('/find-an-adjuster/')}>Find an adjuster</a></li>
             {SITE.communityUrl && <li><a href={SITE.communityUrl}>Community</a></li>}
           </ul>
@@ -36,7 +39,7 @@ const year = new Date().getFullYear();
         <nav aria-label="For adjusters">
           <p class="label">For adjusters</p>
           <ul>
-            <li><a href={href('/for-adjusters/')}>Estimating notes</a></li>
+            <li><a href={href('/for-adjusters/')}>{hasNotes ? 'Estimating notes' : 'Overview'}</a></li>
             <li><a href={href('/for-adjusters/apply/')}>Apply to be listed</a></li>
             <li><a href={href('/listing-terms/')}>PA Listing Terms</a></li>
           </ul>

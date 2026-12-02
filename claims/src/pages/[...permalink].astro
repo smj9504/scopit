@@ -1,0 +1,20 @@
+---
+/**
+ * Published guides that set a permalink, served outside /guides/
+ * (the cornerstone: /what-is-a-public-adjuster/). Nothing is built while the
+ * guide is unpublished.
+ */
+import GuidePage from '../components/GuidePage.astro';
+import { getGuides } from '../content-helpers';
+
+export async function getStaticPaths() {
+  const guides = await getGuides();
+  return guides.flatMap((guide) =>
+    guide.data.permalink ? [{ params: { permalink: guide.data.permalink.slice(1, -1) }, props: { guide } }] : [],
+  );
+}
+
+const { guide } = Astro.props;
+---
+
+<GuidePage guide={guide} />

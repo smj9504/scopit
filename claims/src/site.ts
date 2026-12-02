@@ -57,3 +57,17 @@ export function withBaseLinks(html: string): string {
   if (!BASE_PATH) return html;
   return html.replace(/(\s(?:href|src)=")\/(?!\/)/g, `$1${BASE_PATH}/`);
 }
+
+/**
+ * Prepare rendered Markdown for a public page: drop author comments
+ * (<!-- TODO ... -->), and turn links to pages that are not built yet into
+ * plain text. `hidden` holds site paths such as "/guides/x/".
+ */
+export function publicHtml(html: string, hidden: ReadonlySet<string>): string {
+  const withoutComments = html.replace(/<!--[\s\S]*?-->\n?/g, '');
+  if (hidden.size === 0) return withoutComments;
+  return withoutComments.replace(/<a\s[^>]*?href="(\/[^"#?]*)[^"]*"[^>]*>([\s\S]*?)<\/a>/g, (link, path: string, text: string) => {
+    const page = path.endsWith('/') ? path : `${path}/`;
+    return hidden.has(page) ? text : link;
+  });
+}

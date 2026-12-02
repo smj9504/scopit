@@ -5,8 +5,7 @@
  * on small screens the groups stack instead of hiding behind a menu.
  */
 import { href, SITE, type Section } from '../site';
-
-
+import { getNotes } from '../content-helpers';
 
 interface Props {
   section: Section;
@@ -20,8 +19,9 @@ const homeowners = [
   { label: 'Guides', path: '/guides/' },
   { label: 'Find an adjuster', path: '/find-an-adjuster/' },
 ];
+const hasNotes = (await getNotes()).length > 0;
 const adjusters = [
-  { label: 'Estimating notes', path: '/for-adjusters/notes/' },
+  ...(hasNotes ? [{ label: 'Estimating notes', path: '/for-adjusters/notes/' }] : []),
   { label: 'Get listed', path: '/for-adjusters/apply/' },
 ];
 

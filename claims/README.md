@@ -79,11 +79,11 @@ Guides, notes, and legal pages are Markdown with typed front matter (see `src/co
 
 | Field | Meaning |
 | --- | --- |
-| `status` | `placeholder`, `draft`, or `published`. Anything but `published` shows a banner, is noindexed, is left out of the sitemap, and blocks launch. |
+| `status` | `placeholder`, `draft`, or `published`. Visitors only ever see `published` entries. Anything else gets no page, no list entry, and no share image, and Markdown links to it become plain text until it is published. Never show draft or "not final" wording on a page. |
 | `lastReviewed` | Shown on the page and in lists. Update it whenever you re-check the page and its sources. |
 | `sources` | At least one per guide. `https` URLs only. |
-| `stateRules` | Every state deadline or rule goes here, each with `sourceUrl` and `lastReviewed`. Rows with `verified: false` show "Pending review" instead of the rule text. |
-| `attorneyReview` | `pending` shows "Needs attorney review before launch" and blocks launch. |
+| `stateRules` | Every state deadline or rule goes here, each with `sourceUrl` and `lastReviewed`. Only rows with `verified: true` are shown; with none, the table is left out. |
+| `attorneyReview` | `pending` on a legal page, or on a published guide, blocks `launch-check`. Nothing is shown on the page; legal pages are also noindexed until it is `done`. |
 | `faq` | Only real questions answered on the page. Emits FAQPage schema once the guide is published. |
 | `figure` | Guides only: the drawing to show, one of the names in `src/components/figures/names.ts`. The drawings repeat facts from the guide, so update both together. |
 | `photo` | `{ src, alt }` for a real job-site photo. In a guide it replaces the drawing. With neither, no image is shown. |

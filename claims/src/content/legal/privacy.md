@@ -1,6 +1,6 @@
 ---
 title: Privacy Policy
-description: What Scopit Claims collects, why, who it is shared with, how long it is kept, and how to ask us to delete it. Draft pending attorney review.
+description: What Scopit Claims collects, why, who it is shared with, how long it is kept, and how to ask us to delete it.
 lastUpdated: 2026-11-10
 attorneyReview: pending
 section: shared
