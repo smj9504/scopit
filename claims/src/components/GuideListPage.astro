@@ -1,0 +1,66 @@
+---
+/** One page of the /guides/ list: page 1 at /guides/, later pages at /guides/page/N/. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from './PageHead.astro';
+import RowList from './RowList.astro';
+import Pagination from './Pagination.astro';
+import { GUIDES_PER_PAGE, getGuides, guideLink, guideListPath, guidePageCount, guidePath } from '../content-helpers';
+import { breadcrumbLd } from '../seo/jsonld';
+import { href } from '../site';
+
+interface Props {
+  page: number;
+}
+
+const { page } = Astro.props;
+const guides = await getGuides();
+const last = guidePageCount(guides.length);
+const first = (page - 1) * GUIDES_PER_PAGE;
+const items = guides.slice(first, first + GUIDES_PER_PAGE).map((g) => ({
+  title: g.data.title,
+  description: g.data.description,
+  path: guidePath(g),
+  lastReviewed: g.data.lastReviewed,
+}));
+const path = guideListPath(page);
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Guides', path: '/guides/' },
+  ...(page > 1 ? [{ name: `Page ${page}`, path }] : []),
+];
+const title =
+  page > 1
+    ? `Home insurance claim guides, page ${page} of ${last}`
+    : 'Home insurance claim guides for Virginia, Maryland, and DC';
+const description =
+  page > 1
+    ? `Page ${page} of ${last} of the plain-language guides to home insurance claims for homeowners in Virginia, Maryland, and DC.`
+    : 'Plain-language guides to home insurance claims: what to do before repairs, premiums, claims after repairs, and public adjusters. VA, MD, and DC.';
+const checklist = await guideLink('before-you-repair-water-damage-checklist');
+---
+
+<BaseLayout title={title} description={description} path={path} section="homeowners" jsonLd={[breadcrumbLd(crumbs)]}>
+  <PageHead
+    crumbs={crumbs}
+    label={page > 1 ? `Guides for homeowners · Page ${page} of ${last}` : 'Guides for homeowners'}
+    title="Claim guides, in <mark>plain language</mark>"
+    lede="Short guides for homeowners in Virginia, Maryland, and DC. Each one lists its sources and the date it was last reviewed."
+  />
+  <div class="container section">
+    <RowList items={items} label={page > 1 ? `Guides, page ${page}` : 'Guides'} start={first + 1} />
+    <Pagination current={page} last={last} pathFor={guideListPath} label="Guide pages" />
+    {
+      checklist && (
+        <p class="muted guides-note">
+          New to claims? Start with the <a href={href(checklist)}>water damage checklist</a>.
+        </p>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .guides-note {
+    margin-top: var(--space-3);
+  }
+</style>

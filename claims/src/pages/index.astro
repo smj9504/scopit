@@ -30,7 +30,11 @@ const afterRepairs = await guideLink('can-you-file-a-claim-after-repairs');
     <div class="container hero__grid">
       <div class="hero__copy">
         <p class="label">For homeowners in Virginia, Maryland, and DC</p>
-        <h1>Pipe burst? Water damage? <mark>You may be able to file a claim.</mark></h1>
+        <h1>
+          <span class="hero__line">Pipe burst?</span>{' '}
+          <span class="hero__line">Water damage?</span>{' '}
+          <mark class="hero__line">You may be able to file a claim.</mark>
+        </h1>
         <p class="lede">
           It’s common to call a plumber, pay for the repair, and move on without checking whether your home insurance
           could cover part of the damage. These free guides explain how claims work, in plain language.
@@ -120,7 +124,10 @@ const afterRepairs = await guideLink('can-you-file-a-claim-after-repairs');
   }
   .hero h1 {
     margin-top: var(--space-2);
-    max-width: 18ch;
+  }
+  /* One phrase a line: the two questions, then the answer. */
+  .hero__line {
+    display: block;
   }
   .hero .lede {
     margin-bottom: var(--space-3);

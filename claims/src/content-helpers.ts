@@ -35,6 +35,18 @@ export async function getGuides(): Promise<Guide[]> {
   return all.sort((a, b) => a.data.order - b.data.order);
 }
 
+/** Guides on one page of the /guides/ list. */
+export const GUIDES_PER_PAGE = 10;
+
+/** Page 1 is /guides/; later pages are /guides/page/2/ and on, so they can't clash with a guide's slug. */
+export function guideListPath(page: number): string {
+  return page <= 1 ? '/guides/' : `/guides/page/${page}/`;
+}
+
+export function guidePageCount(guideCount: number): number {
+  return Math.max(1, Math.ceil(guideCount / GUIDES_PER_PAGE));
+}
+
 /** Published notes, in list order. */
 export async function getNotes(): Promise<Note[]> {
   const all = await getCollection('notes', isPublished);
