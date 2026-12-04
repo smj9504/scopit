@@ -46,6 +46,12 @@ const articles = defineCollection({
     related: z.array(z.string()).default([]),
     /** A real photo, with a description of what it shows. No stock or generated photos. */
     photo: photo.optional(),
+    /**
+     * Damage that home insurance often pays for. Adds a box under the contractor
+     * box that sends the reader to Scopit Claims' public adjuster directory,
+     * filtered to this type of loss (the codes are Scopit Claims' loss types).
+     */
+    claimLoss: z.enum(['water', 'wind-hail', 'fire']).optional(),
   }),
 });
 

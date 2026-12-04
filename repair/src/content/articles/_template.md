@@ -20,6 +20,7 @@ faq:
   - question: "A real question the article answers"
     answer: "The answer, two or three sentences, matching the article."
 related: []              # file names of related guides, without .md
+# claimLoss: water       # optional: water, wind-hail, or fire. Adds the "Find a public adjuster" box
 ---
 
 ## First heading people would search for

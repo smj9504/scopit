@@ -4,9 +4,10 @@ description: "How to check for roof storm damage from the ground and the attic w
 summary: "Stay off the roof. Look for damage from the ground and, if it is safe, from the attic, catch the drips inside, and photograph everything. Then have a licensed roofer inspect it, and be careful with anyone who knocks on your door after the storm."
 category: roofing
 date: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-04
 status: published
 tags: [roof leak, storm damage, roofing contractor, contractor scams]
+claimLoss: wind-hail
 sources:
   - title: "NRCA Urges Building Owners Affected by Recent Severe Weather To Use Caution When Repairing Their Roof Systems"
     publisher: "National Roofing Contractors Association (NRCA)"
@@ -77,7 +78,7 @@ Water can run along a rafter before it drips, so the hole may not be right above
 - Move furniture, electronics, and rugs out of the way. Cover what you can't move with plastic sheeting.
 - If water is coming through a light fixture or near outlets, switch off that circuit at the panel, but only if you can do it without touching water. Otherwise call an electrician.
 - Keep everyone out of a room with a sagging or bulging ceiling. It can fall.
-- Dry wet areas inside as soon as you can. [Our guide to the first 24 hours after a water leak](/guides/water-leak-first-24-hours/) covers drying.
+- If water soaked a ceiling, insulation, carpet, or a wall, call a water mitigation company to dry it the same day. [Our guide to the first 24 hours after a water leak](/guides/water-leak-first-24-hours/) explains why, and how to check whether insurance can pay for it.
 
 Ask the roofer about an emergency tarp or temporary repair. Covering the roof is the roofer's job, not yours. Keep the receipts for tarps, supplies, and any emergency work.
 
@@ -127,4 +128,4 @@ After a storm, contractors may knock on doors in damaged neighborhoods. Not all 
 
 Before you hire anyone, get a written contract and read it. Pay by credit card or check, not cash. Keep the deposit small, and don't let payments get ahead of the work. Don't make the final payment until the job is done and you are satisfied.
 
-If a contractor offers to deal with your insurance company for you, talk to your insurer or agent yourself first.
+If a contractor offers to deal with your insurance company for you, talk to your insurer or agent yourself first. If you want someone on your side of the claim, that is the job of a licensed public adjuster.

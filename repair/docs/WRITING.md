@@ -25,12 +25,15 @@ A guide with `status: draft`, or a `date` still in the future, gets no page, no 
 | `faq` | Two or three real questions answered in the text. They become FAQ rich results. |
 | `related` | File names of other guides (without `.md`). |
 | `photo` | Optional `{ src, alt }`. Only a real photo you have the rights to; no stock, no AI images. Otherwise the topic's drawing is used for the share image. |
+| `claimLoss` | Optional: `water`, `wind-hail`, or `fire`. Use it when the damage is the kind home insurance often pays for (burst pipe, storm, fire). Adds a “Could insurance pay for this?” box that links to public adjusters on Scopit Claims, filtered to that loss. |
 
 ## Writing so people (and Google and ChatGPT) use it
 
 - Write for the owner standing in front of the problem. Plain words, short sentences, numbered steps when order matters.
 - `##` headings are questions or tasks people search for. They build the table of contents.
 - Say clearly when to stop and call a pro: electricity, gas, roofs, structural damage, sewage, mold over about 10 sq ft.
+- Drying after a leak is a water mitigation company's job, not the owner's. Owners stop the water, take photos, and move belongings; never tell them to dry walls or floors themselves with fans.
+- When the damage was sudden (burst pipe, failed supply line, storm, fire), tell the owner to check the deductible and ask a local public adjuster, free, whether insurance can pay before they pay for the work themselves. Set `claimLoss`.
 - No made-up numbers, prices, or legal rules. If you give a number, cite it.
 - Link to one or two other guides with a normal Markdown link: `[main shut-off valve](/guides/main-water-shut-off-valve/)`.
 - Don't name competitors or promise results.

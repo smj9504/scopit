@@ -74,6 +74,14 @@ const jsonLd: Record<string, unknown>[] = [
 ];
 if (d.faq.length > 0) jsonLd.push(faqLd(d.faq));
 
+/** Opening line of the public adjuster box, by type of loss. */
+const CLAIM_LEAD = {
+  water: 'A burst pipe or a supply line that suddenly breaks is often covered by home insurance.',
+  'wind-hail': 'Wind and hail damage to a roof is often covered by home insurance.',
+  fire: 'Fire and smoke damage is often covered by home insurance.',
+} as const;
+const adjusterUrl = d.claimLoss ? `${SITE.claimsUrl}find-an-adjuster/?loss=${d.claimLoss}` : '';
+
 const headings = entryHeadings(article);
 const extraToc = [
   ...(d.faq.length ? [{ slug: 'questions', text: 'Common questions' }] : []),
@@ -150,6 +158,26 @@ const extraToc = [
                   <a class="btn btn--primary" href={href(`/contractors/${service.code}/`)}>Find {service.pros.toLowerCase()}</a>
                   <a class="btn" href={href(`/work/${service.code}/`)}>See recent {service.label.toLowerCase()} jobs</a>
                 </div>
+              </div>
+            </aside>
+          )
+        }
+
+        {
+          d.claimLoss && (
+            <aside class="find-pro" aria-labelledby="claim-help-title">
+              <ServiceIcon code="insurance-claims" size={56} />
+              <div>
+                <h2 id="claim-help-title">Could insurance pay for this?</h2>
+                <p>
+                  {CLAIM_LEAD[d.claimLoss]} Before you pay out of pocket, check your deductible and ask a local public
+                  adjuster whether you have a claim. A public adjuster works for you, not the insurance company. Asking is
+                  usually free; a fee comes in only if you go ahead with the claim with them.
+                </p>
+                <div class="btn-row">
+                  <a class="btn btn--primary" href={adjusterUrl}>Find a public adjuster</a>
+                </div>
+                <p class="find-pro__note">On Scopit Claims: public adjusters whose {SITE.region} licenses we checked.</p>
               </div>
             </aside>
           )
@@ -249,6 +277,13 @@ const extraToc = [
   }
   .find-pro p {
     color: var(--ink-soft);
+  }
+  .find-pro + .find-pro {
+    margin-top: var(--space-2);
+  }
+  .find-pro__note {
+    margin: 0.75rem 0 0;
+    font-size: 0.875rem;
   }
   .article__share {
     margin-top: var(--space-4);
