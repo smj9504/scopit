@@ -21,3 +21,7 @@ Every link was opened and read. WSSC and FTC block automated fetches (HTTP 403);
 - **Main water shut-off valve**: WSSC Water, Find and Operate Your Main Water Valve (where it usually is, handle types, water heater); DC Water, Preparing for a water emergency (where the supply enters, marking the valve); EPA WaterSense, Fix a Leak Week (meter leak check).
 
 WSSC Water and DC Water are public water utilities serving the DMV. Replace them if you want only federal and state agencies.
+
+## Daily guides
+
+Written by the daily guide task (docs/WRITING.md, "Automatic daily guides"). One bullet per guide: title and date, then each source and what it supports.

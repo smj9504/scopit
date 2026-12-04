@@ -1,0 +1,81 @@
+# Guide topics
+
+The daily guide task takes its topics from this list (see "Automatic daily guides" in [WRITING.md](WRITING.md)). Edit it any time: move a line up to have it written sooner, delete a line you don't want, or add your own.
+
+- `- [ ]` not written yet. `- [x]` written: the task adds `→ /guides/<slug>/ (date)`.
+- Each line: the topic, its category, and `claimLoss` when the damage is the sudden kind insurance often pays for.
+- The task writes from the section for the current month first, then from "Any time of year". It doesn't put two guides of the same category on the same day.
+- When fewer than 10 topics are left in those two sections, the task adds new ones at the end of them.
+
+## Winter (December to February)
+
+- [ ] Frozen pipes: how to prevent them and what to do when a pipe freezes · plumbing
+- [ ] Burst pipe: what to do in the first hour · water-damage · claimLoss water
+- [ ] Ice dams: why they form and what to do when one leaks into the house · roofing · claimLoss water
+- [ ] No heat: what to check before you call for furnace or heat pump repair · hvac
+- [ ] Carbon monoxide alarm going off: what to do, and where alarms belong · general
+- [ ] Space heaters: how to use them without starting a fire · fire-smoke
+- [ ] Heavy snow on the roof: signs of trouble and who to call · roofing
+- [ ] Frost or water dripping in the attic in winter: what it means · roofing
+- [ ] Window condensation in winter: when it is harmless and when it is a leak · windows-doors
+- [ ] Vacant house or building in winter: how to keep pipes from freezing · plumbing · claimLoss water
+- [ ] Fire sprinkler pipe froze or burst in a commercial building: first steps · water-damage · claimLoss water
+
+## Spring (March to May)
+
+- [ ] Sump pump: how to test it before the spring rains · plumbing
+- [ ] Water in the basement after heavy rain: where it comes from · water-damage
+- [ ] Hail damage on a roof and siding: what to look for from the ground · roofing · claimLoss wind-hail
+- [ ] Wind damage to shingles: missing, creased, or lifted · roofing · claimLoss wind-hail
+- [ ] Siding blown off in a storm: what to do first · siding · claimLoss wind-hail
+- [ ] Tree fell on the house: what to do first · general · claimLoss wind-hail
+- [ ] Gutters overflowing in the rain: common causes and fixes · gutters
+- [ ] Deck safety check before summer: rot, loose railings, and ledger boards · deck-fence
+
+## Summer (June to August)
+
+- [ ] AC not cooling: what to check before you call · hvac
+- [ ] AC condensate line leaking water into the house · hvac · claimLoss water
+- [ ] Hurricane and tropical storm prep for homes in Virginia, Maryland, and DC · general
+- [ ] Power outage: protecting your house, food, and sump pump · electrical
+- [ ] Musty smell in the basement in summer: humidity, mold, and what to do · mold
+- [ ] Fence damaged in a storm: who to call and what to document · deck-fence · claimLoss wind-hail
+
+## Fall (September to November)
+
+- [ ] Gutter cleaning: how often, and when to call a pro · gutters
+- [ ] Getting the heating system ready for winter · hvac
+- [ ] Outdoor faucets and hoses: winterizing before the first freeze · plumbing
+- [ ] Dryer vent cleaning: the fire risk and the signs it is clogged · maintenance
+- [ ] Drafty windows and doors: weatherstripping and when to replace · windows-doors
+
+## Any time of year
+
+- [ ] Ceiling water stain: how to find where the water is coming from · water-damage
+- [ ] Water heater leaking: what to do right now · plumbing · claimLoss water
+- [ ] Washing machine hose burst: what to do, and how to prevent it · water-damage · claimLoss water
+- [ ] Toilet overflowing or the supply line leaking: what to do · plumbing · claimLoss water
+- [ ] Kitchen sink leaking under the cabinet: what to check · kitchen-bath · claimLoss water
+- [ ] Dishwasher leaking onto the floor: what to check · kitchen-bath · claimLoss water
+- [ ] Shower or tub leak: signs water is getting behind the wall · kitchen-bath
+- [ ] Hardwood floor cupping or buckling after a leak · flooring · claimLoss water
+- [ ] Sewer backup in the basement: what to do and what to stay away from · water-damage
+- [ ] Mold after a water leak: when you can clean it and when to call a pro · mold
+- [ ] Wet drywall after a leak: what the water mitigation company checks and removes · drywall-paint · claimLoss water
+- [ ] Small kitchen fire: what to do afterward · fire-smoke · claimLoss fire
+- [ ] After a house fire: the first days · fire-smoke · claimLoss fire
+- [ ] Smoke and soot damage: what owners should and shouldn't clean · fire-smoke · claimLoss fire
+- [ ] Smoke alarms: where they go, how to test them, and when to replace them · fire-smoke
+- [ ] Outlet not working: what to check safely · electrical
+- [ ] Breaker keeps tripping: what it means and when to call an electrician · electrical
+- [ ] GFCI outlets: where they are needed and how to test them · electrical
+- [ ] Hiring a contractor in Virginia, Maryland, or DC: how to check a license · general
+- [ ] Contractor deposits: how much to pay up front in Virginia, Maryland, and DC · general
+- [ ] Home insurance deductible: what it is and where to find yours · insurance-claims
+- [ ] Public adjuster vs insurance company adjuster: who works for whom · insurance-claims
+- [ ] Is water damage covered by homeowners insurance? · insurance-claims · claimLoss water
+- [ ] Does homeowners insurance cover a roof leak? · insurance-claims · claimLoss wind-hail
+- [ ] Photos and records to keep after home damage, before any repair · insurance-claims
+- [ ] Tenant reports a leak: first steps for a landlord or building owner · water-damage · claimLoss water
+- [ ] Flat roof leak on a commercial building: what to check and who to call · roofing
+- [ ] Home maintenance checklist by season for Virginia, Maryland, and DC · maintenance

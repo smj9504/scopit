@@ -49,6 +49,8 @@
 
 매일 아침 6시경(미 동부) 자동 빌드가 돌아서 그날 날짜 칼럼이 공개되고, Bing(IndexNow)에 알림이 갑니다. 미리 일주일치를 써서 날짜만 다르게 넣어두면 하루에 하나씩 나갑니다. Claude에게 "repair/docs/WRITING.md 보고 다음 주 칼럼 5개 써줘"처럼 요청해도 됩니다.
 
+**자동 작성 (2026-12-04부터):** 클라우드 예약 작업 "Scopit Repair daily guides"(https://claude.ai/code/routines/trig_01MoL4NnXRfP7SN5wzNdHV2U)가 매일 08:30 UTC(겨울 기준 미 동부 새벽 3:30)에 돌면서 앞으로 3일 동안 하루 2개씩 칼럼이 잡혀 있도록 모자란 만큼 써서 main에 푸시합니다. 주제는 [TOPICS.md](TOPICS.md) 순서대로(이번 계절 → 연중), 출처는 [SOURCES.md](SOURCES.md)에 기록. 글은 보통 공개 3일 전(밀린 날은 1~2일 전)에 올라오므로 `Repair guides: schedule …` 커밋에서 미리 읽어볼 수 있고, 빼고 싶으면 날짜 전에 파일을 지우거나 `status: draft`로 바꿔 푸시하면 됩니다(다음 실행이 빈자리를 채움). 주제를 바꾸려면 TOPICS.md를 고치세요.
+
 카테고리: 지붕(roofing), 사이딩(siding), 거터(gutters), 누수 피해(water-damage), 배관(plumbing), 전기(electrical), 냉난방(hvac), 곰팡이(mold), 화재(fire-smoke), 벽·페인트(drywall-paint), 바닥(flooring), 창문·문(windows-doors), 주방·욕실(kitchen-bath), 데크·펜스(deck-fence), 핸디맨(handyman), 종합(general), 보험청구(insurance-claims), 유지관리(maintenance). 분야 칼럼에는 자동으로 "그 분야 업체 찾기" 박스가 붙습니다.
 
 ## ChatGPT·구글·페이스북 노출을 위해 들어간 것

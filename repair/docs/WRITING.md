@@ -38,9 +38,19 @@ A guide with `status: draft`, or a `date` still in the future, gets no page, no 
 - Link to one or two other guides with a normal Markdown link: `[main shut-off valve](/guides/main-water-shut-off-valve/)`.
 - Don't name competitors or promise results.
 
+## Automatic daily guides
+
+A cloud scheduled task, “Scopit Repair daily guides” (https://claude.ai/code/routines/trig_01MoL4NnXRfP7SN5wzNdHV2U), runs every day at 08:30 UTC (3:30 a.m. Eastern in winter). It keeps each of the next three days stocked with two guides:
+
+1. It counts the published guides dated tomorrow, the day after, and the day after that, and writes the missing ones (at most 4 a run, normally 2 for the third day).
+2. It takes topics from [TOPICS.md](TOPICS.md), follows every rule in this file, opens every source, and records them in [SOURCES.md](SOURCES.md).
+3. It runs the build and `verify` (once with the new guides dated today, so their pages are rendered and checked), then commits to `main` and pushes.
+
+So each guide is in the repository one to three days (normally three) before it goes live. To read one first, look at the newest `Repair guides: schedule …` commit. To stop a guide, delete its file or set `status: draft` and push before its date; the next run fills the gap. To steer the topics, edit TOPICS.md. A missed run is made up the next day.
+
 ## Asking Claude to write one
 
-Point Claude at this file and say how many and which dates, for example: “repair/docs/WRITING.md 보고 다음 주 월~금 칼럼 5개 써줘. 지붕, 사이딩, 배관, 곰팡이, 보험청구 하나씩.” Read each one before it is pushed.
+Point Claude at this file and say how many and which dates, for example: “repair/docs/WRITING.md 보고 다음 주 월~금 칼럼 5개 써줘. 지붕, 사이딩, 배관, 곰팡이, 보험청구 하나씩.” Read each one before it is pushed. Guides you date in the next three days count toward the daily task's two a day.
 
 ## Check before you push
 
