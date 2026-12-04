@@ -52,6 +52,12 @@ const articles = defineCollection({
      * filtered to this type of loss (the codes are Scopit Claims' loss types).
      */
     claimLoss: z.enum(['water', 'wind-hail', 'fire']).optional(),
+    /**
+     * Opening sentence of that box, when the default for the loss type doesn't
+     * fit the guide (an ice dam is a water loss, but not a burst pipe). One
+     * sentence a listed source backs up. Ignored without claimLoss.
+     */
+    claimLead: z.string().min(20).max(160).optional(),
   }),
 });
 

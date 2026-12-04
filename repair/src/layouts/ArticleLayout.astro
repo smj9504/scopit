@@ -74,12 +74,13 @@ const jsonLd: Record<string, unknown>[] = [
 ];
 if (d.faq.length > 0) jsonLd.push(faqLd(d.faq));
 
-/** Opening line of the public adjuster box, by type of loss. */
+/** Opening line of the public adjuster box, by type of loss. A guide's claimLead replaces it. */
 const CLAIM_LEAD = {
   water: 'A burst pipe or a supply line that suddenly breaks is often covered by home insurance.',
   'wind-hail': 'Wind and hail damage to a roof is often covered by home insurance.',
   fire: 'Fire and smoke damage is often covered by home insurance.',
 } as const;
+const claimLead = d.claimLoss ? (d.claimLead ?? CLAIM_LEAD[d.claimLoss]) : '';
 const adjusterUrl = d.claimLoss ? `${SITE.claimsUrl}find-an-adjuster/?loss=${d.claimLoss}` : '';
 
 const headings = entryHeadings(article);
@@ -170,7 +171,7 @@ const extraToc = [
               <div>
                 <h2 id="claim-help-title">Could insurance pay for this?</h2>
                 <p>
-                  {CLAIM_LEAD[d.claimLoss]} Before you pay out of pocket, check your deductible and ask a local public
+                  {claimLead} Before you pay out of pocket, check your deductible and ask a local public
                   adjuster whether you have a claim. A public adjuster works for you, not the insurance company. Asking is
                   usually free; a fee comes in only if you go ahead with the claim with them.
                 </p>

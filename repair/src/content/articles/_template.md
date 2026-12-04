@@ -21,6 +21,7 @@ faq:
     answer: "The answer, two or three sentences, matching the article."
 related: []              # file names of related guides, without .md
 # claimLoss: water       # optional: water, wind-hail, or fire. Adds the "Find a public adjuster" box
+# claimLead: "One sentence"  # optional, with claimLoss: the box's first sentence when the default doesn't fit
 ---
 
 ## First heading people would search for

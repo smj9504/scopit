@@ -8,6 +8,7 @@ updated: 2026-12-06
 status: published
 tags: [ice dam, roof leak, winter, attic, snow]
 claimLoss: water
+claimLead: "Water damage inside the house from an ice dam is often covered by home insurance."
 sources:
   - title: "Dealing with and preventing ice dams"
     publisher: "University of Minnesota Extension"

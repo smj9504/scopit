@@ -26,6 +26,7 @@ A guide with `status: draft`, or a `date` still in the future, gets no page, no 
 | `related` | File names of other guides (without `.md`). |
 | `photo` | Optional `{ src, alt }`. Only a real photo you have the rights to; no stock, no AI images. Otherwise the topic's drawing is used for the share image. |
 | `claimLoss` | Optional: `water`, `wind-hail`, or `fire`. Use it when the damage is the kind home insurance often pays for (burst pipe, storm, fire). Adds a “Could insurance pay for this?” box that links to public adjusters on Scopit Claims, filtered to that loss. |
+| `claimLead` | Optional, with `claimLoss`: the box's first sentence, when the default doesn't fit the guide. Defaults: water “A burst pipe or a supply line that suddenly breaks is often covered by home insurance.”, wind-hail “Wind and hail damage to a roof is often covered by home insurance.”, fire “Fire and smoke damage is often covered by home insurance.” Write one sentence a listed source backs up, for example “Water damage inside the house from an ice dam is often covered by home insurance.” |
 
 ## Writing so people (and Google and ChatGPT) use it
 
