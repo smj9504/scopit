@@ -9,10 +9,10 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 
 ## Winter (December to February)
 
-- [ ] Frozen pipes: how to prevent them and what to do when a pipe freezes · plumbing
-- [ ] Burst pipe: what to do in the first hour · water-damage · claimLoss water
-- [ ] Ice dams: why they form and what to do when one leaks into the house · roofing · claimLoss water
-- [ ] No heat: what to check before you call for furnace or heat pump repair · hvac
+- [x] Frozen pipes: how to prevent them and what to do when a pipe freezes · plumbing → /guides/frozen-pipes-prevent-and-thaw/ (2026-12-05)
+- [x] Burst pipe: what to do in the first hour · water-damage · claimLoss water → /guides/burst-pipe-what-to-do-in-the-first-hour/ (2026-12-05)
+- [x] Ice dams: why they form and what to do when one leaks into the house · roofing · claimLoss water → /guides/ice-dams-why-they-form-and-what-to-do/ (2026-12-06)
+- [x] No heat: what to check before you call for furnace or heat pump repair · hvac → /guides/no-heat-what-to-check-before-you-call-for-repair/ (2026-12-06)
 - [ ] Carbon monoxide alarm going off: what to do, and where alarms belong · general
 - [ ] Space heaters: how to use them without starting a fire · fire-smoke
 - [ ] Heavy snow on the roof: signs of trouble and who to call · roofing
