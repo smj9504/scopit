@@ -13,11 +13,11 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [x] Burst pipe: what to do in the first hour · water-damage · claimLoss water → /guides/burst-pipe-what-to-do-in-the-first-hour/ (2026-12-05)
 - [x] Ice dams: why they form and what to do when one leaks into the house · roofing · claimLoss water → /guides/ice-dams-why-they-form-and-what-to-do/ (2026-12-06)
 - [x] No heat: what to check before you call for furnace or heat pump repair · hvac → /guides/no-heat-what-to-check-before-you-call-for-repair/ (2026-12-06)
-- [ ] Carbon monoxide alarm going off: what to do, and where alarms belong · general
-- [ ] Space heaters: how to use them without starting a fire · fire-smoke
-- [ ] Heavy snow on the roof: signs of trouble and who to call · roofing
+- [x] Carbon monoxide alarm going off: what to do, and where alarms belong · general → /guides/carbon-monoxide-alarm-going-off-what-to-do/ (2026-12-07)
+- [x] Space heaters: how to use them without starting a fire · fire-smoke → /guides/space-heaters-how-to-use-them-safely/ (2026-12-07)
+- [x] Heavy snow on the roof: signs of trouble and who to call · roofing → /guides/heavy-snow-on-the-roof-signs-of-trouble-and-who-to-call/ (2026-12-08)
 - [ ] Frost or water dripping in the attic in winter: what it means · roofing
-- [ ] Window condensation in winter: when it is harmless and when it is a leak · windows-doors
+- [x] Window condensation in winter: when it is harmless and when it is a leak · windows-doors → /guides/window-condensation-in-winter-harmless-or-a-leak/ (2026-12-08)
 - [ ] Vacant house or building in winter: how to keep pipes from freezing · plumbing · claimLoss water
 - [ ] Fire sprinkler pipe froze or burst in a commercial building: first steps · water-damage · claimLoss water
 
