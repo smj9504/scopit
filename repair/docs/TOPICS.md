@@ -16,9 +16,9 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [x] Carbon monoxide alarm going off: what to do, and where alarms belong · general → /guides/carbon-monoxide-alarm-going-off-what-to-do/ (2026-12-07)
 - [x] Space heaters: how to use them without starting a fire · fire-smoke → /guides/space-heaters-how-to-use-them-safely/ (2026-12-07)
 - [x] Heavy snow on the roof: signs of trouble and who to call · roofing → /guides/heavy-snow-on-the-roof-signs-of-trouble-and-who-to-call/ (2026-12-08)
-- [ ] Frost or water dripping in the attic in winter: what it means · roofing
+- [x] Frost or water dripping in the attic in winter: what it means · roofing → /guides/frost-in-the-attic-in-winter-what-it-means/ (2026-12-09)
 - [x] Window condensation in winter: when it is harmless and when it is a leak · windows-doors → /guides/window-condensation-in-winter-harmless-or-a-leak/ (2026-12-08)
-- [ ] Vacant house or building in winter: how to keep pipes from freezing · plumbing · claimLoss water
+- [x] Vacant house or building in winter: how to keep pipes from freezing · plumbing · claimLoss water → /guides/vacant-house-in-winter-how-to-keep-pipes-from-freezing/ (2026-12-09)
 - [ ] Fire sprinkler pipe froze or burst in a commercial building: first steps · water-damage · claimLoss water
 
 ## Spring (March to May)
