@@ -19,7 +19,7 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [x] Frost or water dripping in the attic in winter: what it means · roofing → /guides/frost-in-the-attic-in-winter-what-it-means/ (2026-12-09)
 - [x] Window condensation in winter: when it is harmless and when it is a leak · windows-doors → /guides/window-condensation-in-winter-harmless-or-a-leak/ (2026-12-08)
 - [x] Vacant house or building in winter: how to keep pipes from freezing · plumbing · claimLoss water → /guides/vacant-house-in-winter-how-to-keep-pipes-from-freezing/ (2026-12-09)
-- [ ] Fire sprinkler pipe froze or burst in a commercial building: first steps · water-damage · claimLoss water
+- [x] Fire sprinkler pipe froze or burst in a commercial building: first steps · water-damage · claimLoss water → /guides/fire-sprinkler-pipe-froze-or-burst-in-a-commercial-building/ (2026-12-10)
 
 ## Spring (March to May)
 
@@ -52,7 +52,7 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 ## Any time of year
 
 - [ ] Ceiling water stain: how to find where the water is coming from · water-damage
-- [ ] Water heater leaking: what to do right now · plumbing · claimLoss water
+- [x] Water heater leaking: what to do right now · plumbing · claimLoss water → /guides/water-heater-leaking-what-to-do-right-now/ (2026-12-10)
 - [ ] Washing machine hose burst: what to do, and how to prevent it · water-damage · claimLoss water
 - [ ] Toilet overflowing or the supply line leaking: what to do · plumbing · claimLoss water
 - [ ] Kitchen sink leaking under the cabinet: what to check · kitchen-bath · claimLoss water
