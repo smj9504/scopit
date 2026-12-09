@@ -53,9 +53,9 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 
 - [x] Ceiling water stain: how to find where the water is coming from · water-damage → /guides/ceiling-water-stain-how-to-find-where-the-water-is-coming-from/ (2026-12-11)
 - [x] Water heater leaking: what to do right now · plumbing · claimLoss water → /guides/water-heater-leaking-what-to-do-right-now/ (2026-12-10)
-- [ ] Washing machine hose burst: what to do, and how to prevent it · water-damage · claimLoss water
+- [x] Washing machine hose burst: what to do, and how to prevent it · water-damage · claimLoss water → /guides/washing-machine-hose-burst-what-to-do-and-how-to-prevent-it/ (2026-12-12)
 - [x] Toilet overflowing or the supply line leaking: what to do · plumbing · claimLoss water → /guides/toilet-overflowing-or-supply-line-leaking-what-to-do/ (2026-12-11)
-- [ ] Kitchen sink leaking under the cabinet: what to check · kitchen-bath · claimLoss water
+- [x] Kitchen sink leaking under the cabinet: what to check · kitchen-bath · claimLoss water → /guides/kitchen-sink-leaking-under-the-cabinet-what-to-check/ (2026-12-12)
 - [ ] Dishwasher leaking onto the floor: what to check · kitchen-bath · claimLoss water
 - [ ] Shower or tub leak: signs water is getting behind the wall · kitchen-bath
 - [ ] Hardwood floor cupping or buckling after a leak · flooring · claimLoss water
