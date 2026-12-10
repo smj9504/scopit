@@ -56,11 +56,11 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [x] Washing machine hose burst: what to do, and how to prevent it · water-damage · claimLoss water → /guides/washing-machine-hose-burst-what-to-do-and-how-to-prevent-it/ (2026-12-12)
 - [x] Toilet overflowing or the supply line leaking: what to do · plumbing · claimLoss water → /guides/toilet-overflowing-or-supply-line-leaking-what-to-do/ (2026-12-11)
 - [x] Kitchen sink leaking under the cabinet: what to check · kitchen-bath · claimLoss water → /guides/kitchen-sink-leaking-under-the-cabinet-what-to-check/ (2026-12-12)
-- [ ] Dishwasher leaking onto the floor: what to check · kitchen-bath · claimLoss water
-- [ ] Shower or tub leak: signs water is getting behind the wall · kitchen-bath
+- [x] Dishwasher leaking onto the floor: what to check · kitchen-bath · claimLoss water → /guides/dishwasher-leaking-onto-the-floor-what-to-check/ (2026-12-13)
+- [x] Shower or tub leak: signs water is getting behind the wall · kitchen-bath → /guides/shower-or-tub-leak-signs-water-is-getting-behind-the-wall/ (2026-12-14)
 - [ ] Hardwood floor cupping or buckling after a leak · flooring · claimLoss water
-- [ ] Sewer backup in the basement: what to do and what to stay away from · water-damage
-- [ ] Mold after a water leak: when you can clean it and when to call a pro · mold
+- [x] Sewer backup in the basement: what to do and what to stay away from · water-damage → /guides/sewer-backup-in-the-basement-what-to-do-and-what-to-stay-away-from/ (2026-12-13)
+- [x] Mold after a water leak: when you can clean it and when to call a pro · mold → /guides/mold-after-a-water-leak-when-you-can-clean-it-and-when-to-call-a-pro/ (2026-12-14)
 - [ ] Wet drywall after a leak: what the water mitigation company checks and removes · drywall-paint · claimLoss water
 - [ ] Small kitchen fire: what to do afterward · fire-smoke · claimLoss fire
 - [ ] After a house fire: the first days · fire-smoke · claimLoss fire
