@@ -62,11 +62,11 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [x] Sewer backup in the basement: what to do and what to stay away from · water-damage → /guides/sewer-backup-in-the-basement-what-to-do-and-what-to-stay-away-from/ (2026-12-13)
 - [x] Mold after a water leak: when you can clean it and when to call a pro · mold → /guides/mold-after-a-water-leak-when-you-can-clean-it-and-when-to-call-a-pro/ (2026-12-14)
 - [x] Wet drywall after a leak: what the water mitigation company checks and removes · drywall-paint · claimLoss water → /guides/wet-drywall-after-a-leak-what-the-water-mitigation-company-checks/ (2026-12-15)
-- [ ] Small kitchen fire: what to do afterward · fire-smoke · claimLoss fire
+- [x] Small kitchen fire: what to do afterward · fire-smoke · claimLoss fire → /guides/small-kitchen-fire-what-to-do-afterward/ (2026-12-16)
 - [ ] After a house fire: the first days · fire-smoke · claimLoss fire
 - [ ] Smoke and soot damage: what owners should and shouldn't clean · fire-smoke · claimLoss fire
 - [ ] Smoke alarms: where they go, how to test them, and when to replace them · fire-smoke
-- [ ] Outlet not working: what to check safely · electrical
+- [x] Outlet not working: what to check safely · electrical → /guides/outlet-not-working-what-to-check-safely/ (2026-12-16)
 - [ ] Breaker keeps tripping: what it means and when to call an electrician · electrical
 - [ ] GFCI outlets: where they are needed and how to test them · electrical
 - [ ] Hiring a contractor in Virginia, Maryland, or DC: how to check a license · general
