@@ -65,11 +65,11 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [x] Small kitchen fire: what to do afterward · fire-smoke · claimLoss fire → /guides/small-kitchen-fire-what-to-do-afterward/ (2026-12-16)
 - [x] After a house fire: the first days · fire-smoke · claimLoss fire → /guides/after-a-house-fire-the-first-days/ (2026-12-17)
 - [x] Smoke and soot damage: what owners should and shouldn't clean · fire-smoke · claimLoss fire → /guides/smoke-and-soot-damage-what-owners-should-and-shouldnt-clean/ (2026-12-18)
-- [ ] Smoke alarms: where they go, how to test them, and when to replace them · fire-smoke
+- [x] Smoke alarms: where they go, how to test them, and when to replace them · fire-smoke → /guides/smoke-alarms-where-they-go-how-to-test-them-and-when-to-replace-them/ (2026-12-19)
 - [x] Outlet not working: what to check safely · electrical → /guides/outlet-not-working-what-to-check-safely/ (2026-12-16)
 - [x] Breaker keeps tripping: what it means and when to call an electrician · electrical → /guides/breaker-keeps-tripping-what-it-means-and-when-to-call-an-electrician/ (2026-12-17)
 - [x] GFCI outlets: where they are needed and how to test them · electrical → /guides/gfci-outlets-where-they-are-needed-and-how-to-test-them/ (2026-12-18)
-- [ ] Hiring a contractor in Virginia, Maryland, or DC: how to check a license · general
+- [x] Hiring a contractor in Virginia, Maryland, or DC: how to check a license · general → /guides/hiring-a-contractor-in-virginia-maryland-or-dc-how-to-check-a-license/ (2026-12-19)
 - [ ] Contractor deposits: how much to pay up front in Virginia, Maryland, and DC · general
 - [ ] Home insurance deductible: what it is and where to find yours · insurance-claims
 - [ ] Public adjuster vs insurance company adjuster: who works for whom · insurance-claims
