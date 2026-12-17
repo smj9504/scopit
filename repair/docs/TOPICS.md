@@ -70,8 +70,8 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [x] Breaker keeps tripping: what it means and when to call an electrician · electrical → /guides/breaker-keeps-tripping-what-it-means-and-when-to-call-an-electrician/ (2026-12-17)
 - [x] GFCI outlets: where they are needed and how to test them · electrical → /guides/gfci-outlets-where-they-are-needed-and-how-to-test-them/ (2026-12-18)
 - [x] Hiring a contractor in Virginia, Maryland, or DC: how to check a license · general → /guides/hiring-a-contractor-in-virginia-maryland-or-dc-how-to-check-a-license/ (2026-12-19)
-- [ ] Contractor deposits: how much to pay up front in Virginia, Maryland, and DC · general
-- [ ] Home insurance deductible: what it is and where to find yours · insurance-claims
+- [x] Contractor deposits: how much to pay up front in Virginia, Maryland, and DC · general → /guides/contractor-deposits-how-much-to-pay-up-front-in-virginia-maryland-and-dc/ (2026-12-20)
+- [x] Home insurance deductible: what it is and where to find yours · insurance-claims → /guides/home-insurance-deductible-what-it-is-and-where-to-find-yours/ (2026-12-20)
 - [ ] Public adjuster vs insurance company adjuster: who works for whom · insurance-claims
 - [ ] Is water damage covered by homeowners insurance? · insurance-claims · claimLoss water
 - [ ] Does homeowners insurance cover a roof leak? · insurance-claims · claimLoss wind-hail
@@ -79,3 +79,13 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [ ] Tenant reports a leak: first steps for a landlord or building owner · water-damage · claimLoss water
 - [ ] Flat roof leak on a commercial building: what to check and who to call · roofing
 - [ ] Home maintenance checklist by season for Virginia, Maryland, and DC · maintenance
+- [ ] Water stain on the ceiling below a bathroom: what to check and who to call · plumbing
+- [ ] Roof flashing leak around a chimney or vent: signs from the ground · roofing
+- [ ] Gutter downspout dumping water at the foundation: how to redirect it · gutters
+- [ ] Window leaking in heavy rain: where the water comes in · windows-doors
+- [ ] Basement walls with white powder or damp spots: what it means · water-damage
+- [ ] Washing machine or dryer vent: signs of trouble · maintenance
+- [ ] Water heater making noise or not heating: what to check before calling · plumbing
+- [ ] Peeling paint or bubbling wall paint: moisture or old paint · drywall-paint
+- [ ] Loose or sagging deck boards and stairs: when to stop using them · deck-fence
+- [ ] Insurance claim denied or delayed: who to contact in Virginia, Maryland, and DC · insurance-claims
