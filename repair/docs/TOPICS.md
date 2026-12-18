@@ -72,11 +72,11 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [x] Hiring a contractor in Virginia, Maryland, or DC: how to check a license · general → /guides/hiring-a-contractor-in-virginia-maryland-or-dc-how-to-check-a-license/ (2026-12-19)
 - [x] Contractor deposits: how much to pay up front in Virginia, Maryland, and DC · general → /guides/contractor-deposits-how-much-to-pay-up-front-in-virginia-maryland-and-dc/ (2026-12-20)
 - [x] Home insurance deductible: what it is and where to find yours · insurance-claims → /guides/home-insurance-deductible-what-it-is-and-where-to-find-yours/ (2026-12-20)
-- [ ] Public adjuster vs insurance company adjuster: who works for whom · insurance-claims
+- [x] Public adjuster vs insurance company adjuster: who works for whom · insurance-claims → /guides/public-adjuster-vs-insurance-company-adjuster-who-works-for-whom/ (2026-12-21)
 - [ ] Is water damage covered by homeowners insurance? · insurance-claims · claimLoss water
 - [ ] Does homeowners insurance cover a roof leak? · insurance-claims · claimLoss wind-hail
 - [ ] Photos and records to keep after home damage, before any repair · insurance-claims
-- [ ] Tenant reports a leak: first steps for a landlord or building owner · water-damage · claimLoss water
+- [x] Tenant reports a leak: first steps for a landlord or building owner · water-damage · claimLoss water → /guides/tenant-reports-a-leak-first-steps-for-a-landlord-or-building-owner/ (2026-12-21)
 - [ ] Flat roof leak on a commercial building: what to check and who to call · roofing
 - [ ] Home maintenance checklist by season for Virginia, Maryland, and DC · maintenance
 - [ ] Water stain on the ceiling below a bathroom: what to check and who to call · plumbing
