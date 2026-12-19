@@ -73,11 +73,21 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [x] Contractor deposits: how much to pay up front in Virginia, Maryland, and DC · general → /guides/contractor-deposits-how-much-to-pay-up-front-in-virginia-maryland-and-dc/ (2026-12-20)
 - [x] Home insurance deductible: what it is and where to find yours · insurance-claims → /guides/home-insurance-deductible-what-it-is-and-where-to-find-yours/ (2026-12-20)
 - [x] Public adjuster vs insurance company adjuster: who works for whom · insurance-claims → /guides/public-adjuster-vs-insurance-company-adjuster-who-works-for-whom/ (2026-12-21)
-- [ ] Is water damage covered by homeowners insurance? · insurance-claims · claimLoss water
+- [x] Is water damage covered by homeowners insurance? · insurance-claims · claimLoss water → /guides/is-water-damage-covered-by-homeowners-insurance/ (2026-12-22)
 - [ ] Does homeowners insurance cover a roof leak? · insurance-claims · claimLoss wind-hail
 - [ ] Photos and records to keep after home damage, before any repair · insurance-claims
 - [x] Tenant reports a leak: first steps for a landlord or building owner · water-damage · claimLoss water → /guides/tenant-reports-a-leak-first-steps-for-a-landlord-or-building-owner/ (2026-12-21)
-- [ ] Flat roof leak on a commercial building: what to check and who to call · roofing
+- [x] Flat roof leak on a commercial building: what to check and who to call · roofing → /guides/flat-roof-leak-on-a-commercial-building-what-to-check-and-who-to-call/ (2026-12-22)
+- [ ] Water stain on the ceiling below a bathroom: what it means · water-damage · claimLoss water
+- [ ] Toilet keeps running or leaks at the base: what to check · plumbing
+- [ ] No hot water: what to check before you call a plumber · plumbing
+- [ ] Low water pressure in the whole house: common causes · plumbing
+- [ ] Garbage disposal or kitchen drain clogged: what to try and when to stop · plumbing
+- [ ] Gas smell in the house: what to do right now · general
+- [ ] Furnace or boiler smells like smoke or burning: what to do · hvac
+- [ ] Musty smell or visible mold in a closet or on a wall: what to check · mold
+- [ ] Cracks in drywall or ceiling: harmless or a structural sign? · drywall-paint
+- [ ] Stuck or sticking windows and doors in winter: causes and fixes · windows-doors
 - [ ] Home maintenance checklist by season for Virginia, Maryland, and DC · maintenance
 - [ ] Water stain on the ceiling below a bathroom: what to check and who to call · plumbing
 - [ ] Roof flashing leak around a chimney or vent: signs from the ground · roofing
