@@ -75,11 +75,11 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [x] Public adjuster vs insurance company adjuster: who works for whom · insurance-claims → /guides/public-adjuster-vs-insurance-company-adjuster-who-works-for-whom/ (2026-12-21)
 - [x] Is water damage covered by homeowners insurance? · insurance-claims · claimLoss water → /guides/is-water-damage-covered-by-homeowners-insurance/ (2026-12-22)
 - [x] Does homeowners insurance cover a roof leak? · insurance-claims · claimLoss wind-hail → /guides/does-homeowners-insurance-cover-a-roof-leak-what-decides-it/ (2026-12-23)
-- [ ] Photos and records to keep after home damage, before any repair · insurance-claims
+- [x] Photos and records to keep after home damage, before any repair · insurance-claims → /guides/photos-and-records-to-keep-after-home-damage-before-any-repair/ (2026-12-24)
 - [x] Tenant reports a leak: first steps for a landlord or building owner · water-damage · claimLoss water → /guides/tenant-reports-a-leak-first-steps-for-a-landlord-or-building-owner/ (2026-12-21)
 - [x] Flat roof leak on a commercial building: what to check and who to call · roofing → /guides/flat-roof-leak-on-a-commercial-building-what-to-check-and-who-to-call/ (2026-12-22)
 - [x] Water stain on the ceiling below a bathroom: what it means · water-damage · claimLoss water → /guides/water-stain-on-the-ceiling-below-a-bathroom-what-it-means/ (2026-12-23)
-- [ ] Toilet keeps running or leaks at the base: what to check · plumbing
+- [x] Toilet keeps running or leaks at the base: what to check · plumbing → /guides/toilet-keeps-running-or-leaks-at-the-base-what-to-check/ (2026-12-24)
 - [ ] No hot water: what to check before you call a plumber · plumbing
 - [ ] Low water pressure in the whole house: common causes · plumbing
 - [ ] Garbage disposal or kitchen drain clogged: what to try and when to stop · plumbing
