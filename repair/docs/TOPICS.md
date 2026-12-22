@@ -80,10 +80,10 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [x] Flat roof leak on a commercial building: what to check and who to call · roofing → /guides/flat-roof-leak-on-a-commercial-building-what-to-check-and-who-to-call/ (2026-12-22)
 - [x] Water stain on the ceiling below a bathroom: what it means · water-damage · claimLoss water → /guides/water-stain-on-the-ceiling-below-a-bathroom-what-it-means/ (2026-12-23)
 - [x] Toilet keeps running or leaks at the base: what to check · plumbing → /guides/toilet-keeps-running-or-leaks-at-the-base-what-to-check/ (2026-12-24)
-- [ ] No hot water: what to check before you call a plumber · plumbing
+- [x] No hot water: what to check before you call a plumber · plumbing → /guides/no-hot-water-what-to-check-before-you-call-a-plumber/ (2026-12-25)
 - [ ] Low water pressure in the whole house: common causes · plumbing
 - [ ] Garbage disposal or kitchen drain clogged: what to try and when to stop · plumbing
-- [ ] Gas smell in the house: what to do right now · general
+- [x] Gas smell in the house: what to do right now · general → /guides/gas-smell-in-the-house-what-to-do-right-now/ (2026-12-25)
 - [ ] Furnace or boiler smells like smoke or burning: what to do · hvac
 - [ ] Musty smell or visible mold in a closet or on a wall: what to check · mold
 - [ ] Cracks in drywall or ceiling: harmless or a structural sign? · drywall-paint
