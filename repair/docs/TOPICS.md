@@ -81,10 +81,10 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [x] Water stain on the ceiling below a bathroom: what it means · water-damage · claimLoss water → /guides/water-stain-on-the-ceiling-below-a-bathroom-what-it-means/ (2026-12-23)
 - [x] Toilet keeps running or leaks at the base: what to check · plumbing → /guides/toilet-keeps-running-or-leaks-at-the-base-what-to-check/ (2026-12-24)
 - [x] No hot water: what to check before you call a plumber · plumbing → /guides/no-hot-water-what-to-check-before-you-call-a-plumber/ (2026-12-25)
-- [ ] Low water pressure in the whole house: common causes · plumbing
+- [x] Low water pressure in the whole house: common causes · plumbing → /guides/low-water-pressure-in-the-whole-house-common-causes-and-what-to-check/ (2026-12-26)
 - [ ] Garbage disposal or kitchen drain clogged: what to try and when to stop · plumbing
 - [x] Gas smell in the house: what to do right now · general → /guides/gas-smell-in-the-house-what-to-do-right-now/ (2026-12-25)
-- [ ] Furnace or boiler smells like smoke or burning: what to do · hvac
+- [x] Furnace or boiler smells like smoke or burning: what to do · hvac → /guides/furnace-or-boiler-smells-like-smoke-or-burning-what-to-do/ (2026-12-26)
 - [ ] Musty smell or visible mold in a closet or on a wall: what to check · mold
 - [ ] Cracks in drywall or ceiling: harmless or a structural sign? · drywall-paint
 - [ ] Stuck or sticking windows and doors in winter: causes and fixes · windows-doors
