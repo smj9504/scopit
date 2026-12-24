@@ -82,10 +82,10 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [x] Toilet keeps running or leaks at the base: what to check · plumbing → /guides/toilet-keeps-running-or-leaks-at-the-base-what-to-check/ (2026-12-24)
 - [x] No hot water: what to check before you call a plumber · plumbing → /guides/no-hot-water-what-to-check-before-you-call-a-plumber/ (2026-12-25)
 - [x] Low water pressure in the whole house: common causes · plumbing → /guides/low-water-pressure-in-the-whole-house-common-causes-and-what-to-check/ (2026-12-26)
-- [ ] Garbage disposal or kitchen drain clogged: what to try and when to stop · plumbing
+- [x] Garbage disposal or kitchen drain clogged: what to try and when to stop · plumbing → /guides/garbage-disposal-or-kitchen-drain-clogged-what-to-try-and-when-to-stop/ (2026-12-27)
 - [x] Gas smell in the house: what to do right now · general → /guides/gas-smell-in-the-house-what-to-do-right-now/ (2026-12-25)
 - [x] Furnace or boiler smells like smoke or burning: what to do · hvac → /guides/furnace-or-boiler-smells-like-smoke-or-burning-what-to-do/ (2026-12-26)
-- [ ] Musty smell or visible mold in a closet or on a wall: what to check · mold
+- [x] Musty smell or visible mold in a closet or on a wall: what to check · mold → /guides/musty-smell-or-mold-in-a-closet-or-on-a-wall-what-to-check-first/ (2026-12-27)
 - [ ] Cracks in drywall or ceiling: harmless or a structural sign? · drywall-paint
 - [ ] Stuck or sticking windows and doors in winter: causes and fixes · windows-doors
 - [ ] Home maintenance checklist by season for Virginia, Maryland, and DC · maintenance
