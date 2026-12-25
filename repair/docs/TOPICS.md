@@ -86,8 +86,8 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [x] Gas smell in the house: what to do right now · general → /guides/gas-smell-in-the-house-what-to-do-right-now/ (2026-12-25)
 - [x] Furnace or boiler smells like smoke or burning: what to do · hvac → /guides/furnace-or-boiler-smells-like-smoke-or-burning-what-to-do/ (2026-12-26)
 - [x] Musty smell or visible mold in a closet or on a wall: what to check · mold → /guides/musty-smell-or-mold-in-a-closet-or-on-a-wall-what-to-check-first/ (2026-12-27)
-- [ ] Cracks in drywall or ceiling: harmless or a structural sign? · drywall-paint
-- [ ] Stuck or sticking windows and doors in winter: causes and fixes · windows-doors
+- [x] Cracks in drywall or ceiling: harmless or a structural sign? · drywall-paint → /guides/cracks-in-drywall-or-ceiling-harmless-or-a-structural-sign/ (2026-12-28)
+- [x] Stuck or sticking windows and doors in winter: causes and fixes · windows-doors → /guides/stuck-or-sticking-windows-and-doors-in-winter-causes-and-fixes/ (2026-12-28)
 - [ ] Home maintenance checklist by season for Virginia, Maryland, and DC · maintenance
 - [ ] Water stain on the ceiling below a bathroom: what to check and who to call · plumbing
 - [ ] Roof flashing leak around a chimney or vent: signs from the ground · roofing
