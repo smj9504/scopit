@@ -88,9 +88,9 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [x] Musty smell or visible mold in a closet or on a wall: what to check · mold → /guides/musty-smell-or-mold-in-a-closet-or-on-a-wall-what-to-check-first/ (2026-12-27)
 - [x] Cracks in drywall or ceiling: harmless or a structural sign? · drywall-paint → /guides/cracks-in-drywall-or-ceiling-harmless-or-a-structural-sign/ (2026-12-28)
 - [x] Stuck or sticking windows and doors in winter: causes and fixes · windows-doors → /guides/stuck-or-sticking-windows-and-doors-in-winter-causes-and-fixes/ (2026-12-28)
-- [ ] Home maintenance checklist by season for Virginia, Maryland, and DC · maintenance
+- [x] Home maintenance checklist by season for Virginia, Maryland, and DC · maintenance → /guides/home-maintenance-checklist-by-season-for-virginia-maryland-and-dc/ (2026-12-29)
 - [ ] Water stain on the ceiling below a bathroom: what to check and who to call · plumbing
-- [ ] Roof flashing leak around a chimney or vent: signs from the ground · roofing
+- [x] Roof flashing leak around a chimney or vent: signs from the ground · roofing → /guides/roof-flashing-leak-around-a-chimney-or-vent-signs-you-can-see-from-the-ground/ (2026-12-29)
 - [ ] Gutter downspout dumping water at the foundation: how to redirect it · gutters
 - [ ] Window leaking in heavy rain: where the water comes in · windows-doors
 - [ ] Basement walls with white powder or damp spots: what it means · water-damage
@@ -99,3 +99,13 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [ ] Peeling paint or bubbling wall paint: moisture or old paint · drywall-paint
 - [ ] Loose or sagging deck boards and stairs: when to stop using them · deck-fence
 - [ ] Insurance claim denied or delayed: who to contact in Virginia, Maryland, and DC · insurance-claims
+- [ ] Chimney or fireplace smells musty or leaks water into the fireplace: who to call · general
+- [ ] Bathroom exhaust fan not working or dripping water: what to check · electrical
+- [ ] Crawl space with standing water or damp insulation: what it means · water-damage
+- [ ] Sagging gutters or gutters pulling away from the house: what to check from the ground · gutters
+- [ ] Squeaky or sagging floors: harmless or a structural sign? · flooring
+- [ ] Cabinet doors or drawers sagging in the kitchen or bath: simple fixes · handyman
+- [ ] Garage door will not close or reverse: safe checks before you call a pro · handyman
+- [ ] Water coming in around a basement window or window well in heavy rain · water-damage
+- [ ] Fire extinguisher: which kind, where to keep it, and when to replace it · fire-smoke
+- [ ] Lights flickering or dimming in the house: when to call an electrician · electrical
