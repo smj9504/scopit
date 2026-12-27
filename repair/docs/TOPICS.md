@@ -91,8 +91,8 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [x] Home maintenance checklist by season for Virginia, Maryland, and DC · maintenance → /guides/home-maintenance-checklist-by-season-for-virginia-maryland-and-dc/ (2026-12-29)
 - [ ] Water stain on the ceiling below a bathroom: what to check and who to call · plumbing
 - [x] Roof flashing leak around a chimney or vent: signs from the ground · roofing → /guides/roof-flashing-leak-around-a-chimney-or-vent-signs-you-can-see-from-the-ground/ (2026-12-29)
-- [ ] Gutter downspout dumping water at the foundation: how to redirect it · gutters
-- [ ] Window leaking in heavy rain: where the water comes in · windows-doors
+- [x] Gutter downspout dumping water at the foundation: how to redirect it · gutters → /guides/gutter-downspout-dumping-water-at-the-foundation-how-to-redirect-it/ (2026-12-30)
+- [x] Window leaking in heavy rain: where the water comes in · windows-doors → /guides/window-leaking-in-heavy-rain-where-the-water-comes-in/ (2026-12-30)
 - [ ] Basement walls with white powder or damp spots: what it means · water-damage
 - [ ] Washing machine or dryer vent: signs of trouble · maintenance
 - [ ] Water heater making noise or not heating: what to check before calling · plumbing
