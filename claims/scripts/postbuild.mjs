@@ -132,11 +132,11 @@ const plausibleSrc = process.env.PUBLIC_PLAUSIBLE_DOMAIN
   : '';
 const csp = [
   "default-src 'self'",
-  `script-src 'self' https://challenges.cloudflare.com${plausibleSrc ? ` ${plausibleSrc}` : ''}`,
+  `script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com${plausibleSrc ? ` ${plausibleSrc}` : ''}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
-  `connect-src 'self'${plausibleSrc ? ` ${plausibleSrc}` : ''}`,
+  `connect-src 'self' https://cloudflareinsights.com${plausibleSrc ? ` ${plausibleSrc}` : ''}`,
   'frame-src https://challenges.cloudflare.com',
   "object-src 'none'",
   "base-uri 'self'",

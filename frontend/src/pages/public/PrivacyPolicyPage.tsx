@@ -10,7 +10,7 @@ const PrivacyPolicyPage: React.FC = () => {
         description="How Scopit collects, uses, shares, and protects your information, and the privacy rights available to you, including U.S. state privacy rights."
         path="/privacy"
       />
-      <LegalLayout title="Privacy Policy" lastUpdated="August 14, 2026">
+      <LegalLayout title="Privacy Policy" lastUpdated="December 28, 2026">
         <p>
           This Privacy Policy explains how Scopit (&ldquo;Scopit,&rdquo; &ldquo;we,&rdquo; &ldquo;us,&rdquo; or
           &ldquo;our&rdquo;) collects, uses, shares, and protects information about you when you use our website at{' '}
@@ -59,6 +59,12 @@ const PrivacyPolicyPage: React.FC = () => {
           device and browser type, and log data. We use cookies and similar local-storage technologies that are
           necessary to keep you signed in and to remember your preferences.
         </p>
+        <p>
+          To count visits to our public pages, we use Cloudflare Web Analytics. It tells us which pages were viewed,
+          which site a visitor came from, the country, the type of browser and device, and how fast the page loaded. It
+          does not set cookies, and we do not use it to identify or follow individual visitors. It is not loaded when you
+          open the signed-in app or a private link, such as a document sent to you for signature.
+        </p>
 
         <h2>2. How We Use Information</h2>
         <ul>
@@ -92,7 +98,7 @@ const PrivacyPolicyPage: React.FC = () => {
         <ul>
           <li>
             <strong>Service providers.</strong> We use trusted third parties to run the Service, who process information
-            on our behalf, including Google (authentication), Anthropic (AI processing), Cloudflare R2 (file storage),
+            on our behalf, including Google (authentication), Anthropic (AI processing), Cloudflare (file storage and visit counts),
             Neon (database hosting), Render (application hosting), Vercel (website hosting), and our email delivery
             provider. These providers are permitted to use the information only to provide services to us.
           </li>

@@ -17,6 +17,8 @@ export const SITE = {
 };
 
 export const PUBLIC_CONFIG = {
+  /** Cloudflare Web Analytics token (public value). Empty: no analytics is loaded. */
+  cfAnalyticsToken: import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || '',
   /** Cloudflare Turnstile site key. The default is Cloudflare's always-pass test key for local work. */
   turnstileSiteKey: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA',
   /** Search engine and Facebook ownership tokens (optional; DNS verification is preferred). */
