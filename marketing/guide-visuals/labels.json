@@ -16,7 +16,7 @@
     ["flange", "Flange: on top of the finished floor", 40, 240, "amber"],
     ["wax", "New wax ring, every reset", 1010, 460, "amber"]]},
   "tub-alcove-dimensions": {"from": "tub_alcove_dimensions", "labels": [
-    ["wall", "Long wall: 5 × 6 = 30 SF", 700, 430],
+    ["wall", "Long wall: 5 × 6 = 30 SF", 640, 440],
     ["side", "End wall: 2.5 × 6 = 15 SF", 60, 260],
     ["valve", "Valve, spout and head:\ndrain end only", 60, 560, "amber"]], "dims": [
     ["bl", "br", "5 ft 0 in", 0, -28],
@@ -172,7 +172,7 @@
     ["elec", "Electrician", 800, 340],
     ["paint", "Drywall and paint", 820, 30],
     ["gas", "Gas and appliance hookup", 1010, 610],
-    ["floor", "Flooring", 900, 910]]},
+    ["floor", "Flooring", 560, 900]]},
   "restoration-documents-order": {"from": "signing_documents", "labels": [
     ["tablet", "On paper or on a phone", 30, 30],
     ["auth", "1. Before work starts", 420, 650],

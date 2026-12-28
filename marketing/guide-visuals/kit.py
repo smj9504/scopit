@@ -321,14 +321,12 @@ def loft(rings, mat, n=56, cap0=True, cap1=True, subsurf=1):
     return mesh("loft", vs, fs, mat, smooth=True, subsurf=subsurf)
 
 
-def text(s, x, y, z, size, mat, rot=(90, 0, 0), align="CENTER", bold=True):
+def text(s, x, y, z, size, mat, rot=(90, 0, 0), align="CENTER"):
     cu = bpy.data.curves.new("text", "FONT")
     cu.body = s
     cu.size = size * IN
     cu.align_x = align
     cu.align_y = "CENTER"
-    if bold:
-        cu.offset = size * IN * 0.018
     cu.materials.append(mat)
     o = bpy.data.objects.new("text", cu)
     o.location = v(x, y, z)
@@ -823,7 +821,7 @@ def carton(x, y, w, d, h, z=0, rz=0, label=None, sub=None, fragile=False, open_=
             box(x - lw / 2, f - .05, zc + lh / 2 - lh * .1, lw, .04, lh * .1, plain("#2563eb", .5), 0)
             text(label, x, f - .07, zc + (lh * .12 if sub or num else 0), lh * .34, ink)
             if sub or num:
-                text(sub or num, x, f - .07, zc - lh * .27, lh * .22, ink, bold=False)
+                text(sub or num, x, f - .07, zc - lh * .27, lh * .22, ink)
         if fragile:
             sw = min(w * .5, 8)
             box(x - sw / 2, f - .02, z + h * .78 - .9, sw, .05, 1.8, plain("#c62f2f", .5), 0)

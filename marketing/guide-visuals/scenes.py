@@ -410,7 +410,7 @@ def cabinet_codes():
     wallcab(132, 18, 30, 54, m, metal=mt)
     k.fridge(151.5, h=69)
     light(center=(85, -20, 45), span=140)
-    names = {"T2484": (12, -24, 88), "W1830": (33, -12, 70), "W2430": (90, -12, 70), "W3030": (117, -12, 70), "W1830b": (141, -12, 70), "DB18": (33, -24, 13), "SB36": (60, -24, 16), "B24": (114, -24, 16), "B24b": (138, -24, 16)}
+    names = {"T2484": (12, -24, 70), "W1830": (33, -12, 70), "W2430": (90, -12, 70), "W3030": (117, -12, 70), "W1830b": (141, -12, 70), "DB18": (33, -24, 13), "SB36": (60, -24, 16), "B24": (114, -24, 16), "B24b": (138, -24, 16)}
     render("cabinet_codes", (94, -340, 62), (94, 0, 47), lens=59, res=(1600, 960), anchors=names)
 
 
@@ -791,12 +791,19 @@ def pack_back_entry():
     cartons([(96, -16, *LG, dict(label="BEDROOM 21")), (116, -16, *LG, dict(label="BEDROOM 22")), (96, -16, *MD, dict(z=24.05, label="BEDROOM 23")), (117, -17, *SM, dict(z=24.05, label="BEDROOM 24", rz=5)),
              (138, -18, 24, 20, 46, dict(label="WARDROBE", sub="BEDROOM 25"))])
     blanket(140, -74, .2, 40, 22, 31)
-    ph("side_table_01", 84, -108, 0, rz=20)
-    ph("clipboard", 84, -108, 21, rz=30)
+    table = ph("side_table_01", 84, -108, 0, rz=20)
+    ph("clipboard", 84, -108, table["size"][2] + .05, rz=20)
+    with Group() as g:
+        box(-3.9, -5.6, 0, 7.8, 9.6, .03, plain("#fdfdfb", .7), 0)
+        for i in range(9):
+            box(-3.2, 2.6 - i * .85, .03, 6.4 if i % 3 else 4.6, .16, .01, plain("#7b8490", .7), 0)
+    move(g.objs, dx=84, dy=-108, rz=20)
+    for o in g.objs:
+        o.location.z += (table["size"][2] + .75) * k.IN
     ph("potted_plant_02", 150, -112, 0, h=34)
     light(center=(80, -55, 40), span=155)
     render("pack_back_entry", (170, -300, 140), (78, -44, 32), lens=48, res=(1500, 1050), anchors={
-        "runner": (38, -112, .3), "jamb": (60, -2.4, 40), "tag": (40, -76, 28), "stack": (106, -26, 26), "wrap": (140, -86, 24), "clip": (84, -110, 22)})
+        "runner": (38, -112, .3), "jamb": (60, -2.4, 40), "tag": (40, -76, 28), "stack": (106, -26, 26), "wrap": (140, -86, 24), "clip": (86, -112, table["size"][2] + .4)})
 
 
 @scene
@@ -904,7 +911,7 @@ def labelled_carton():
     for i, (a, b) in enumerate((("ROOM", "Kitchen, upper left"), ("ITEMS", "Dinner plates x 12, bowls x 8"), ("PACKED", "MK, 12/14, 10:40"), ("COND.", "1 plate chipped, photo 63"), ("STATUS", "Store, off site"))):
         z = 10.4 - i * 1.45
         k.text(a, 15.2, f - .1, z, .62, plain("#6b7280", .6), align="LEFT")
-        k.text(b, 18.6, f - .1, z, .72, ink, align="LEFT", bold=False)
+        k.text(b, 18.6, f - .1, z, .72, ink, align="LEFT")
     carton(44, -14, 18, 18, 28, z=0, rz=-6, label="CARTON 18", sub="GLASSWARE", fragile=True, open_=True)
     # item stickers on a small table lamp and frame
     ph("antique_ceramic_vase_01", 66, -34, 0, h=15)
@@ -919,7 +926,7 @@ def labelled_carton():
         for i, row in enumerate(("0211  Table lamp, brass    1  Good", "0212  Framed print 18x24   1  Glass cracked", "0213  Dinner plates       12  1 chipped", "0214  Vase, blue / white   1  Good", "0215  Mixing bowls         3  Good", "0216  Stand mixer          1  Water line 2 in", "0217  Cookbooks           14  Damp, dry first")):
             z = 12 - i * 1.5
             box(1, z - .75, .31, 10.4, .03, .01, plain("#cbd2da", .7), 0)
-            k.text(row, 1.1, z, .32, .46, ink, rot=(0, 0, 0), align="LEFT", bold=False)
+            k.text(row, 1.1, z, .32, .46, ink, rot=(0, 0, 0), align="LEFT")
     move(g.objs, dx=30, dy=-54, rz=-8)
     light(center=(38, -25, 12), span=70)
     render("labelled_carton", (40, -128, 56), (40, -28, 11), lens=48, res=(1500, 950), anchors={
@@ -1016,9 +1023,9 @@ def signing_documents():
             for i in range(11):
                 box(.8, 8.7 - i * .52, z + .04, 6.9 if i % 4 != 3 else 4.2, .1, .008, grey, 0)
             box(.8, 1.5, z + .04, 3.6, .04, .01, ink, 0)
-            k.text("Customer signature", .8, 1.1, z + .05, .24, plain("#6b7280", .6), rot=(0, 0, 0), align="LEFT", bold=False)
+            k.text("Customer signature", .8, 1.1, z + .05, .24, plain("#6b7280", .6), rot=(0, 0, 0), align="LEFT")
             box(5.4, 1.5, z + .04, 2.2, .04, .01, ink, 0)
-            k.text("Date", 5.4, 1.1, z + .05, .24, plain("#6b7280", .6), rot=(0, 0, 0), align="LEFT", bold=False)
+            k.text("Date", 5.4, 1.1, z + .05, .24, plain("#6b7280", .6), rot=(0, 0, 0), align="LEFT")
             if signed:
                 pts = [(1 + i * .16, 1.95 + .34 * ((i * 7) % 5 - 2) / 2 * (1 - i / 26), z + .08) for i in range(18)]
                 pipe(pts, .025, plain("#1d3f9e", .4), .12)
@@ -1045,7 +1052,7 @@ def signing_documents():
     move(g.objs, dx=-13, dy=-13, rz=9)
     ph("measuring_tape_01", 33, 0, 0, rz=40, scale=1)
     light(center=(10, -10, 0), span=45)
-    render("signing_documents", (10, -43, 39), (10.6, -8.6, 0), lens=35, res=(1500, 850), anchors={"tablet": (-8.4, -3, .5), "auth": (3, -3.6, .5), "co": (18, -2.4, .3), "coc": (30, -5.6, .2)})
+    render("signing_documents", (10, -43, 39), (10.6, -8.6, 0), lens=35, res=(1500, 850), anchors={"tablet": (-8.4, -3, .5), "auth": (4.6, -12.6, .5), "co": (17.6, -12.2, .3), "coc": (28, -15.2, .2)})
 
 
 if __name__ == "__main__":
