@@ -31,6 +31,7 @@ from io import BytesIO
 from typing import Optional
 
 from pypdf import PdfReader, PdfWriter
+from pypdf.errors import PdfReadError
 from pypdf.generic import (
     ArrayObject,
     ContentStream,
@@ -153,6 +154,11 @@ class _Redactor(ContentWalker):
         # its points, so the part under the paint is no secret, and dropping
         # it would cut tables and page backgrounds apart.
         return any(a.contains(px, py, slack=0.01) for a in self.areas for px, py in points)
+
+    def unreadable_form(self, exc):
+        # What it draws can't be checked, and a viewer may be able to show
+        # it: better no redacted copy than one that may still hold the words
+        raise PdfReadError("Can't redact a page with a damaged form XObject") from exc
 
     def marked_content(self, operands, resources):
         # Replacement text in marked content goes on the whole page (a
