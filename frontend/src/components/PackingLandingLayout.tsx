@@ -16,6 +16,7 @@ import { Button } from 'antd';
 import { colors, fonts, borderRadius } from '@/styles/theme';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import { Seo } from '@/components/Seo';
+import { OWNER_SITES } from '@/components/site/ownerSites';
 
 const CONTACT_EMAIL = 'hello@scopit.work';
 const ORIGIN = 'https://www.scopit.work';
@@ -405,6 +406,9 @@ const PackingLandingLayout: React.FC<PackingLandingLayoutProps> = ({
             <Link to="/packing-calculator" style={{ color: colors.textSecondary, textDecoration: 'none' }}>Packing calculator</Link>
             <Link to="/demo/packing" style={{ color: colors.textSecondary, textDecoration: 'none' }}>Packing demo</Link>
             <Link to="/packing-estimate" style={{ color: colors.textSecondary, textDecoration: 'none' }}>Free estimate</Link>
+            {OWNER_SITES.map((s) => (
+              <a key={s.url} href={s.url} style={{ color: colors.textSecondary, textDecoration: 'none' }}>{s.name}</a>
+            ))}
             <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: colors.textSecondary, textDecoration: 'none' }}>Contact</a>
           </nav>
         </div>

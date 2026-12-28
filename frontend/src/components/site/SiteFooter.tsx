@@ -3,6 +3,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { GUIDES_INDEX } from '@/content/guides/guidesIndex';
 import HomeSectionLink from './HomeSectionLink';
+import { OWNER_SITES } from './ownerSites';
 import './site.css';
 
 const SiteFooter: React.FC = () => (
@@ -28,6 +29,10 @@ const SiteFooter: React.FC = () => (
           <Link to="/packing-report">Packing report</Link>
           <Link to="/kitchen-cabinet-estimate">Kitchen cabinet estimate</Link>
           <Link to="/bathroom-estimate">Bathroom estimate</Link>
+        </nav>
+        <nav aria-label="For property owners">
+          <b>For property owners</b>
+          {OWNER_SITES.map((s) => <a key={s.url} href={s.url}>{s.name}</a>)}
         </nav>
         <nav aria-label="Company">
           <b>Company</b>

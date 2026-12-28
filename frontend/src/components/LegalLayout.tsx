@@ -1,5 +1,6 @@
 import React from 'react';
 import { colors, fonts } from '@/styles/theme';
+import { OWNER_SITES } from '@/components/site/ownerSites';
 
 /**
  * Shared layout for public legal pages (Privacy Policy, Terms of Service).
@@ -101,13 +102,18 @@ const LegalLayout: React.FC<LegalLayoutProps> = ({ title, lastUpdated, children 
           }}
         >
           <span>© 2026 Scopit. All rights reserved.</span>
-          <span style={{ display: 'flex', gap: 20 }}>
+          <span style={{ display: 'flex', flexWrap: 'wrap', gap: '12px 20px' }}>
             <a href="/privacy" style={{ color: colors.textSecondary, textDecoration: 'none' }}>
               Privacy
             </a>
             <a href="/terms" style={{ color: colors.textSecondary, textDecoration: 'none' }}>
               Terms
             </a>
+            {OWNER_SITES.map((s) => (
+              <a key={s.url} href={s.url} style={{ color: colors.textSecondary, textDecoration: 'none' }}>
+                {s.name}
+              </a>
+            ))}
             <a href="mailto:hello@scopit.work" style={{ color: colors.textSecondary, textDecoration: 'none' }}>
               hello@scopit.work
             </a>
