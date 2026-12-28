@@ -35,11 +35,11 @@ const guides = await getGuides();
         <div>
           <h1>
             <span class="hero__ask">Pipe burst? Water damage?</span>{' '}
-            <span class="hero__answer">You may be able to file a claim.</span>
+            <span class="hero__answer">Your insurance may help pay.</span>
           </h1>
-          <p class="hero__lede">Before you repair, check your home insurance.</p>
+          <p class="hero__lede">Take photos before you repair.</p>
           <a class="btn btn--primary home__btn" href="#checklist">
-            See what to do first <span class="btn__arrow" aria-hidden="true">↓</span>
+            Show me what to do <span class="btn__arrow" aria-hidden="true">↓</span>
           </a>
           <p class="hero__note">Free for homeowners in Virginia, Maryland, and DC</p>
         </div>
@@ -68,7 +68,7 @@ const guides = await getGuides();
         </ol>
         <details class="more">
           <summary class="btn home__btn">
-            Full checklist <span class="more__mark" aria-hidden="true"></span>
+            See the full checklist <span class="more__mark" aria-hidden="true"></span>
           </summary>
           <Checklist
             id="full-checklist"
@@ -105,12 +105,13 @@ const guides = await getGuides();
       <div class="container">
         <div class="help">
           <div>
-            <h2 id="help-title">Want help with your claim?</h2>
-            <p>We list public adjusters only after checking their license with the state.</p>
-            <a class="btn home__btn" href={href('/find-an-adjuster/')}>Find an adjuster</a>
+            <h2 id="help-title">Need help with your claim?</h2>
+            <p>A public adjuster works for you, not the insurance company. They charge a fee.</p>
+            <a class="btn home__btn" href={href('/find-an-adjuster/')}>Find a public adjuster</a>
           </div>
           <ul class="promises">
-            <li>Free. No ads.</li>
+            <li>This site is free. No ads.</li>
+            <li>We check every adjuster’s license.</li>
             <li>We never sell your information.</li>
             <li>We never contact you first.</li>
           </ul>
