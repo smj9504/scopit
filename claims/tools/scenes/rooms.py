@@ -123,16 +123,13 @@ def open_wall():
     box((2.4, 0.013, 2.6), (3.8, 0, 0), paint)
     box((1.85, 0.013, 1.45), (1.675, 0, 1.15), paint)
     gyp = plain("gyp-edge", (0.72, 0.7, 0.66), 0.95)
-    for i in range(38):
-        x = 0.79 + i * 0.0475
-        box((0.052, 0.012, 0.012 + 0.022 * random.random()), (x, 0.0005, 1.135 - 0.012 * random.random()), gyp, rot=(0, random.uniform(-0.25, 0.25), 0))
-    for z in range(22):
-        for x in (0.752, 2.598):
-            box((0.012 + 0.01 * random.random(), 0.012, 0.052), (x, 0.0005, z * 0.05), gyp)
+    torn_edge((0.75, 1.15), (2.6, 1.15), 0.014, 0.012, gyp)
+    torn_edge((0.75, 0), (0.75, 1.15), 0.007, 0.004, gyp)
+    torn_edge((2.6, 1.15), (2.6, 0), 0.007, 0.004, gyp)
     studs(0.55, 2.8, 0.055, 1.3, pine)
     box((2.6, 0.013, 1.35), (1.7, 0.108, 0), surface("oriented_strand_board", 1.2, bright=0.9))
     xs = [0.55 + 0.406 * i for i in range(6)]
-    insulation(xs[0] + 0.02, xs[1] - 0.02, 0.04, 1.2, 0.055, 0.5)
+    insulation(0.765, xs[1] - 0.02, 0.04, 1.2, 0.055, 0.5)
     insulation(xs[1] + 0.02, xs[2] - 0.02, 0.04, 1.2, 0.055, 0.62)
     insulation(xs[3] + 0.02, xs[4] - 0.02, 0.04, 1.2, 0.055, 0.42)
     insulation(xs[4] + 0.02, xs[5] - 0.02, 0.04, 1.2, 0.055, 0.3)
@@ -157,8 +154,9 @@ def open_wall():
     b.location, b.rotation_euler = (1.55, -0.34, 0.013), (PI2 * 0.98, 0, 0.09)
     piece = box((0.5, 0.013, 0.42), (2.95, -0.13, 0.0), paint, rot=(-0.24, 0, 0.1))
     del piece
-    moisture_meter((0.36, -0.02, 0.62), (PI2, 0, 0.0))
-    box((0.09, 0.002, 0.045), (0.36, -0.008, 0.80), blue_tape(), rot=(0, 0.04, 0))
+    moisture_meter((0.62, -0.17, 0.0), (0, 0, -0.35))
+    decal((0.12, 0.09), (0.36, -0.009, 0.66), papers.tag("wall-tag", "A  34"), (PI2, 0, 0))
+    box((0.09, 0.002, 0.03), (0.36, -0.0105, 0.69), blue_tape(), rot=(0, 0.04, 0))
     model("trashbag", (3.35, -0.55, 0), 0.4, height=0.55)
     area((-1.4, -2.2, 1.9), (1.6, 0, 0.6), 0.9, 75, (0.95, 0.97, 1.0))
     area((3.6, -2.4, 1.6), (1.6, 0, 0.4), 1.0, 22, (1, 0.88, 0.75))
@@ -168,12 +166,12 @@ def open_wall():
     spot("framing", (xs[3], 0, 0.55))
     spot("drywall-edge", (1.95, 0, 1.15))
     spot("wall-stain", (0.42, 0, 0.36))
-    spot("meter", (0.36, -0.03, 0.68))
+    spot("meter", (0.62, -0.17, 0.03))
     spot("baseboard", (2.05, -0.25, 0.02))
     spot("floor", (1.25, -0.14, 0))
     spot("sheathing", (x + 0.12, 0.1, 0.95))
     return ("A wall opened after a leak. Behind the drywall are wood studs, wet insulation, and a corroded joint in a copper pipe. "
-            "The removed baseboard lies on the wet floor, and a moisture meter is pressed against the stained paint.")
+            "The removed baseboard lies on the wet floor, next to a moisture meter, and a tag with a reading is taped to the stained paint.")
 
 
 def living_room():

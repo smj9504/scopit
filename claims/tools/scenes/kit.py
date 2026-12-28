@@ -759,6 +759,32 @@ def outlet(loc, rot_z=0.0):
     return group(p, loc, rot_z)
 
 
+def torn_edge(start, end, depth, rough, mat, thick=0.0125, y=0.0004):
+    """
+    The broken edge of a drywall sheet in the xz plane, from `start` to `end`. The torn side
+    is to the right of that direction, `depth` metres out on average.
+    """
+    (x0, z0), (x1, z1) = start, end
+    length = math.hypot(x1 - x0, z1 - z0)
+    ux, uz = (x1 - x0) / length, (z1 - z0) / length
+    n = max(8, int(length / 0.006))
+    v, f, slow = [], [], 0.0
+    for i in range(n + 1):
+        slow = slow * 0.93 + random.uniform(-1, 1) * 0.3
+        out = max(0.002, depth + rough * (0.75 * slow + 0.25 * random.uniform(-1, 1)))
+        px, pz = x0 + ux * length * i / n, z0 + uz * length * i / n
+        for ox, oz in ((-uz * 0.004, ux * 0.004), (uz * out, -ux * out)):
+            v += [(px + ox, y - thick / 2, pz + oz), (px + ox, y + thick / 2, pz + oz)]
+    for i in range(n):
+        a, b = 4 * i, 4 * i + 4
+        f += [(a, a + 2, b + 2, b), (a + 1, b + 1, b + 3, a + 3), (a + 2, a + 3, b + 3, b + 2)]
+    me = bpy.data.meshes.new("torn")
+    me.from_pydata(v, [], f)
+    o = bpy.data.objects.new("torn", me)
+    bpy.context.collection.objects.link(o)
+    return _finish(o, mat)
+
+
 def studs(x0, x1, y, z1, mat, spacing=0.406, depth=0.089, z0=0.0, plate=True):
     out = []
     x = x0

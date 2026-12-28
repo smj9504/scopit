@@ -39,7 +39,7 @@ SCENE_RES=2k /tmp/scenes/bin/python render.py kitchen-leak # 2 to 4 minutes: the
 People notice these right away:
 
 - **Things that go through each other.** A tape measure behind a baseboard, a chair leg in a wall, a box in the floor. Put things in front of trim, not at the wall.
-- **Things that float.** Everything stands on, leans on, or hangs from something.
+- **Things that float.** Everything stands on, leans on, or hangs from something. A tool that a person would hold (a meter, a light) lies on a surface, because nobody is in the picture.
 - **Wrong size.** Give models a real `height` or `width`. A door is 2.03 m, a counter 0.91 m, a baseboard 0.13 m, a stud every 0.406 m.
 - **Too clean or too even.** Real rooms have a few objects and uneven stains.
 - **People and brands.** Don't add either. No real company names or logos on papers or boxes.
