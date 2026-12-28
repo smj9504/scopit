@@ -5,8 +5,6 @@
  * update both together.
  */
 
-export const BETA_END_LABEL = 'December 31, 2026';
-
 export const FAQS: { q: string; a: string }[] = [
   {
     q: 'Can I use just one tool?',
@@ -19,7 +17,7 @@ export const FAQS: { q: string; a: string }[] = [
   { q: 'Is my data backed up?', a: 'Yes, automatically, every day.' },
   {
     q: 'What happens after the beta?',
-    a: `The beta runs through ${BETA_END_LABEL}. Your estimates, invoices and customers stay, and beta users get special pricing at launch.`,
+    a: 'The beta is free and has no set end date. Your estimates, invoices and customers stay, and beta users get special pricing at launch.',
   },
 ];
 

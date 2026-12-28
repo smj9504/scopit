@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import CtaBand from '@/components/site/CtaBand';
 import { CheckIcon } from '@/components/site/icons';
-import { BETA_END_LABEL, FAQS, PROOF_STATS, TESTIMONIALS } from './content';
+import { FAQS, PROOF_STATS, TESTIMONIALS } from './content';
 
 export const ProofSection: React.FC = () => {
   if (TESTIMONIALS.length === 0 && PROOF_STATS.length === 0) return null;
@@ -31,7 +31,7 @@ const PRICE_POINTS = ['Every tool included', 'Unlimited estimates and invoices',
 export const PricingSection: React.FC = () => (
   <section id="pricing" className="lp-pricing">
     <div className="lp-container">
-      <h2 className="lp-h2">Free through {BETA_END_LABEL}</h2>
+      <h2 className="lp-h2">Free during the beta</h2>
       <div className="lp-price-card">
         <span className="lp-price-card__amount">$0</span>
         <ul>
