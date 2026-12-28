@@ -8,8 +8,10 @@ sys.path.insert(0, str(Path(__file__).parent))
 import kit  # noqa: E402
 import desks  # noqa: E402
 import rooms  # noqa: E402
+import desks2  # noqa: E402
+import homes  # noqa: E402
 
-SCENES = {**desks.SCENES, **rooms.SCENES}
+SCENES = {**desks.SCENES, **desks2.SCENES, **rooms.SCENES, **homes.SCENES}
 
 p = argparse.ArgumentParser()
 p.add_argument("scenes", nargs="+", choices=SCENES)

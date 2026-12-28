@@ -7,8 +7,8 @@ Every picture is labeled "3D illustration, not a photo of a real loss" on the pa
 | File | What it has |
 | --- | --- |
 | `kit.py` | Camera, light, surfaces, walls, windows, furniture, drying equipment, tape measure, water, and `model()` for any Poly Haven model |
-| `papers.py` | The sample papers that lie on the desks: estimates, checks, letters, logs. Made-up names only, and each says SAMPLE |
-| `desks.py`, `rooms.py` | The scenes, one function each, listed in `SCENES` at the bottom |
+| `papers.py`, `forms.py` | The sample papers that lie on the desks: estimates, checks, letters, logs. Made-up names only, and each says SAMPLE |
+| `desks.py`, `desks2.py`, `rooms.py`, `homes.py` | The scenes, one function each, listed in `SCENES` at the bottom. `homes.py` also has the outside of a house |
 | `render.py` | Draws scenes to `out/` as PNG plus a JSON file with the description and the spots for the pins |
 | `export.py` | Turns `out/` into `public/scenes/*.jpg` and updates `src/components/visuals/scenes.json` |
 

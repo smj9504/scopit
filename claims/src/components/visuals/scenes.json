@@ -61,6 +61,126 @@
       ]
     }
   },
+  "cabinet-mismatch": {
+    "alt": "A kitchen where two base cabinets under the sink were replaced. The new ones are white with black handles, and the older cabinets around and above them are cream with brass handles. An old door with a swollen bottom edge leans against the cabinets.",
+    "spots": {
+      "replaced": [
+        41.9,
+        64.7
+      ],
+      "old-base": [
+        27.2,
+        64.7
+      ],
+      "uppers": [
+        71.8,
+        22.9
+      ],
+      "door": [
+        68.6,
+        74.6
+      ],
+      "counter": [
+        83.6,
+        54.3
+      ],
+      "handles": [
+        57.6,
+        58.9
+      ]
+    }
+  },
+  "ceiling-leak": {
+    "alt": "A condo living room with a leak from the unit above. A wide brown stain covers the ceiling and the top of the wall, water drips into a bucket, and a cardboard box on the floor is wet. The room has a sofa, a chair, and shelves.",
+    "spots": {
+      "ceiling": [
+        50.7,
+        11.5
+      ],
+      "drip": [
+        50.2,
+        79.6
+      ],
+      "wall": [
+        49.4,
+        28.0
+      ],
+      "floor": [
+        54.4,
+        93.4
+      ],
+      "belongings": [
+        62.7,
+        80.7
+      ],
+      "shelf": [
+        36.8,
+        57.9
+      ]
+    }
+  },
+  "change-order": {
+    "alt": "A sample change order on a clipboard, signed by the owner and the contractor, with two photo prints of wet insulation, a tape measure, and a pen.",
+    "spots": {
+      "found": [
+        30.7,
+        28.8
+      ],
+      "scope": [
+        60.6,
+        31.8
+      ],
+      "price": [
+        61.2,
+        45.5
+      ],
+      "schedule": [
+        61.8,
+        57.1
+      ],
+      "insurance": [
+        60.8,
+        65.9
+      ],
+      "signatures": [
+        44.9,
+        75.6
+      ],
+      "photos": [
+        79.8,
+        36.2
+      ]
+    }
+  },
+  "claim-calendar": {
+    "alt": "A sample March calendar with the steps of a claim written on it, from the report to a call to the manager, next to a call log, a phone, and a pen.",
+    "spots": {
+      "reported": [
+        41.5,
+        31.9
+      ],
+      "visit": [
+        41.1,
+        43.8
+      ],
+      "estimate-due": [
+        54.7,
+        46.6
+      ],
+      "status-call": [
+        26.2,
+        55.5
+      ],
+      "manager": [
+        24.5,
+        71.0
+      ],
+      "log": [
+        81.3,
+        39.5
+      ]
+    }
+  },
   "claim-payment": {
     "alt": "A sample claim check for a made-up claim lies on a table next to an estimate, a calculator, and a pen.",
     "spots": {
@@ -86,6 +206,60 @@
       ]
     }
   },
+  "code-work": {
+    "alt": "An open wall during a repair. A sample building permit and a correction notice from an inspector are taped to the studs above new electrical boxes. A smoke alarm is on the finished wall, and paperwork lies on a table.",
+    "spots": {
+      "notice": [
+        20.6,
+        34.5
+      ],
+      "permit": [
+        43.1,
+        34.4
+      ],
+      "outlet": [
+        35.1,
+        51.0
+      ],
+      "alarm": [
+        83.4,
+        12.3
+      ],
+      "papers": [
+        76.8,
+        75.3
+      ],
+      "undamaged": [
+        86.2,
+        48.6
+      ]
+    }
+  },
+  "contractor-choice": {
+    "alt": "An insurer's sample list of contractors lies next to a homeowner's own contractor's bid, with a notebook of reference calls and a pen.",
+    "spots": {
+      "insurer-list": [
+        21.6,
+        29.3
+      ],
+      "not-required": [
+        30.8,
+        30.4
+      ],
+      "own-bid": [
+        54.0,
+        25.3
+      ],
+      "papers": [
+        45.9,
+        50.3
+      ],
+      "references": [
+        87.6,
+        43.5
+      ]
+    }
+  },
   "decision-letter": {
     "alt": "A sample decision letter from an insurer on a desk, with the policy section highlighted. A notebook with a call log, a phone, and a laptop are next to it.",
     "spots": {
@@ -108,6 +282,39 @@
       "phone": [
         11.3,
         58.5
+      ]
+    }
+  },
+  "drain-backup": {
+    "alt": "A basement after a drain backup. Dirty water has come up through a floor drain and spread across the concrete, reaching a cardboard box. A washer, a laundry sink, a water heater, and the main drain pipe with its cleanout stand along the wall.",
+    "spots": {
+      "drain": [
+        49.2,
+        82.8
+      ],
+      "cleanout": [
+        23.2,
+        46.5
+      ],
+      "washer": [
+        62.0,
+        47.9
+      ],
+      "boxes": [
+        24.2,
+        72.3
+      ],
+      "floor": [
+        64.0,
+        90.6
+      ],
+      "wall": [
+        49.9,
+        50.0
+      ],
+      "boots": [
+        81.6,
+        70.0
       ]
     }
   },
@@ -148,6 +355,35 @@
       ]
     }
   },
+  "fallen-tree": {
+    "alt": "A one-story house with a tree on its roof. The trunk rests on the edge of the roof, the branches lie across the shingles, and broken shingles are on the lawn.",
+    "spots": {
+      "trunk": [
+        96.1,
+        62.5
+      ],
+      "roof-hole": [
+        57.8,
+        35.9
+      ],
+      "gutter": [
+        75.9,
+        43.1
+      ],
+      "window": [
+        69.3,
+        59.0
+      ],
+      "door": [
+        45.8,
+        66.0
+      ],
+      "lawn": [
+        64.6,
+        91.4
+      ]
+    }
+  },
   "floor-plan": {
     "alt": "A hand-drawn floor plan on a clipboard with room measurements and a shaded wet area. A tape measure, a calculator, and two photo prints lie next to it.",
     "spots": {
@@ -181,6 +417,35 @@
       ]
     }
   },
+  "frozen-pipe": {
+    "alt": "A wall opened in winter. A copper pipe inside has split along its length, the insulation and the floor are wet, a thermostat on the wall reads 41 degrees, and there is snow outside the window. Suitcases stand by the wall.",
+    "spots": {
+      "split": [
+        30.9,
+        55.2
+      ],
+      "insulation": [
+        24.0,
+        65.0
+      ],
+      "thermostat": [
+        49.3,
+        30.1
+      ],
+      "window": [
+        70.3,
+        13.1
+      ],
+      "floor": [
+        36.1,
+        90.3
+      ],
+      "luggage": [
+        93.0,
+        74.5
+      ]
+    }
+  },
   "hotel-room": {
     "alt": "A hotel room with a made bed, two lamps, a pair of suitcases, and receipts on a small table by the window.",
     "spots": {
@@ -195,6 +460,72 @@
       "receipts": [
         19.4,
         56.0
+      ]
+    }
+  },
+  "job-file": {
+    "alt": "A sample job file on a table: a checklist with the first five items ticked, an insurer's estimate, two photo prints, a tape measure, and a pen.",
+    "spots": {
+      "checklist": [
+        23.9,
+        29.0
+      ],
+      "contract": [
+        23.8,
+        34.4
+      ],
+      "deductible": [
+        7.6,
+        41.2
+      ],
+      "lender": [
+        27.7,
+        43.4
+      ],
+      "change-orders": [
+        3.9,
+        60.4
+      ],
+      "insurer-estimate": [
+        55.2,
+        24.1
+      ],
+      "photos": [
+        89.6,
+        63.5
+      ]
+    }
+  },
+  "kitchen-fire": {
+    "alt": "A kitchen after a small stove fire. Soot covers the wall, the hood, the ceiling, and the cabinets around the range. A fire extinguisher stands on the floor in a patch of white powder, and food is still on the counter.",
+    "spots": {
+      "range": [
+        50.1,
+        59.7
+      ],
+      "wall": [
+        45.8,
+        44.2
+      ],
+      "ceiling": [
+        44.5,
+        4.6
+      ],
+      "cabinets": [
+        61.1,
+        27.7
+      ],
+      "food": [
+        71.6,
+        53.7
+      ],
+      "floor": [
+        53.8,
+        90.9
+      ],
+      "far-side": [
+        84.2,
+        69.1
       ]
     }
   },
@@ -220,6 +551,35 @@
       "work": [
         87.0,
         47.8
+      ]
+    }
+  },
+  "line-items": {
+    "alt": "A handwritten one-price quote for $4,440 next to a sample estimate for the same kitchen that lists ten lines of work and comes to the same total.",
+    "spots": {
+      "lump-sum": [
+        36.6,
+        43.4
+      ],
+      "room-size": [
+        77.5,
+        27.7
+      ],
+      "quantity": [
+        67.4,
+        34.9
+      ],
+      "reset": [
+        64.3,
+        53.8
+      ],
+      "overhead": [
+        87.5,
+        63.4
+      ],
+      "not-included": [
+        51.9,
+        71.0
       ]
     }
   },
@@ -290,6 +650,35 @@
       "air-mover": [
         3.8,
         53.1
+      ]
+    }
+  },
+  "mold-wall": {
+    "alt": "A wall with the baseboard taken off. Dark mold spots cover the bottom of the wall next to a bathroom cabinet. A dehumidifier, a moisture meter, gloves, and a sheet of plastic are set up around it.",
+    "spots": {
+      "growth": [
+        38.2,
+        60.4
+      ],
+      "behind-trim": [
+        54.7,
+        67.7
+      ],
+      "tag": [
+        63.4,
+        46.2
+      ],
+      "cabinet": [
+        85.4,
+        57.2
+      ],
+      "dehumidifier": [
+        15.3,
+        51.9
+      ],
+      "tools": [
+        57.7,
+        83.9
       ]
     }
   },
@@ -417,6 +806,101 @@
       ]
     }
   },
+  "photo-set": {
+    "alt": "Six photo prints in two rows on a workbench, each with a handwritten caption: whole room, source, close-up, inside the wall, reading and place, and finished stage. A pen lies next to them.",
+    "spots": {
+      "room": [
+        13.9,
+        25.8
+      ],
+      "source": [
+        39.3,
+        25.8
+      ],
+      "close-up": [
+        64.7,
+        25.8
+      ],
+      "inside": [
+        8.3,
+        55.0
+      ],
+      "reading": [
+        37.6,
+        55.0
+      ],
+      "finished": [
+        67.0,
+        55.0
+      ]
+    }
+  },
+  "proof-of-loss": {
+    "alt": "A sample proof of loss form filled in by hand, with a policy booklet, a receipt, and a pen. The line for the amount claimed is highlighted.",
+    "spots": {
+      "policy": [
+        15.5,
+        48.0
+      ],
+      "cause": [
+        42.3,
+        36.1
+      ],
+      "lender": [
+        72.7,
+        44.1
+      ],
+      "amounts": [
+        41.3,
+        48.7
+      ],
+      "claimed": [
+        74.0,
+        61.4
+      ],
+      "oath": [
+        62.2,
+        64.9
+      ],
+      "signature": [
+        49.3,
+        77.8
+      ]
+    }
+  },
+  "read-estimate": {
+    "alt": "A sample insurer's estimate for one kitchen with columns for quantity, unit price, repair cost, depreciation, and cash value. The floor line is highlighted.",
+    "spots": {
+      "room": [
+        46.8,
+        26.5
+      ],
+      "quantity": [
+        42.4,
+        62.3
+      ],
+      "repair-cost": [
+        55.4,
+        29.5
+      ],
+      "depreciation": [
+        61.3,
+        29.4
+      ],
+      "cash-value": [
+        67.5,
+        29.2
+      ],
+      "one-line": [
+        27.0,
+        57.2
+      ],
+      "payment": [
+        49.2,
+        72.6
+      ]
+    }
+  },
   "rebuild": {
     "alt": "A room being rebuilt after water damage. New drywall is taped and mudded, plank flooring is half laid, and a ladder, tools, joint compound, and boxes of flooring are in the room.",
     "spots": {
@@ -443,6 +927,35 @@
       "trim": [
         52.7,
         65.5
+      ]
+    }
+  },
+  "rental-room": {
+    "alt": "A small rented room after a leak from above. Water has stained the ceiling and the wall behind a desk with a laptop and books. The floor and a cardboard box are wet. A made bed is on the dry side.",
+    "spots": {
+      "ceiling": [
+        66.8,
+        5.6
+      ],
+      "wall": [
+        64.8,
+        29.3
+      ],
+      "floor": [
+        58.5,
+        84.3
+      ],
+      "bed": [
+        24.8,
+        68.3
+      ],
+      "electronics": [
+        63.7,
+        54.6
+      ],
+      "boxes": [
+        82.9,
+        75.7
       ]
     }
   },
@@ -475,6 +988,64 @@
       ]
     }
   },
+  "storm-roof": {
+    "alt": "The front of a one-story house after a hailstorm. Patches of shingles are missing from the roof, some lie on the lawn between hailstones, and the gutter has small dents.",
+    "spots": {
+      "missing": [
+        49.2,
+        27.5
+      ],
+      "ridge": [
+        40.8,
+        16.1
+      ],
+      "gutter": [
+        72.3,
+        37.2
+      ],
+      "downspout": [
+        78.0,
+        59.5
+      ],
+      "lawn": [
+        45.7,
+        92.0
+      ],
+      "furniture": [
+        77.9,
+        80.2
+      ],
+      "window": [
+        61.1,
+        55.8
+      ]
+    }
+  },
+  "trades-room": {
+    "alt": "One room with the work of five trades: pipes and wires in open studs on the left, taped drywall in the middle, a painted wall on the right, and floor tile that has been started. Tools, paint cans, and boxes of tile stand around.",
+    "spots": {
+      "plumbing": [
+        22.1,
+        59.2
+      ],
+      "electrical": [
+        32.9,
+        45.6
+      ],
+      "drywall": [
+        48.7,
+        31.6
+      ],
+      "paint": [
+        71.9,
+        34.0
+      ],
+      "tile": [
+        77.1,
+        74.5
+      ]
+    }
+  },
   "two-estimates": {
     "alt": "Two sample estimates for the same room side by side on a table: the insurer's estimate and a longer contractor's bid.",
     "spots": {
@@ -497,6 +1068,56 @@
       "room": [
         11.5,
         33.2
+      ]
+    }
+  },
+  "visit-kit": {
+    "alt": "What a contractor brings to an adjuster's visit: a floor plan on a clipboard, a moisture meter, a tape measure, a work light, and photo prints of the damage.",
+    "spots": {
+      "sketch": [
+        28.5,
+        34.3
+      ],
+      "meter": [
+        58.2,
+        52.3
+      ],
+      "tape": [
+        73.8,
+        27.5
+      ],
+      "photos": [
+        80.6,
+        77.0
+      ],
+      "light": [
+        83.6,
+        4.2
+      ]
+    }
+  },
+  "water-sources": {
+    "alt": "A bathroom with laundry: an open sink cabinet with its supply lines, a washing machine with a drain hose, a toilet, and a drain in the tile floor.",
+    "spots": {
+      "supply-line": [
+        19.4,
+        55.7
+      ],
+      "washer-drain": [
+        44.4,
+        66.1
+      ],
+      "toilet-bowl": [
+        75.6,
+        66.0
+      ],
+      "toilet-tank": [
+        67.9,
+        52.4
+      ],
+      "floor-drain": [
+        61.3,
+        92.5
       ]
     }
   },
