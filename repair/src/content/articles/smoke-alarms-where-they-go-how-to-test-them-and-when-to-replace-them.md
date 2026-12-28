@@ -26,6 +26,8 @@ related: [carbon-monoxide-alarm-going-off-what-to-do, small-kitchen-fire-what-to
 
 ## Where do smoke alarms go in a house?
 
+![Cutaway of a house with smoke alarms in red in every bedroom, outside the bedrooms, and on every level, and carbon monoxide alarms in blue on every level and outside the bedrooms.](/figures/where-smoke-and-co-alarms-go.webp "Count your alarms against this picture, basement included.")
+
 NFPA says smoke alarms sense smoke well before you can, and that in a fire you may have as little as 2 minutes to get out safely. That is why there should be several:
 
 - Inside every bedroom and sleeping area.

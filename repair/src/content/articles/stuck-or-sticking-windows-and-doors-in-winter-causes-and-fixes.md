@@ -56,6 +56,8 @@ Do not pry hard, hit the glass, or force a sash that is jammed. You can crack th
 
 First find where it binds. Look at the gap around the door, and note where it rubs or where the paint is shiny.
 
+![A door in its frame with three places to check: loose hinges, a top corner that rubs the frame, and a swollen edge.](/figures/where-a-sticking-door-rubs.webp "Check the hinges before you sand anything.")
+
 - **Binds on the hinge side:** Oregon State Extension says to check the weatherstripping and the hinges. Straighten bent weatherstripping, and tighten loose hinges. If the screws are worn out and spin, use the next size larger and longer screws, or fill the old holes with a glued hardwood dowel and drill new holes.
 - **Frame out of line:** Oregon State Extension says some frames are held with only small nails and move a little each time the door is used. A level on the hinge side shows whether the frame is plumb. Fix the frame so it stays in place.
 - **Rubbing where the wood is swollen:** Oregon State Extension says to sand the spot that sticks and coat the bare wood with sealer, varnish, or enamel so it takes up less moisture.

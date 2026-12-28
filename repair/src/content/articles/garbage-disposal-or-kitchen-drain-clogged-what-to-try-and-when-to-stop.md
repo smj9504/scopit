@@ -49,6 +49,8 @@ The fix depends on which one is stuck.
 
 ## How to clear a jammed disposal
 
+![A garbage disposal seen from the side and from below, with the hex socket in the center of the underside and the red reset button near it.](/figures/garbage-disposal-reset-and-hex-socket.webp "Turn the power off at the switch and the breaker first. Never reach inside.")
+
 1. **Turn off the switch and unplug the unit or switch off its breaker.**
 2. **Look inside with a flashlight.** If you see a spoon, bottle cap, or bone, lift it out with tongs. Don't use your fingers.
 3. **Use the hex wrench.** Many disposals have a hex socket in the center of the underside. Iowa State Extension says to insert the disposal wrench in that socket and move it back and forth to free the jam. Use the wrench that came with the unit, and check its manual if you aren't sure.

@@ -63,6 +63,8 @@ If you have a hatch or pull-down stairs, you can look into the attic from the op
 
 Cornell Cooperative Extension says the air gets into the attic through gaps in the ceiling around light fixtures, vent pipes, and fans, and the Department of Energy adds ductwork, wires, and attic entryways to the list. Common sources of the moisture itself are kitchens, bathrooms, and clothes dryers.
 
+![Cutaway of an attic in winter. Warm, moist air leaks up around a light, the attic hatch, and a bath fan, then freezes on the nails and roof boards.](/figures/why-frost-forms-in-an-attic.webp "House air gets into the attic through small gaps and freezes on the cold roof.")
+
 One cause is worth checking right away. The Department of Energy says kitchen ranges, bathroom exhaust fans, and dryers should vent outside, not into the attic. Venting into the attic is a major source of moisture, and it can lead to mold in the attic. Cornell Cooperative Extension says a bathroom fan vented directly into the attic leads to severe moisture problems there.
 
 ## How do I fix attic frost?

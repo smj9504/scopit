@@ -7,6 +7,8 @@
  *     URL, exactly one <h1>, lang="en"
  *   - every internal link and asset resolves to a built file or a Function route
  *   - every <img> has an alt attribute; every og:image under /og/ exists
+ *   - every published guide, including ones dated later, has at least one picture
+ *     with a real description, a caption, and a file in public/ (docs/WRITING.md, "Pictures")
  *   - no lorem ipsum, TODO notes, or "draft"/"placeholder" notices on a page
  */
 import { readdir, readFile, stat } from 'node:fs/promises';
@@ -86,8 +88,27 @@ for (const file of htmlFiles) {
   if (/\b(placeholder text|draft version|not final|pending review)\b/i.test(visible)) fail(rel, 'an unfinished-content notice is visible');
 }
 
+const ARTICLES = fileURLToPath(new URL('../src/content/articles/', import.meta.url));
+const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
+let guides = 0;
+for (const name of await readdir(ARTICLES)) {
+  if (name.startsWith('_') || !name.endsWith('.md')) continue;
+  const [, front = '', body = ''] = (await readFile(join(ARTICLES, name), 'utf8')).match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/) ?? [];
+  if (!/^status:\s*published\b/m.test(front)) continue;
+  guides += 1;
+  const pictures = [...body.replace(/<!--[\s\S]*?-->/g, '').matchAll(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g)];
+  if (pictures.length === 0) fail(name, 'no picture. Add one from figures/library.json or draw a new one (docs/WRITING.md, "Pictures")');
+  for (const [, alt, src, caption] of pictures) {
+    if (!/^\/(figures|images)\/[a-z0-9/-]+\.(webp|jpe?g|png)$/.test(src)) fail(name, `picture ${src} must be a webp, jpg, or png file under /figures/ or /images/`);
+    else if (!(await exists(join(PUBLIC, src)))) fail(name, `picture ${src} is not in public/`);
+    else if ((await stat(join(PUBLIC, src))).size > 400_000) fail(name, `picture ${src} is larger than 400 KB`);
+    if (alt.length < 40) fail(name, `the description of ${src} is too short (at least 40 characters)`);
+    if (!caption) fail(name, `picture ${src} has no caption`);
+  }
+}
+
 if (failures.length) {
   console.error(`verify-dist: ${failures.length} problem(s):\n- ${failures.join('\n- ')}`);
   process.exit(1);
 }
-console.log(`verify-dist: ${htmlFiles.length - 1} pages OK.`);
+console.log(`verify-dist: ${htmlFiles.length - 1} pages and the pictures in ${guides} guides OK.`);

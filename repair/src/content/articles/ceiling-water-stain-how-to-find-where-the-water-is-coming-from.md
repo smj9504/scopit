@@ -74,6 +74,8 @@ If the stain crosses its pencil line after one of those and not the others, it h
 
 Go to the floor above, or the attic, and look at what is right over the spot.
 
+![Cutaway of a bathroom above a stained ceiling with three possible sources marked: the tub or shower drain, the toilet, and a supply pipe in the floor.](/figures/what-leaks-above-a-ceiling-stain.webp "Three common sources sit in the floor above the stain.")
+
 - **A bathroom, kitchen, or laundry room:** think plumbing first. That means a supply line, a drain, a toilet connection, a tub or shower, or an appliance hose.
 - **An attic or the underside of the roof:** think roof, or moisture in the attic.
 - **An air conditioner or air handler in the attic:** its condensate drain line and drip pan can overflow when they clog.
@@ -84,6 +86,8 @@ Look from where you can stand safely. Never go on the roof to look. If you need 
 ## Does the stain grow when it rains?
 
 A stain that appears or grows during or after rain points to the roof or the outside of the house: shingles, flashing, a vent pipe, a chimney, a window, or siding. Our guide to a [roof leak after a storm](/guides/roof-leak-after-storm-what-to-check/) covers what to check from the ground and who to call.
+
+![Cutaway of a house. Water gets in beside the chimney, runs down along the wood, and drips from the ceiling several feet away.](/figures/why-a-roof-leak-shows-up-far-away.webp "The stain and the hole in the roof are often several feet apart.")
 
 Two cautions:
 

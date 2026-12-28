@@ -51,6 +51,8 @@ If you can't turn off the power safely because the breaker panel is in the wet a
 
 A washer has two supply hoses from the wall valves to the back of the machine, and a drain hose that goes into a standpipe or a sink. A burst supply hose is under pressure all the time, so it sends a lot of water fast. A drain hose problem is usually slower, and the water is mostly dirty wash water.
 
+![A washing machine with a hot and a cold valve on the wall behind it, two supply hoses, and a separate drain hose.](/figures/washing-machine-valves-and-hoses.webp "The two supply hoses hold full water pressure all day, even when the washer is off.")
+
 Look for water at the wall valves, along the hose, or at the connection to the machine. Don't try to fix or replace anything until you have photographed it (see below). Once the water is off, a plumber can replace the hose and check the valves.
 
 ## What should I photograph before anything is moved?

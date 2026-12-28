@@ -33,7 +33,10 @@ const {
   modifiedTime,
 } = Astro.props;
 
-const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
+// Search results show the site name on its own line and cut titles at about 60
+// characters, so a long guide title goes without the site name.
+const longArticle = ogType === 'article' && title.length > 45;
+const fullTitle = title.includes(SITE.name) || longArticle ? title : `${title} | ${SITE.name}`;
 const canonical = absoluteUrl(path);
 const image = absoluteUrl(ogImage);
 ---
@@ -41,7 +44,7 @@ const image = absoluteUrl(ogImage);
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
-<meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+<meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
 
 <meta property="og:site_name" content={SITE.name} />
 <meta property="og:locale" content={SITE.locale} />

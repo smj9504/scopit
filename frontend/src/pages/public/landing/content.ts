@@ -5,7 +5,7 @@
  * update both together.
  */
 
-export const BETA_END_LABEL = 'December 31, 2026';
+export const BETA_END_LABEL = 'June 30, 2027';
 
 export const FAQS: { q: string; a: string }[] = [
   {

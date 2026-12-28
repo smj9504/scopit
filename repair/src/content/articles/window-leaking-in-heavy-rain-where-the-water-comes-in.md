@@ -63,6 +63,8 @@ Look, but don't pull anything apart.
 
 ## What can I check from outside, standing on the ground?
 
+![Cutaway of a window in the rain with three places water gets in: the flashing above, the caulk at the frame, and the drain openings at the bottom.](/figures/where-rain-gets-in-at-a-window.webp "Three places rain gets past a window.")
+
 From the ground, on a dry day, look at:
 
 - **Caulk joints** around the frame and trim. The USDA Forest Service says caulk joints cannot be expected to remain functional indefinitely, and leakage will eventually occur. Look for caulk that has pulled away from the frame, split, or cracked. The Forest Service says the most common failure is the caulk coming loose from the surface.

@@ -41,6 +41,8 @@ A tenant's call about a leak is an emergency until you know it isn't. Water spre
 
 ## What do I do in the first hour?
 
+![Four first steps after a water leak: shut off the water, stay away from wet electrical equipment, take photos, and call a plumber and a water mitigation company.](/figures/first-steps-after-a-water-leak.webp "The first four steps, in order.")
+
 1. **Ask the tenant three questions.** Where is the water coming from? Is it still running? Is it near outlets, light fixtures, or the electrical panel?
 2. **Get the water stopped.** If the leak is at a sink, toilet, or appliance, the tenant can close the small valve under it. If not, close the shut-off for the unit or, if there isn't one, the building's main valve. WSSC Water says the main valve is what lets you turn off the water if a pipe breaks inside. Our guide to the [main water shut-off valve](/guides/main-water-shut-off-valve/) shows how to find it.
 3. **Keep people clear of wet electricity.** Ready.gov says not to touch electrical equipment if it is wet or you are standing in water. If water is near outlets, cords, or the panel, tell the tenant to stay out of that area and call an electrician or the power company.

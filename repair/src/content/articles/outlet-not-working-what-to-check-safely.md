@@ -43,6 +43,8 @@ Work through the first three. Stop at the fourth.
 
 ## How do I tell if the outlet is really dead?
 
+![Four checks for a dead outlet: try a lamp that works, press RESET on nearby GFCI outlets, look for a tripped breaker, then call an electrician.](/figures/dead-outlet-checks.webp "Work through these in order.")
+
 1. Plug a lamp or phone charger that you know works into the outlet.
 2. Try the other half of the outlet. Most outlets have two sockets.
 3. Try the same lamp in a different outlet in another room.
@@ -52,6 +54,8 @@ If the lamp works elsewhere and not in this outlet, the outlet or its circuit ha
 If the outlet is warm, discolored, smells like burning plastic, or you see or hear sparking, skip the rest and go to the section on when to stop.
 
 ## How do I check a GFCI outlet?
+
+![A GFCI outlet with its TEST and RESET buttons marked, next to three steps: plug in a lamp, press TEST so the light goes out, press RESET so it comes back on.](/figures/how-to-test-a-gfci-outlet.webp "The lamp test takes about a minute.")
 
 GFCI outlets protect against shock and trip when they sense a problem. They are required in wet areas such as bathrooms, kitchens, garages, basements, laundry areas, and outdoors, according to NFPA. Here's the order NFPA recommends:
 
@@ -65,6 +69,8 @@ Don't forget garages, basements, kitchens, outdoor outlets, and laundry areas wh
 If a GFCI won't reset, trips again right away, or the TEST button doesn't shut off power, it may have failed. CPSC says a GFCI that doesn't work should be replaced, and that a qualified electrician should correct the wiring or replace a defective one. NFPA also says to hire a licensed electrician to replace a defective GFCI.
 
 ## How do I check the breaker panel?
+
+![Three breaker handles: fully at ON, resting in the middle after a trip, and pushed fully to OFF before going back to ON.](/figures/how-a-tripped-breaker-looks.webp "A tripped handle often sits between ON and OFF.")
 
 1. Unplug or turn off everything on the dead outlet's room or circuit.
 2. Open the panel door. A tripped breaker may be fully off or sit in a middle position between ON and OFF.

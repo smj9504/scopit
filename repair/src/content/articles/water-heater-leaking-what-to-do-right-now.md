@@ -42,6 +42,8 @@ related: [main-water-shut-off-valve, burst-pipe-what-to-do-in-the-first-hour, wa
 
 Stop more water from reaching the floor, and stay clear of anything electrical that is wet. Work in this order.
 
+![A tank water heater with the heat source near the bottom, the cold water valve on the pipe above the tank, and the hot water pipe marked.](/figures/water-heater-shut-offs.webp "Heat source first, then the cold water valve.")
+
 1. **Look at where you are standing.** If there is water around the heater, don't wade in to reach an outlet, switch, or the breaker panel. Ready.gov says not to touch electrical equipment if it is wet or you are standing in water.
 2. **Cut the heat source, only if you can do it safely.**
    - **Electric heater:** WSSC Water says to shut off power to an electric water heater. Use the breaker for the heater if the panel is dry and reachable without walking through water.

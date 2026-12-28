@@ -50,6 +50,8 @@ If a crack is thin, stays about the same, and is in one of these spots, it is mo
 
 A cracked wall is more worrying when it comes with other signs that the building is moving. NDSU Extension says that sticking doors or windows and cracks in walls or ceilings may be a sign the building is shifting, for example when clay soil shrinks in dry weather and the foundation loses support. The doors and windows stick because the walls are no longer square.
 
+![Two rooms side by side. The left has thin cracks at a seam, the ceiling line, and a door corner. The right has wide, jagged cracks, a tilted door, and a sloping floor.](/figures/harmless-cracks-and-warning-signs.webp "Thin, still cracks are usually cosmetic. Wide or growing ones are not.")
+
 Take a closer look if:
 
 - The crack gets longer or wider over weeks or months, or new cracks keep appearing.

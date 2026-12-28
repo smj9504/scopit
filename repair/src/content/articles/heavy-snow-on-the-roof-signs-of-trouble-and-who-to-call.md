@@ -37,6 +37,8 @@ You can't judge a roof's strength by looking at the snow. What you can do is wat
 
 ## What are the warning signs of an overloaded roof?
 
+![Cutaway of a room under a snow-covered roof with four warning signs marked: a sagging ceiling, dripping water, new cracks, and a door that sticks.](/figures/snow-load-warning-signs.webp "Any one of these under heavy snow means get out and call for help.")
+
 Fairfax County lists these signs for homes with flat roofs or flat sections:
 
 - A sagging ceiling under the flat roof.

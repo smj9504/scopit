@@ -45,6 +45,8 @@ Start here, because it decides everything else. Turn on the cold water at a kitc
 
 Ask a neighbor. If their water is weak too, the cause is likely outside your house, such as work on a water main. Call your water utility instead of a plumber.
 
+![Cutaway of the water line running from the street main, past the outside valve and meter, to the main shut-off valve inside the house, a pressure reducing valve, and a faucet.](/figures/water-line-into-the-house.webp "The path water takes from the street to your faucets.")
+
 Utilities in our area will look into it. WSSC Water says that if low flow is found throughout your property, it will check the pressure at the closest fire hydrant and at your property, and that an adult 18 or older must be available to let crews in. It also says its crews have to handle system-wide emergencies first. Prince William Water asks customers to rule out a partly closed main valve and clogged faucet screens, then call its emergency dispatch to schedule a pressure check. Find the number on your utility's website or your water bill.
 
 Even if the cause turns out to be your plumbing, the call is useful. The utility can tell you whether the pressure at your property line is normal.

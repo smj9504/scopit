@@ -37,6 +37,8 @@ related: [frozen-pipes-prevent-and-thaw, smoke-alarms-where-they-go-how-to-test-
 
 The University of Georgia Cooperative Extension publishes a home maintenance checklist meant for regular spring and fall evaluations. It says the right frequency can vary with your local climate and with each appliance maker's recommendations. Virginia, Maryland, and DC have freezing winters and wet seasons, so the same two-visit rhythm is a good starting point. Block out an afternoon in spring and another in fall, and keep a short list of what you found.
 
+![A year of home checks in four parts: alarms and filters every month, the roof and gutters in spring and fall, outdoor hoses before the first freeze, and ceilings in winter.](/figures/home-maintenance-by-season.webp "The whole year in four parts.")
+
 Most of the jobs below are looking, not repairing. When you find a problem, take a photo and decide whether it is yours to fix or a pro's.
 
 ## What should I check every month?

@@ -53,6 +53,8 @@ Both of these adjusters are part of your insurer's claim process. Their job is t
 
 A public adjuster is a professional you can hire to handle your insurance claim. The NAIC says public adjusters have no ties to the insurance company. They estimate the damage to your home and property and review your insurance coverage.
 
+![Side by side: a company adjuster works for the insurer and costs the owner nothing, while a public adjuster works for the owner for a fee agreed to in writing.](/figures/public-adjuster-or-company-adjuster.webp "Two adjusters, two different clients.")
+
 The Virginia SCC puts it this way: public adjusters do not work for any insurance company, are not public employees, and do not work on behalf of the Commonwealth. They work with policyholders to help prepare, present, and settle claims.
 
 The Maryland Insurance Administration says the main difference is who pays: the insurer's adjuster works for and is paid by the insurance company, while the public adjuster works for and is paid by you.

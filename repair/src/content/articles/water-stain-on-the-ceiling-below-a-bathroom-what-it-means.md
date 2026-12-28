@@ -59,6 +59,8 @@ The Insurance Information Institute advises checking the seal and caulking aroun
 
 You are not trying to fix it. You are collecting facts for the plumber.
 
+![Cutaway of a bathroom above a stained ceiling with three possible sources marked: the tub or shower drain, the toilet, and a supply pipe in the floor.](/figures/what-leaks-above-a-ceiling-stain.webp "Three common sources sit in the floor above the stain.")
+
 - **Watch the timing.** Does the stain grow after a shower or flush, or when nothing has been used? A stain that grows only after use points to a drain or fixture. A stain that keeps growing with nothing running may point to a supply pipe.
 - **Check the water meter.** EPA WaterSense says to check your water meter before and after a two-hour period when no water is being used. If the meter changes at all, you probably have a leak somewhere.
 - **Look for a running toilet.** WaterSense says to put a few drops of food coloring in the toilet tank. If color shows up in the bowl after 10 minutes, without flushing, the toilet is leaking. That is one clue, and it doesn't explain a ceiling stain by itself.
