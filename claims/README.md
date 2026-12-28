@@ -86,14 +86,19 @@ Guides, notes, and legal pages are Markdown with typed front matter (see `src/co
 | `stateRules` | Every state deadline or rule goes here, each with `sourceUrl` and `lastReviewed`. Only rows with `verified: true` are shown; with none, the table is left out. |
 | `attorneyReview` | `pending` on a legal page, or on a published guide, blocks `launch-check`. Nothing is shown on the page; legal pages are also noindexed until it is `done`. |
 | `faq` | Only real questions answered on the page. Emits FAQPage schema once the guide is published. |
-| `figure` | Guides only: the drawing to show, one of the names in `src/components/figures/names.ts`. The drawings repeat facts from the guide, so update both together. |
-| `photo` | `{ src, alt }` for a real job-site photo. In a guide it replaces the drawing. With neither, no image is shown. |
+| `date` | The day the entry goes online. With a future date it is a scheduled post: the daily rebuild publishes it. |
+| `audience` | Guides only: `homeowner` (default) or `contractor`. Sets the label, the disclaimer, and the tag in lists. |
+| `visuals` | Realistic 3D scenes, steps, comparisons, charts, and sample forms. The first is shown at the top and on the share image; the text places the others with `[[visual:id]]`. See `docs/WRITING.md`. |
+| `figure` | Guides only: an older hand-built drawing to show, one of the names in `src/components/figures/names.ts`. The drawings repeat facts from the guide, so update both together. |
+| `photo` | `{ src, alt }` for a real job-site photo. In a guide it replaces the drawing. Without a photo, `figure`, or `visuals`, no image is shown. |
 
 Verified official source links for VA, MD, and DC are listed in `docs/SOURCES.md`.
 
 ## Docs
 
 - `docs/OPERATIONS.ko.md`: 한국어 운영 요약 (할 일 순서, 평소 운영, 문제 해결)
+- `docs/WRITING.md`: how to write and schedule a guide, with pictures (`docs/TOPICS.md` is the list of topics)
+- `tools/scenes/README.md`: how the 3D scenes are made
 - `docs/PLAN.md`: plan, decisions, and open questions
 - `docs/DEPLOY.md`: Cloudflare setup, environment variables, DNS, email domain, Turnstile, Buttondown, Search Console
 - `docs/ADMIN.md`: how to verify a public adjuster license and run the directory

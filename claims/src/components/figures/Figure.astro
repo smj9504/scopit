@@ -41,6 +41,38 @@ const { title, note } = Astro.props;
     color: var(--muted);
     text-wrap: pretty;
   }
+  /* Numbers on a picture, and the list that explains them */
+  .figure :global(.pin) {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .figure :global(.key) {
+    display: grid;
+    gap: 0.5rem;
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .figure :global(.key li) {
+    display: flex;
+    gap: 0.75rem;
+    margin: 0;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+  .figure :global(.key strong) {
+    color: var(--ink);
+    font-weight: 500;
+  }
   @media (max-width: 480px) {
     .figure {
       padding: var(--space-2);

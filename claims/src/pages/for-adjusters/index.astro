@@ -5,17 +5,12 @@ import RowList from '../../components/RowList.astro';
 import Disclosure from '../../components/Disclosure.astro';
 import FormShell from '../../components/forms/FormShell.astro';
 import Field from '../../components/forms/Field.astro';
-import { getNotes, notePath } from '../../content-helpers';
+import { getNotes, noteRow } from '../../content-helpers';
 import { breadcrumbLd } from '../../seo/jsonld';
 import { href } from '../../site';
 
 const notes = await getNotes();
-const items = notes.map((n) => ({
-  title: n.data.title,
-  description: n.data.description,
-  path: notePath(n),
-  lastReviewed: n.data.lastReviewed,
-}));
+const items = notes.map(noteRow);
 // Until a note is published, the page leads with the directory and the notes section is left out.
 const head = items.length
   ? {

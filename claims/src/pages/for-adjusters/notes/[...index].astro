@@ -2,7 +2,7 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PageHead from '../../../components/PageHead.astro';
 import RowList from '../../../components/RowList.astro';
-import { getNotes, notePath } from '../../../content-helpers';
+import { getNotes, noteRow } from '../../../content-helpers';
 import { breadcrumbLd } from '../../../seo/jsonld';
 import { href } from '../../../site';
 
@@ -13,12 +13,7 @@ export async function getStaticPaths() {
 }
 
 const { notes } = Astro.props;
-const items = notes.map((n) => ({
-  title: n.data.title,
-  description: n.data.description,
-  path: notePath(n),
-  lastReviewed: n.data.lastReviewed,
-}));
+const items = notes.map(noteRow);
 const crumbs = [
   { name: 'For adjusters', path: '/for-adjusters/' },
   { name: 'Estimating notes', path: '/for-adjusters/notes/' },

@@ -1,14 +1,15 @@
 /**
  * Open Graph images, rendered at build time (1200×630 PNG) in the site's
  * style: warm white and a light headline, with the guide's drawing on a cream
- * stage at the right. The drawings come from the same data as the ones on the
- * page (components/figures/data.ts), redrawn bigger and with less text so they
- * read at share size. One image per guide, one per note, and a default that
- * shows the photo map. A guide or note with no drawing gets the
+ * stage at the right. A 3D scene fills the stage. Charts and lists come from the
+ * same data as on the page, redrawn bigger and with less text so they read at
+ * share size. One image per guide, one per note, and a default that
+ * shows the home page's kitchen. A guide or note with no picture gets the
  * headline alone.
  */
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
@@ -19,17 +20,21 @@ import {
   DEDUCTIBLE,
   DEDUCTIBLE_EXAMPLES,
   FIGURE_TEXT,
-  PHOTO_SHOTS,
+  PHOTO_SCENE,
   TIMELINE_STEPS,
   WHO_GROUPS,
   usd,
 } from '../../components/figures/data';
-import { PHOTO_MAP_H, PHOTO_MAP_SCENE, PHOTO_MAP_W } from '../../components/figures/photo-map-scene';
+import { ICONS } from '../../components/visuals/icons';
+import { SCENE_CREDIT, type SceneName } from '../../components/visuals/scenes';
+import { BAR_COLORS, amount, type VisualData, type VisualOf } from '../../components/visuals/schema';
 
 interface OgProps {
   label: string;
   title: string;
   figure?: FigureName;
+  /** The entry's first picture, used when it has no older drawing. */
+  visual?: VisualData;
 }
 
 export const getStaticPaths: GetStaticPaths = async () => {
@@ -46,9 +51,14 @@ export const getStaticPaths: GetStaticPaths = async () => {
     },
     ...guides.map((g) => ({
       params: { path: `guides/${g.id}` },
-      props: { label: 'Guide for homeowners', title: g.data.title, figure: g.data.figure },
+      props: { 
+        label: g.data.audience === 'contractor' ? 'Guide for contractors' : 'Guide for homeowners',
+        title: g.data.title,
+        figure: g.data.figure,
+        visual: g.data.visuals[0],
+      },
     })),
-    ...notes.map((n) => ({ params: { path: `notes/${n.id}` }, props: { label: 'Estimating note', title: n.data.title } })),
+    ...notes.map((n) => ({ params: { path: `notes/${n.id}` }, props: { label: 'Estimating note', title: n.data.title, visual: n.data.visuals[0] } })),
   ];
 };
 
@@ -132,26 +142,6 @@ const iconDisc = (d: string, size: number, dark: boolean) =>
     [icon(d, dark ? '#ffffff' : INK, Math.round(size * 0.55))],
   );
 
-const pin = (n: number, size: number, style: Record<string, unknown> = {}) =>
-  h(
-    'div',
-    {
-      display: 'flex',
-      flexShrink: 0,
-      alignItems: 'center',
-      justifyContent: 'center',
-      width: `${size}px`,
-      height: `${size}px`,
-      borderRadius: '50%',
-      background: INK,
-      color: '#ffffff',
-      fontSize: `${Math.round(size * 0.52)}px`,
-      fontWeight: 500,
-      ...style,
-    },
-    String(n),
-  );
-
 const panel = (children: Child[], style: Record<string, unknown> = {}) =>
   h('div', { display: 'flex', flexDirection: 'column', background: RAISED, borderRadius: '14px', ...style }, children);
 
@@ -161,32 +151,15 @@ const STAGE_H = 440;
 const STAGE_PAD = 28;
 const INNER = STAGE_W - STAGE_PAD * 2;
 
-/** The kitchen with its numbered frames, and the five shots as a key. */
-function photoMap(): Child[] {
-  const w = INNER;
-  const ht = Math.round((INNER * PHOTO_MAP_H) / PHOTO_MAP_W);
-  const scene = svgImage(`0 0 ${PHOTO_MAP_W} ${PHOTO_MAP_H}`, PHOTO_MAP_SCENE, `width="${PHOTO_MAP_W}" height="${PHOTO_MAP_H}"`);
-  const PIN = 34;
-  return [
-    h('div', { display: 'flex', position: 'relative', width: `${w}px`, height: `${ht}px` }, [
-      img(scene, w, ht, { borderRadius: '10px' }),
-      ...PHOTO_SHOTS.map((s, i) =>
-        pin(i + 1, PIN, {
-          position: 'absolute',
-          left: `${(s.x / PHOTO_MAP_W) * w - PIN / 2}px`,
-          top: `${(s.y / PHOTO_MAP_H) * ht - PIN / 2}px`,
-          border: '2px solid #ffffff',
-        }),
-      ),
-    ]),
-    h(
-      'div',
-      { display: 'flex', flexWrap: 'wrap', gap: '10px 18px', marginTop: '18px', fontSize: '18px', color: INK_SOFT },
-      PHOTO_SHOTS.map((s, i) =>
-        h('div', { display: 'flex', alignItems: 'center', gap: '8px' }, [pin(i + 1, 24), s.title.replace(/\.$/, '')]),
-      ),
-    ),
-  ];
+const sceneFiles = new Map<string, Promise<string>>();
+/** A 3D scene as a data URI. The build runs in the claims folder. */
+function sceneImage(scene: SceneName): Promise<string> {
+  let file = sceneFiles.get(scene);
+  if (!file) {
+    file = readFile(join(process.cwd(), 'public/scenes', `${scene}.jpg`)).then((b) => `data:image/jpeg;base64,${b.toString('base64')}`);
+    sceneFiles.set(scene, file);
+  }
+  return file;
 }
 
 /** The two examples as bars on one scale, with every value written out. */
@@ -275,14 +248,111 @@ function whoWorksForWhom(): Child[] {
   ];
 }
 
-const DRAW: Record<FigureName, () => Child[]> = {
-  'photo-map': photoMap,
+const DRAW: Record<Exclude<FigureName, 'photo-map'>, () => Child[]> = {
   'deductible-math': deductibleMath,
   'repair-timeline': repairTimeline,
   'who-works-for-whom': whoWorksForWhom,
 };
 
-const stage = (figure: FigureName) =>
+/** Steps from a guide's front matter: icons and titles only. */
+function stepsVisual(v: VisualOf<'steps'>): Child[] {
+  const list = v.steps.slice(0, 5);
+  const DISC = 42;
+  const rows: Child[] = [];
+  list.forEach((s, i) => {
+    if (i > 0) rows.push(h('div', { width: '2px', height: '10px', marginLeft: `${DISC / 2 - 1}px`, background: EDGE }));
+    rows.push(h('div', { display: 'flex', alignItems: 'center', gap: '16px', fontSize: '20px', lineHeight: 1.2 }, [iconDisc(ICONS[s.icon], DISC, false), h('div', { flex: 1 }, s.title)]));
+  });
+  return [panel(rows, { padding: '20px' })];
+}
+
+function compareVisual(v: VisualOf<'compare'>): Child[] {
+  return [
+    h(
+      'div',
+      { display: 'flex', flexDirection: 'column', gap: '10px' },
+      v.columns.map((c) =>
+        panel(
+          [
+            h('div', { display: 'flex', alignItems: 'center', gap: '14px' }, [
+              iconDisc(ICONS[c.icon], 40, true),
+              h('div', { display: 'flex', flexDirection: 'column', flex: 1 }, [
+                h('div', { fontSize: '20px', fontWeight: 500 }, c.title),
+                h('div', { fontSize: '16px', color: MUTED, lineHeight: 1.3 }, c.items[0] ?? ''),
+              ]),
+            ]),
+          ],
+          { padding: '16px 18px' },
+        ),
+      ),
+    ),
+  ];
+}
+
+function barsVisual(v: VisualOf<'bars'>): Child[] {
+  const PAD = 22;
+  const barW = INNER - PAD * 2;
+  const rows = v.rows.slice(0, 3);
+  const total = (r: { values: number[] }) => r.values.reduce((a, b) => a + b, 0);
+  const max = Math.max(...rows.map(total));
+  return [
+    panel(
+      [
+        h('div', { display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '17px', color: INK_SOFT }, [
+          ...v.parts.map((p, i) =>
+            h('div', { display: 'flex', alignItems: 'center', gap: '10px' }, [h('div', { width: '14px', height: '14px', borderRadius: '3px', background: BAR_COLORS[i] }), p]),
+          ),
+        ]),
+        ...rows.map((r) =>
+          h('div', { display: 'flex', flexDirection: 'column', marginTop: '18px' }, [
+            h('div', { display: 'flex', justifyContent: 'space-between', gap: '12px', fontSize: '18px', marginBottom: '8px' }, [
+              h('div', {}, r.name),
+              h('div', { fontWeight: 500 }, amount(total(r), v.unit)),
+            ]),
+            h(
+              'div',
+              { display: 'flex', height: '26px', gap: '2px' },
+              r.values.map((n, i) => h('div', { width: `${(n / max) * barW}px`, background: BAR_COLORS[i] })),
+            ),
+          ]),
+        ),
+      ],
+      { padding: `${PAD}px` },
+    ),
+  ];
+}
+
+function documentVisual(v: VisualOf<'document'>): Child[] {
+  const fields = v.fields.length
+    ? v.fields.slice(0, 6).map((f) => [f.label, f.value] as const)
+    : (v.table?.rows ?? []).slice(0, 5).map((r) => [r[0] ?? '', r.slice(1, 3).join(' · ')] as const);
+  return [
+    panel(
+      [
+        h('div', { display: 'flex', justifyContent: 'space-between', fontSize: '20px', fontWeight: 600, paddingBottom: '10px', borderBottom: `2px solid ${INK}` }, [
+          h('div', {}, v.heading),
+          h('div', { fontSize: '15px', color: '#a8321f' }, 'SAMPLE'),
+        ]),
+        ...fields.map(([a, b]) =>
+          h('div', { display: 'flex', gap: '14px', padding: '9px 0', borderBottom: `1px solid ${EDGE}`, fontSize: '16px', lineHeight: 1.3 }, [
+            h('div', { width: '130px', flexShrink: 0, color: MUTED }, a),
+            h('div', { flex: 1 }, b.length > 58 ? `${b.slice(0, 56).trimEnd()}…` : b),
+          ]),
+        ),
+      ],
+      { padding: '20px 22px', borderRadius: '6px' },
+    ),
+  ];
+}
+
+function drawVisual(v: Exclude<VisualData, { type: 'scene' }>): Child[] {
+  if (v.type === 'steps') return stepsVisual(v);
+  if (v.type === 'compare') return compareVisual(v);
+  if (v.type === 'bars') return barsVisual(v);
+  return documentVisual(v);
+}
+
+const stage = (title: string, children: Child[]) =>
   h(
     'div',
     {
@@ -299,19 +369,43 @@ const stage = (figure: FigureName) =>
       flexDirection: 'column',
       justifyContent: 'center',
     },
-    [
-      h('div', { fontSize: '24px', fontWeight: 500, letterSpacing: '-0.3px', lineHeight: 1.3, marginBottom: '16px' }, FIGURE_TEXT[figure].title),
-      ...DRAW[figure](),
-    ],
+    [h('div', { fontSize: '24px', fontWeight: 500, letterSpacing: '-0.3px', lineHeight: 1.3, marginBottom: '16px' }, title), ...children],
   );
 
+/** A 3D scene fills the whole stage, cropped from the middle, with the not-a-photo line. The
+ * numbered pins stay on the page, next to the text that explains them. */
+const sceneStage = (src: string) => {
+  const full = Math.round((STAGE_H * 16) / 9);
+  return h(
+    'div',
+    { position: 'absolute', top: '56px', right: '64px', width: `${STAGE_W}px`, height: `${STAGE_H}px`, borderRadius: '24px', overflow: 'hidden', display: 'flex' },
+    [
+      img(src, full, STAGE_H, { position: 'absolute', left: `${-(full - STAGE_W) / 2}px`, top: '0px' }),
+      h(
+        'div',
+        { position: 'absolute', left: '14px', bottom: '14px', padding: '5px 12px', borderRadius: '999px', background: 'rgba(0,0,0,0.62)', color: '#ffffff', fontSize: '15px' },
+        SCENE_CREDIT.split(',')[0] ?? '',
+      ),
+    ],
+  );
+};
+
+async function picture({ figure, visual }: OgProps): Promise<Node | undefined> {
+  if (figure === 'photo-map') return sceneStage(await sceneImage(PHOTO_SCENE));
+  if (figure) return stage(FIGURE_TEXT[figure].title, DRAW[figure]());
+  if (!visual) return undefined;
+  if (visual.type === 'scene') return sceneStage(await sceneImage(visual.scene));
+  return stage(visual.title, drawVisual(visual));
+}
+
 export const GET: APIRoute = async ({ props }) => {
-  const { label, title, figure } = props as OgProps;
+  const { label, title } = props as OgProps;
+  const side = await picture(props as OgProps);
   const host = new URL(import.meta.env.SITE || 'https://claims.scopit.work').host;
   // The headline shares the width with the stage when there is a drawing.
-  const textWidth = figure ? 1200 - 64 * 2 - STAGE_W - 48 : 900;
-  const titleSize = figure
-    ? title.length > 50 ? 50 : title.length > 30 ? 56 : 64
+  const textWidth = side ? 1200 - 64 * 2 - STAGE_W - 48 : 900;
+  const titleSize = side
+    ? title.length > 62 ? 44 : title.length > 50 ? 50 : title.length > 30 ? 56 : 64
     : title.length > 70 ? 54 : title.length > 45 ? 62 : 70;
 
   const tree = h(
@@ -330,7 +424,7 @@ export const GET: APIRoute = async ({ props }) => {
       color: INK,
     },
     [
-      ...(figure ? [stage(figure)] : []),
+      ...(side ? [side] : []),
       h('div', { display: 'flex', alignItems: 'center', gap: '12px' }, [
         orb(30),
         h('div', { fontSize: '32px', fontWeight: 600, letterSpacing: '-0.6px' }, 'Scopit'),

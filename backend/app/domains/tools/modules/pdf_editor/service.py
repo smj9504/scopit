@@ -51,7 +51,7 @@ from app.domains.tools.modules.pdf_editor.pdf_page_content import (
     page_images,
     search_regex,
 )
-from app.domains.tools.modules.pdf_editor.pdf_redact import apply_redactions
+from app.domains.tools.modules.pdf_editor.pdf_redact import DamagedPageError, apply_redactions
 from app.domains.tools.modules.pdf_editor.pdf_security import (
     PdfPasswordError,
     protect_pdf,
@@ -2208,6 +2208,15 @@ class PdfEditorService:
             )
         except IndexError as exc:
             raise HTTPException(status_code=400, detail=f"Page {exc} doesn't exist")
+        except DamagedPageError as exc:
+            logger.warning("Couldn't redact document %s", doc.id, exc_info=True)
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    f"Page {exc.page} of this PDF is damaged, so it can't be redacted safely. "
+                    "Nothing was changed. Try printing the file to a new PDF and redacting that one."
+                ),
+            ) from exc
         return redacted, removed_images, marks, areas
 
     def _thumbnail_of(self, pdf_data: bytes) -> Optional[bytes]:

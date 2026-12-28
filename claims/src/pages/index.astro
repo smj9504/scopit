@@ -8,18 +8,17 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Checklist from '../components/Checklist.astro';
 import Disclosure from '../components/Disclosure.astro';
-import {
-  KITCHEN_ALT,
-  KITCHEN_SCENE,
-  PHOTO_MAP_H as H,
-  PHOTO_MAP_W as W,
-} from '../components/figures/photo-map-scene';
-import { getGuides, guidePath } from '../content-helpers';
+import ScenePicture from '../components/visuals/ScenePicture.astro';
+import { getGuides, guideRow } from '../content-helpers';
 import { organizationLd, websiteLd } from '../seo/jsonld';
 import { href } from '../site';
 import { BEFORE_THE_PLUMBER_LEAVES, FIRST_STEPS } from '../data/checklists';
 
-const guides = await getGuides();
+/** The newest guides for homeowners. The rest are one tap away, under All guides. */
+const guides = (await getGuides())
+  .filter((g) => g.data.audience === 'homeowner')
+  .slice(0, 6)
+  .map((g) => guideRow(g));
 ---
 
 <BaseLayout
@@ -43,7 +42,9 @@ const guides = await getGuides();
           </a>
           <p class="hero__note">Free for homeowners in Virginia, Maryland, and DC</p>
         </div>
-        <svg class="hero__art" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={KITCHEN_ALT} set:html={KITCHEN_SCENE} />
+        <div class="hero__art">
+          <ScenePicture scene="kitchen-leak" eager sizes="(min-width: 960px) 560px, 94vw" />
+        </div>
       </div>
     </section>
 
@@ -90,8 +91,9 @@ const guides = await getGuides();
           {
             guides.map((g) => (
               <li>
-                <a href={href(guidePath(g))}>
-                  <span>{g.data.title}</span>
+                <a href={href(g.path)}>
+                  {g.thumb && <img src={href(`/scenes/${g.thumb}-800.jpg`)} alt="" width="800" height="450" loading="lazy" decoding="async" />}
+                  <span>{g.title}</span>
                   <span class="guides__arrow" aria-hidden="true">→</span>
                 </a>
               </li>
@@ -180,8 +182,7 @@ const guides = await getGuides();
     font-size: 1.125rem;
     color: var(--ink-soft);
   }
-  .hero__art {
-    width: 100%;
+  .hero__art :global(.scene img) {
     border-radius: var(--radius-lg);
     box-shadow: var(--lift);
   }
@@ -314,7 +315,19 @@ const guides = await getGuides();
     line-height: 1.35;
     text-decoration: none;
   }
-  .guides a:hover span:first-child {
+  .guides img {
+    flex: none;
+    width: 6.5rem;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: 0.5rem;
+    object-fit: cover;
+    background: var(--paper);
+  }
+  .guides a > span:not(.guides__arrow) {
+    flex: 1;
+  }
+  .guides a:hover span:not(.guides__arrow) {
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;

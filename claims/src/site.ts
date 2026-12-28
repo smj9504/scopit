@@ -19,6 +19,8 @@ export const SITE = {
 export const PUBLIC_CONFIG = {
   /** Cloudflare Turnstile site key. The default is Cloudflare's always-pass test key for local work. */
   turnstileSiteKey: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA',
+  /** Cloudflare Web Analytics token (public value). Empty: no analytics is loaded. */
+  cfAnalyticsToken: import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN || '',
   /** Plausible: leave empty to load no analytics at all. */
   plausibleDomain: import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN || '',
   plausibleSrc: import.meta.env.PUBLIC_PLAUSIBLE_SRC || 'https://plausible.io/js/script.js',

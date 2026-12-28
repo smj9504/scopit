@@ -1,0 +1,85 @@
+---
+/** A 3D scene with numbered pins, the text for each pin, and the line that says it is not a photo. */
+import { href } from '../../site';
+import { SCENES, SCENE_CREDIT, SCENE_H, SCENE_W, spotAt, type SceneName } from './scenes';
+
+interface Props {
+  scene: SceneName;
+  labels?: { at: string; title: string; detail: string }[];
+  /** True for the first picture on a page: load it right away. */
+  eager?: boolean;
+  /** CSS sizes attribute. */
+  sizes?: string;
+}
+
+const { scene, labels = [], eager = false, sizes = '(min-width: 760px) 700px, 94vw' } = Astro.props;
+const src = (suffix: string) => href(`/scenes/${scene}${suffix}.jpg`);
+---
+
+<div class="scene">
+  <img
+    src={src('-800')}
+    srcset={`${src('-800')} 800w, ${src('')} 1600w`}
+    sizes={sizes}
+    width={SCENE_W}
+    height={SCENE_H}
+    alt={SCENES[scene].alt}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+    decoding="async"
+  />
+  {
+    labels.map((l, i) => {
+      const { x, y } = spotAt(scene, l.at);
+      return (
+        <span class="pin scene__pin" aria-hidden="true" style={`left: ${x}%; top: ${y}%`}>
+          {i + 1}
+        </span>
+      );
+    })
+  }
+</div>
+<p class="scene__credit">{SCENE_CREDIT}</p>
+{
+  labels.length > 0 && (
+    <ol class="key">
+      {labels.map((l, i) => (
+        <li>
+          <span class="pin" aria-hidden="true">
+            {i + 1}
+          </span>
+          <span>
+            <strong>{l.title}</strong> {l.detail}
+          </span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+<style>
+  .scene {
+    position: relative;
+    container-type: inline-size;
+  }
+  .scene img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+    background: var(--edge);
+  }
+  .scene .scene__pin.pin {
+    position: absolute;
+    width: clamp(1.25rem, 4cqw, 1.75rem);
+    height: clamp(1.25rem, 4cqw, 1.75rem);
+    font-size: clamp(0.75rem, 2cqw, 0.9375rem);
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 0 2px #fff, 0 2px 8px rgb(0 0 0 / 0.35);
+  }
+  .scene__credit {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+</style>

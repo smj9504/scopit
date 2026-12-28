@@ -2,7 +2,7 @@
 import { href } from '../../site';
 
 interface Props {
-  audience: 'homeowners' | 'adjusters';
+  audience: 'homeowners' | 'contractors' | 'adjusters';
 }
 const { audience } = Astro.props;
 ---
@@ -15,6 +15,13 @@ const { audience } = Astro.props;
         This guide is general information, not legal or insurance advice. Scopit is not an insurer, insurance agent,
         adjuster, or law firm. Policies, deadlines, and state rules differ. For your own situation, read your policy and
         ask your insurer, a licensed public adjuster, or a lawyer. <a href={href('/disclaimer/')}>Full disclaimer</a>.
+      </p>
+    ) : audience === 'contractors' ? (
+      <p>
+        This guide is general information from the restoration side, not legal, safety, or insurance advice. Rules on
+        licensing, contracts, lead, and asbestos differ by state and change. Check them with the agency that sets them, and
+        leave questions about what a policy covers to the homeowner and the insurer.{' '}
+        <a href={href('/disclaimer/')}>Full disclaimer</a>.
       </p>
     ) : (
       <p>

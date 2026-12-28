@@ -50,7 +50,7 @@ function pages(dir = DIST, out = []) {
   for (const [width, height] of [[360, 780], [1280, 900]]) {
     const ctx = await browser.newContext({ viewport: { width, height } });
     // Third-party scripts (Turnstile, analytics) are not part of this check.
-    await ctx.route(/challenges\.cloudflare\.com|plausible\.io/, (r) => r.abort());
+    await ctx.route(/challenges\.cloudflare\.com|cloudflareinsights\.com|plausible\.io/, (r) => r.abort());
     const page = await ctx.newPage();
     for (const p of pages()) {
       await page.goto(base + p, { waitUntil: 'load' });

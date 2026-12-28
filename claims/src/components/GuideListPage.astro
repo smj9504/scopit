@@ -4,7 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHead from './PageHead.astro';
 import RowList from './RowList.astro';
 import Pagination from './Pagination.astro';
-import { GUIDES_PER_PAGE, getGuides, guideLink, guideListPath, guidePageCount, guidePath } from '../content-helpers';
+import { GUIDES_PER_PAGE, getGuides, guideLink, guideListPath, guidePageCount, guideRow } from '../content-helpers';
 import { breadcrumbLd } from '../seo/jsonld';
 import { href } from '../site';
 
@@ -16,12 +16,7 @@ const { page } = Astro.props;
 const guides = await getGuides();
 const last = guidePageCount(guides.length);
 const first = (page - 1) * GUIDES_PER_PAGE;
-const items = guides.slice(first, first + GUIDES_PER_PAGE).map((g) => ({
-  title: g.data.title,
-  description: g.data.description,
-  path: guidePath(g),
-  lastReviewed: g.data.lastReviewed,
-}));
+const items = guides.slice(first, first + GUIDES_PER_PAGE).map((g) => guideRow(g));
 const path = guideListPath(page);
 const crumbs = [
   { name: 'Home', path: '/' },
@@ -34,17 +29,17 @@ const title =
     : 'Home insurance claim guides for Virginia, Maryland, and DC';
 const description =
   page > 1
-    ? `Page ${page} of ${last} of the plain-language guides to home insurance claims for homeowners in Virginia, Maryland, and DC.`
-    : 'Plain-language guides to home insurance claims: what to do before repairs, premiums, claims after repairs, and public adjusters. VA, MD, and DC.';
+    ? `Page ${page} of ${last} of the plain-language guides to home insurance claims for homeowners and contractors in Virginia, Maryland, and DC.`
+    : 'Plain-language guides to home insurance claims for homeowners and restoration contractors: payments, estimates, records, and repairs. VA, MD, and DC.';
 const checklist = await guideLink('before-you-repair-water-damage-checklist');
 ---
 
 <BaseLayout title={title} description={description} path={path} section="homeowners" jsonLd={[breadcrumbLd(crumbs)]}>
   <PageHead
     crumbs={crumbs}
-    label={page > 1 ? `Guides for homeowners · Page ${page} of ${last}` : 'Guides for homeowners'}
+    label={page > 1 ? `Guides for homeowners and contractors · Page ${page} of ${last}` : 'Guides for homeowners and contractors'}
     title="Claim guides, in <mark>plain language</mark>"
-    lede="Short guides for homeowners in Virginia, Maryland, and DC. Each one lists its sources and the date it was last reviewed."
+    lede="For homeowners with a claim, and for the contractors who do the work, in Virginia, Maryland, and DC. Each guide lists its sources and the date it was last reviewed."
   />
   <div class="container section">
     <RowList items={items} label={page > 1 ? `Guides, page ${page}` : 'Guides'} start={first + 1} />

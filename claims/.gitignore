@@ -10,3 +10,7 @@ dist/
 test-results/
 playwright-report/
 lighthouse/
+
+# 3D scene renders before export (tools/scenes)
+tools/scenes/out/
+__pycache__/

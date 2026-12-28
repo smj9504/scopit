@@ -1,93 +1,17 @@
 ---
 /**
- * A leaking kitchen with a camera frame around each photo to take. The numbers
- * follow "Photograph everything before it is moved" in
- * before-you-repair-water-damage-checklist.md. The kitchen itself is in
- * photo-map-scene.ts, shared with the home page and the share images.
+ * A leaking kitchen with a number on each photo to take. The numbers follow
+ * "Photograph everything before it is moved" in
+ * before-you-repair-water-damage-checklist.md. The home page shows the same
+ * kitchen without the numbers.
  */
 import Figure from './Figure.astro';
-import { FIGURE_TEXT, PHOTO_SHOTS as shots } from './data';
-import { PHOTO_MAP_ALT, PHOTO_MAP_H as H, PHOTO_MAP_SCENE, PHOTO_MAP_W as W } from './photo-map-scene';
+import ScenePicture from '../visuals/ScenePicture.astro';
+import { FIGURE_TEXT, PHOTO_SCENE, PHOTO_SHOTS } from './data';
 
 const { title, note } = FIGURE_TEXT['photo-map'];
 ---
 
 <Figure title={title} note={note}>
-  <div class="map">
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={PHOTO_MAP_ALT} set:html={PHOTO_MAP_SCENE}></svg>
-    {
-      shots.map((s, i) => (
-        <span
-          class="pin map__pin"
-          aria-hidden="true"
-          style={`left: ${((s.x / W) * 100).toFixed(2)}%; top: ${((s.y / H) * 100).toFixed(2)}%`}
-        >
-          {i + 1}
-        </span>
-      ))
-    }
-  </div>
-  <ol class="key">
-    {
-      shots.map((s, i) => (
-        <li>
-          <span class="pin" aria-hidden="true">
-            {i + 1}
-          </span>
-          <span>
-            <strong>{s.title}</strong> {s.detail}
-          </span>
-        </li>
-      ))
-    }
-  </ol>
+  <ScenePicture scene={PHOTO_SCENE} labels={PHOTO_SHOTS} eager />
 </Figure>
-
-<style>
-  .map {
-    position: relative;
-    container-type: inline-size;
-  }
-  .map svg {
-    width: 100%;
-    border-radius: var(--radius);
-  }
-  .pin {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 1.625rem;
-    height: 1.625rem;
-    border-radius: 50%;
-    background: var(--ink);
-    color: #fff;
-    font-size: 0.875rem;
-    font-weight: 500;
-    line-height: 1;
-  }
-  .map__pin {
-    position: absolute;
-    width: clamp(1.25rem, 4cqw, 1.625rem);
-    height: clamp(1.25rem, 4cqw, 1.625rem);
-    font-size: clamp(0.75rem, 2cqw, 0.875rem);
-    transform: translate(-50%, -50%);
-    box-shadow: 0 0 0 2px #fff;
-  }
-  .key {
-    display: grid;
-    gap: 0.5rem;
-    margin: var(--space-2) 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  .key li {
-    display: flex;
-    gap: 0.75rem;
-    color: var(--ink-soft);
-    text-wrap: pretty;
-  }
-  .key strong {
-    color: var(--ink);
-    font-weight: 500;
-  }
-</style>

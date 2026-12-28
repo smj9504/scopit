@@ -927,6 +927,44 @@ def test_a_redacted_copy_leaves_the_original_and_its_marks_alone():
     assert service.storage.read("thumbnail.png") == b"page 1 as it was"
 
 
+def with_damaged_content(pdf):
+    """The PDF with a content stream on page 1 that doesn't decode."""
+    writer = PdfWriter(clone_from=PdfReader(BytesIO(pdf)))
+    writer.pages[0][NameObject("/Contents")] = writer._add_object(damaged_stream())
+    out = BytesIO()
+    writer.write(out)
+    return out.getvalue()
+
+
+@pytest.mark.parametrize("damage", [with_damaged_form, with_damaged_content])
+@pytest.mark.parametrize("keep_original", [True, False])
+def test_redacting_a_damaged_page_says_why_it_cant_and_changes_nothing(damage, keep_original):
+    from fastapi import HTTPException
+
+    pdf = damage(make_pdf(numbered, pages=2))
+    marks = [
+        {"id": f"m{page}", "type": "redact", "page": page, "x": 100, "y": 95,
+         "width": 120, "height": 30, "rotation": 0, "content": "", "style": {}}
+        for page in (1, 2)
+    ]
+    doc, service = _redactable(pdf, marks)
+    files = dict(service.storage.files)
+
+    with pytest.raises(HTTPException) as failed:
+        if keep_original:
+            service.redacted_copy(doc.company_id, doc.id, uuid4())
+        else:
+            service.apply_redactions(doc.company_id, doc.id)
+
+    assert failed.value.status_code == 400
+    assert failed.value.detail.startswith("Page 1 of this PDF is damaged")
+    assert service.storage.files == files
+    assert [a["id"] for a in doc.annotations] == ["m1", "m2"]
+    # The other page can still be redacted
+    service.apply_redactions(doc.company_id, doc.id, ["m2"])
+    assert [a["id"] for a in doc.annotations] == ["m1"]
+
+
 def test_a_redacted_copy_keeps_the_thumbnail_when_page_one_is_untouched():
     mark = {"id": "m2", "type": "redact", "page": 2, "x": 100, "y": 95,
             "width": 120, "height": 30, "rotation": 0, "content": "", "style": {}}

@@ -1,0 +1,434 @@
+---
+/** Draws one entry of `visuals:` from a guide's or note's front matter. See schema.ts. */
+import Figure from '../figures/Figure.astro';
+import ScenePicture from './ScenePicture.astro';
+import { ICONS } from './icons';
+import { BAR_COLORS, amount, type VisualData } from './schema';
+
+interface Props {
+  visual: VisualData;
+  /** True for the picture at the top of the page. */
+  first?: boolean;
+}
+
+const { visual: v, first = false } = Astro.props;
+const barMax = v.type === 'bars' ? Math.max(...v.rows.map((r) => r.values.reduce((a, b) => a + b, 0))) : 1;
+---
+
+<Figure title={v.title} note={v.note}>
+  {v.type === 'scene' && <ScenePicture scene={v.scene} labels={v.labels} eager={first} />}
+
+  {
+    v.type === 'steps' && (
+      <ol class="steps sheet">
+        {v.steps.map((s) => (
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={ICONS[s.icon]} />
+            </svg>
+            <strong>{s.title}</strong>
+            <span>{s.detail}</span>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+
+  {
+    v.type === 'compare' && (
+      <div class:list={['compare', v.columns.length === 3 && 'compare--three']}>
+        {v.columns.map((c) => (
+          <div class="sheet">
+            <p class="compare__title">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={ICONS[c.icon]} />
+              </svg>
+              {c.title}
+            </p>
+            <ul class={`marks marks--${c.mark}`}>
+              {c.items.map((i) => (
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={c.mark === 'yes' ? 'M5 12.5l4.5 4.5L19 7' : c.mark === 'no' ? 'M7 7l10 10M17 7 7 17' : 'M12 12v.01'} />
+                  </svg>
+                  <span>{i}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  {
+    v.type === 'bars' && (
+      <div class="sheet bars">
+        {v.parts.length > 1 && (
+          <ul class="legend">
+            {v.parts.map((p, i) => (
+              <li>
+                <span class="swatch" style={`background: ${BAR_COLORS[i]}`} aria-hidden="true" />
+                {p}
+              </li>
+            ))}
+          </ul>
+        )}
+        {v.rows.map((r) => (
+          <div>
+            <p class="bars__name">
+              <span>{r.name}</span>
+              <strong>{amount(r.values.reduce((a, b) => a + b, 0), v.unit)}</strong>
+            </p>
+            <div class="bar" aria-hidden="true">
+              {r.values.map((n, i) => n > 0 && <span style={`width: ${((n / barMax) * 100).toFixed(2)}%; background: ${BAR_COLORS[i]}`} />)}
+            </div>
+            {v.parts.length > 1 && (
+              <p class="bars__values">
+                {r.values.map((n, i) => (n > 0 ? `${v.parts[i]}: ${amount(n, v.unit)}` : null)).filter(Boolean).join(' · ')}
+              </p>
+            )}
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  {
+    v.type === 'document' && (
+      <>
+        <div class="doc">
+          <p class="doc__head">
+            <strong>{v.heading}</strong>
+            <span>Sample</span>
+          </p>
+          {v.fields.length > 0 && (
+            <dl class="doc__fields">
+              {v.fields.map((f) => (
+                <div>
+                  <dt>{f.label}</dt>
+                  <dd>
+                    {f.value}
+                    {f.mark && <span class="pin doc__pin" aria-label={`Note ${f.mark}`}>{f.mark}</span>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {v.table && (
+            <div class="doc__scroll" role="region" aria-label={`${v.heading}, sample table`} tabindex="0">
+              <table>
+                <thead>
+                  <tr>
+                    {v.table.columns.map((c) => (
+                      <th scope="col">
+                        {c.label}
+                        {c.mark && <span class="pin doc__pin" aria-label={`Note ${c.mark}`}>{c.mark}</span>}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {v.table.rows.map((r) => (
+                    <tr>
+                      {r.map((cell) => (
+                        <td>{cell}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+        {v.notes.length > 0 && (
+          <ol class="key">
+            {v.notes.map((n, i) => (
+              <li>
+                <span class="pin" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <span>
+                  <strong>{n.title}</strong> {n.detail}
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </>
+    )
+  }
+</Figure>
+
+<style>
+  .sheet {
+    padding: var(--space-3);
+    border-radius: var(--radius);
+    background: var(--raised);
+  }
+  svg {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Steps joined by a line */
+  .steps {
+    margin: 0;
+    list-style: none;
+  }
+  .steps li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    column-gap: 1rem;
+    margin: 0;
+    padding-bottom: var(--space-3);
+  }
+  .steps li:last-child {
+    padding-bottom: 0;
+  }
+  .steps li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 2.75rem;
+    bottom: 0;
+    left: calc(1.375rem - 1px);
+    width: 2px;
+    background: var(--edge);
+  }
+  .steps svg {
+    grid-row: 1 / span 2;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.625rem;
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  .steps strong {
+    font-weight: 500;
+  }
+  .steps span {
+    grid-column: 2;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  /* Lists side by side */
+  .compare {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .compare__title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 0.75rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .compare__title svg {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .marks {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--ink-soft);
+  }
+  .marks li {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    gap: 0.5rem;
+    margin: 0;
+  }
+  .marks svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.15rem;
+    stroke-width: 2;
+  }
+  .marks--dot svg {
+    stroke-width: 5;
+    stroke: var(--muted);
+  }
+  .marks--yes svg {
+    stroke: #1d6b3f;
+  }
+  .marks--no svg {
+    stroke: #a8321f;
+  }
+  @media (min-width: 640px) {
+    .compare {
+      grid-template-columns: 1fr 1fr;
+    }
+    .compare .sheet {
+      padding: 1.25rem;
+    }
+  }
+  @media (min-width: 760px) {
+    .compare--three {
+      grid-template-columns: repeat(3, 1fr);
+      font-size: 0.9375rem;
+    }
+    .compare--three .sheet {
+      padding: 1rem;
+    }
+  }
+
+  /* Bars on one scale */
+  .bars {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+  }
+  .swatch {
+    flex: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 3px;
+  }
+  .bars__name {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
+    margin: 0 0 0.5rem;
+  }
+  .bars__name strong {
+    font-weight: 500;
+  }
+  .bars__values {
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .bar {
+    display: flex;
+    gap: 2px;
+    height: 24px;
+  }
+  .bar span:last-child {
+    border-radius: 0 4px 4px 0;
+  }
+
+  /* A sample form on white paper */
+  .doc {
+    padding: var(--space-3);
+    border-radius: 4px;
+    background: var(--raised);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 10px 28px rgb(60 45 25 / 0.1);
+  }
+  .doc__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0 0 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--ink);
+  }
+  .doc__head strong {
+    font-weight: 600;
+  }
+  .doc__head span {
+    color: #a8321f;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .doc__fields {
+    margin: 0;
+  }
+  .doc__fields div {
+    display: grid;
+    gap: 0 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .doc__fields div:last-child {
+    border-bottom: 0;
+  }
+  .doc__fields dt {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-weight: 400;
+  }
+  .doc__fields dd {
+    margin: 0;
+  }
+  @media (min-width: 560px) {
+    .doc__fields div {
+      grid-template-columns: 10rem minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+  .doc__scroll {
+    overflow-x: auto;
+  }
+  .doc table {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  .doc th,
+  .doc td {
+    padding: 0.5rem 0.75rem 0.5rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: none;
+    text-align: left;
+    vertical-align: top;
+  }
+  .doc td {
+    min-width: 6rem;
+  }
+  .doc th {
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .doc .doc__pin.pin {
+    display: inline-grid;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-left: 0.4rem;
+    font-size: 0.75rem;
+    vertical-align: 0.1em;
+  }
+  @media (max-width: 480px) {
+    .sheet,
+    .doc {
+      padding: var(--space-2);
+    }
+  }
+  @media (forced-colors: active) {
+    .swatch,
+    .bar span {
+      forced-color-adjust: none;
+    }
+  }
+</style>

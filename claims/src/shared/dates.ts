@@ -14,6 +14,14 @@ export function isIsoDate(value: string): boolean {
 }
 
 /** Today's date in the site's time zone, as YYYY-MM-DD. */
+/**
+ * On the site: published, and its date has come. A future date is a scheduled
+ * post, which the daily rebuild puts online.
+ */
+export function isLive(data: { status: string; date: Date }, today = todayIso()): boolean {
+  return data.status === 'published' && toIsoDate(data.date) <= today;
+}
+
 export function todayIso(now: Date = new Date()): string {
   // en-CA formats as YYYY-MM-DD.
   return new Intl.DateTimeFormat('en-CA', {

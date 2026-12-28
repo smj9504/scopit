@@ -14,7 +14,7 @@ export const GET: APIRoute = async () => {
       '',
       `In short: ${g.data.summary}`,
       '',
-      (g.body ?? '').replace(/<!--[\s\S]*?-->/g, '').replace(/^## /gm, '### ').trim(),
+      (g.body ?? '').replace(/<!--[\s\S]*?-->/g, '').replace(/^\[\[visual:[^\]]*\]\]\n*/gm, '').replace(/^## /gm, '### ').trim(),
       '',
       'Sources:',
       ...g.data.sources.map((s) => `- ${s.title} (${s.publisher}): ${s.url}`),

@@ -9,6 +9,7 @@
  *   - every internal link and asset resolves to a built file
  *   - every <img> has an alt attribute; every og:image exists
  *   - no lorem ipsum; no words glued to links by lost whitespace
+ *   - no [[visual:id]] marker is left in a page or in llms-full.txt
  *   - homeowner pages never link to adjuster notes in the body, and vice versa
  */
 import { readdir, readFile, stat } from 'node:fs/promises';
@@ -105,6 +106,12 @@ for (const file of htmlFiles) {
 
 for (const required of ['sitemap.xml', 'robots.txt', '_headers', '404.html', 'favicon.svg']) {
   if (!(await exists(join(DIST, required)))) failures.push(`missing dist/${required}`);
+}
+
+for (const file of await walk(DIST)) {
+  if (/\.(html|txt)$/.test(file) && (await readFile(file, 'utf8')).includes('[[visual:')) {
+    fail(relative(DIST, file), 'a [[visual:id]] marker is showing in the text');
+  }
 }
 
 if (failures.length) {

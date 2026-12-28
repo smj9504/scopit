@@ -866,9 +866,12 @@ samp {
   border-radius: 0 var(--radius) var(--radius) 0;
   background: var(--paper);
 }
-.prose table {
-  display: block;
+/* MarkdownBody wraps each table in this. */
+.table-scroll {
   overflow-x: auto;
+  margin-block: var(--space-3);
+}
+.prose table {
   border-collapse: collapse;
   width: 100%;
   font-size: 1rem;
