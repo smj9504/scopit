@@ -8,7 +8,7 @@ cardSummary: What to document when bathroom tile can't be matched, and how to wr
 breadcrumbName: Matching tile
 topic: bathrooms
 published: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-28
 cta: See the Bathroom Estimator -> /bathroom-estimate
 cta2: Itemized bathroom estimates -> /guides/itemized-bathroom-estimate-insurance-claim
 ctaHeading: Draw the tile, price each surface
@@ -20,6 +20,8 @@ ctaBody: Scopit's Bathroom Estimator lets you mark tile zones on a floor plan an
 A leak damages part of a tiled surface. You can pull out the wet tile. The hard part is what goes back. The tile may be discontinued, the color may have faded, or the pattern may run into areas that weren't hurt. A patch looks like a patch.
 
 Contractors get asked the same thing again and again: how far does the tile work go? That is a coverage question. The insurer decides it under the policy. What you control is the record: what is there, what is damaged and why a partial repair does or doesn't work.
+
+![A tub alcove with a patch of new, brighter tile around the shower valve on the end wall and the original tile everywhere else.](/images/guides/tile-patch-mismatch.jpg "The valve wall was opened to fix a leak and patched with the closest tile available. Take a photo like this with a loose sample tile before you order, not after you set it.")
 
 ## What to record before demo
 
@@ -49,6 +51,30 @@ These are the reasons contractors usually give. Check each against the room.
 
 Write down which of these apply. If a natural break stops the repair, say where. Then show your lines.
 
+## Prove the search
+
+"Can't be matched" is easy to say and easy to doubt. An hour of work makes it solid:
+
+1. **Get one whole tile out**, or the biggest piece you can. Measure the face, the thickness and the grout joint. Look for a name or a number on the back.
+2. **Ask the homeowner about leftovers.** Check the garage, the attic and under the sink. One old box can end the discussion.
+3. **Take the piece to two or three tile shops.** Write down the shop, the date and the answer.
+4. **Hold the closest tile against the wall** and photograph it straight on, in the room's own light. Clean the old tile first, so you're comparing color and not soap film.
+5. **Write two lines.** "Original is a 4¼ × 4¼ glossy bone ceramic, no mark on the back. Three shops asked on December 3 and 4. Closest sample is whiter and ⅟₁₆ inch larger. Photos 8 to 11."
+
+If the shops do find a match, you've saved yourself an argument and the homeowner a bigger job.
+
+## Price the stopping points
+
+Don't give the reviewer one number for "all the tile." Tile work stops at natural breaks, so price each one as a step. Here is a made-up 5-foot tub alcove with tile 6 feet high and a wet valve wall:
+
+| Stop at | Wall tile | What it needs to be true |
+| --- | --- | --- |
+| The inside corner of the valve wall | 15 SF | A matching tile, or an owner who accepts the difference |
+| All three alcove walls | 60 SF | No match, and the three walls are seen as one surface |
+| The alcove and the bathroom floor | 60 SF and the floor area | The same tile runs from the wall onto the floor |
+
+Show the first row as the repair. Show the extra 45 square feet in the second row as its own group, with your search notes. The insurer can then approve the repair and decide on the rest without stopping the job. Cabinets raise the same question; see [when insurance pays only for the lower cabinets](/guides/matching-upper-cabinets-insurance-claim).
+
 ## Measure and write each surface
 
 Don't write "tile" as one line. Write each tiled surface separately.
@@ -65,6 +91,10 @@ Don't write "tile" as one line. Write each tiled surface separately.
 | Waste allowance | Part of quantity | Pattern and tile size |
 
 Count each surface once. A layout with many cuts needs more waste than a straight grid. A small tile or a diagonal set takes more labor than a large tile in a straight pattern. Say which you assumed.
+
+![Four tile panels side by side: straight lay, offset, diagonal and herringbone, with the usual waste for each.](/images/guides/tile-pattern-waste.jpg "Common waste allowances by pattern. The blue pieces have to be cut. Small rooms, big tiles and many corners push you toward the higher end.")
+
+On 60 square feet, that is 66 square feet of tile in a straight lay, 69 on the diagonal and about 71 in herringbone at 18 percent. Then round up to full boxes, and leave the homeowner the extra tiles. The next leak will need them.
 
 ## When part of the tile stays
 

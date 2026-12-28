@@ -8,7 +8,7 @@ cardSummary: Sketching the kitchen, tear-out and detach-and-reset lines, matchin
 breadcrumbName: Kitchen cabinet claim estimate
 topic: cabinets
 published: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-28
 cta: See the Cabinet Estimator -> /kitchen-cabinet-estimate
 ctaHeading: Price a kitchen from a sketch
 ctaBody: Draw the kitchen, and Scopit prices the cabinets with the work around them, with the restoration and the upgrade options side by side.
@@ -17,6 +17,8 @@ ctaBody: Draw the kitchen, and Scopit prices the cabinets with the work around t
 ## Why a cabinet claim is more than cabinets
 
 When water gets under base cabinets, the cabinet boxes and toe kicks swell. Replacing them means the countertop comes off, the sink and faucet are disconnected, and the dishwasher and range come out. If the old cabinets can’t be matched, the wall cabinets may be part of the question too. An estimate that says only “replace base cabinets” leaves most of the job out.
+
+![A kitchen with stains and swelling at the sink base and toe kick, and labels showing which parts are wet, which come off for access and which are dry.](/images/guides/kitchen-water-damage.jpg "Sort the kitchen into three groups before you price it: wet, in the way, and dry.")
 
 ## Sketch and measure the kitchen
 
@@ -30,6 +32,31 @@ When water gets under base cabinets, the cabinet boxes and toe kicks swell. Repl
 A sketch makes the quantities checkable: the reviewer can count the same cabinets you priced.
 
 ![A kitchen floor plan drawn in Scopit’s Cabinet Estimator: an L-shaped run of base and wall cabinets with their size codes, an island with a cooktop, and the dishwasher, oven, refrigerator and cooktop marked D&R for detach and reset.](/images/guides/kitchen-cabinet-sketch.png "A real kitchen sketched in Scopit’s Cabinet Estimator. Each cabinet carries its size code, wall cabinets are dashed over the bases, and the appliances that come out and go back are marked D&R.")
+
+## Find where the damage stops
+
+The run rarely fails all at once. Water follows the toe kick, so check each box and write down the result.
+
+1. **Pull the toe kick**, or a piece of it. This is where the water sat, and it’s the photo most people miss.
+2. **Read both side panels of every base**, an inch off the floor and again at mid-height. Write the numbers on a copy of the sketch.
+3. **Measure the panel thickness** at the floor and near the top. A ¾-inch side that is ⅞ inch at the floor has swollen for good.
+4. **Look for a natural break.** A range, a refrigerator or a corner often ends the wet run, and the countertop usually ends there too.
+
+### Example: a sink wall
+
+A made-up wall, left to right: an 18-inch drawer base, a 24-inch dishwasher, a 36-inch sink base, an 18-inch base, then the range. Past the range, the readings are dry.
+
+| Line | Quantity | Why |
+| --- | --- | --- |
+| Remove and replace base cabinets | 3 EA, 6 LF | 18 + 36 + 18 = 72 inches. The dishwasher isn’t a cabinet |
+| Toe kick | 8 LF | It runs across the dishwasher opening too, on this job |
+| Countertop, detach and reset or replace | 8 LF | It covers the dishwasher and stops at the range |
+| Dishwasher, detach and reset | 1 EA | Under the top that comes off |
+| Range, detach and reset | 1 EA | To free the end of the run |
+| Sink, faucet and disposal, disconnect and reconnect | 1 EA each | In the wet sink base |
+| Backsplash | 8 LF | Only if it comes off with the top |
+
+Three different lengths show up on one wall: 6 feet of cabinets, 8 feet of toe kick and 8 feet of top. If all three lines say 8, someone will ask why.
 
 ## The line items, in order
 
@@ -46,11 +73,11 @@ A sketch makes the quantities checkable: the reviewer can count the same cabinet
 
 ## Matching: when undamaged cabinets are part of the claim
 
-If the damaged cabinets can be replaced with an exact match, only they are replaced. If they can’t, because the line is discontinued or the finish has aged so a new door stands out, the question becomes how much of the kitchen has to be replaced for it to match. That depends on the policy and the state’s rules, so the estimate’s job is to supply the facts: the manufacturer and door style, photos, and what you found when you looked for a match. Price the extra cabinets on their own lines with that note, so the reviewer can decide on them without reopening the rest.
+If the damaged cabinets can be replaced with an exact match, only they are replaced. If they can’t, because the line is discontinued or the finish has aged so a new door stands out, the question becomes how much of the kitchen has to be replaced for it to match. That depends on the policy and the state’s rules, so the estimate’s job is to supply the facts: the manufacturer and door style, photos, and what you found when you looked for a match. Price the extra cabinets on their own lines with that note, so the reviewer can decide on them without reopening the rest. For the proof to collect and the scopes to price, see [when insurance pays only for the lower cabinets](/guides/matching-upper-cabinets-insurance-claim).
 
 ## Countertops: detach and reset, or replace
 
-Some countertops come off the cabinets and go back on without damage, and some don’t. Glued-down laminate, tiled tops and some stone tops can break or crack when removed. Say which kind you are dealing with and why you priced it as detach and reset or as replacement. If there is a real chance of breakage, note it on the estimate.
+Some countertops come off the cabinets and go back on without damage, and some don’t. Glued-down laminate, tiled tops and some stone tops can break or crack when removed. Say which kind you are dealing with and why you priced it as detach and reset or as replacement. If there is a real chance of breakage, note it on the estimate. See [countertop detach and reset or replace](/guides/countertop-detach-and-reset-or-replace) for the weights and the wording.
 
 ## Restoration first, upgrades second
 
@@ -60,6 +87,7 @@ Price the like-kind restoration first: the same cabinet quality, layout and top.
 
 - Forgetting an appliance, or lumping them into one unnamed line.
 - Leaving out fillers, end panels and toe kicks.
+- Using one length for the cabinets, the toe kick and the top.
 - No countertop line when the base cabinets come out.
 - Replacing wall cabinets without documenting why.
 - Mixing upgrade cabinets into the restoration price.

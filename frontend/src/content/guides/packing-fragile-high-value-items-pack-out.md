@@ -8,7 +8,7 @@ cardSummary: How to document, pack and price art, instruments and electronics as
 breadcrumbName: Fragile and high-value items
 topic: packing
 published: 2026-12-14
-updated: 2026-12-14
+updated: 2026-12-28
 cta: Try the live demo -> /demo/packing
 cta2: Pack-out and pack-back estimates -> /pack-out-estimate
 ctaHeading: Flag fragile items and price them on their own lines
@@ -58,6 +58,8 @@ If a specialist handles it, write who and when. Don't list the item on your pack
 
 Follow your own procedures and the manufacturer's advice. In general:
 
+![A packing table with a bust, a vase and paper-wrapped pieces, next to a dish pack and a wood crate that holds a framed painting.](/images/guides/packing-fragile-items.jpg "Four kinds of packing, four different costs. That's why one line for \"fragile items\" never adds up.")
+
 - **Art:** Use clean wrap that won't stick to the surface, corner protection and a rigid carton or crate sized to the piece. Carry it upright. Don't stack other items on it.
 - **Instruments:** Use the instrument's case if it has one. Loosen strings or tension only if you are trained to. Keep it away from heat and damp while in transit and in storage.
 - **Electronics:** Photograph the cable layout before unplugging. Bag and label cords with the device. Pack screens upright and padded. Don't let a device that got wet be switched on later.
@@ -82,6 +84,21 @@ Show the extra work on its own lines instead of burying it in a general rate.
 | Specialty handling | Each | Pianos, pool tables and other large pieces |
 | Climate-controlled storage | Month | The space these items need |
 | Inspection at pack-back | Hour | The number of items to open and check with the owner |
+
+### Example: a dining room with a china cabinet
+
+A made-up room, with example times. Replace them with yours.
+
+| Item | How it's packed | Materials | Labor |
+| --- | --- | --- | --- |
+| 64 pieces of china and glass | Each wrapped in paper, double-wall dish packs | 3 dish packs, 2 bundles of paper | 3 hours |
+| Framed painting, 30 × 40 in. | Glassine, foam corners, mirror box | 1 mirror box | 0.5 hours |
+| Marble bust, about 40 lb | Built crate, foam cut to fit | 1 crate | 2 hours |
+| China cabinet with glass doors | Doors off and wrapped, body padded | 4 pads, 1 flat box | 1.5 hours |
+
+That's 7 hours for one room. At an ordinary four boxes an hour, someone looking at the finished stack would guess about one and a half. The table is how you show the difference.
+
+If you can't explain why an item needs a crate in one sentence, it probably doesn't. "Marble, 40 pounds, narrow neck, can't be laid down" is enough.
 
 Count each piece of work once. Pack-back has its own lines, as in the [pack-back checklist](/guides/pack-back-checklist).
 

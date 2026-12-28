@@ -156,7 +156,9 @@ function renderGuide(file, src, publicDir) {
           dims = ` width="${size.width}" height="${size.height}"`;
         }
         const img = `<img src="${escapeAttr(href)}" alt="${escapeAttr(text)}"${dims} loading="lazy" decoding="async">`;
-        return title ? `<figure>${img}<figcaption>${title}</figcaption></figure>` : img;
+        // Tapping a figure opens the full-size file, so labels can be zoomed on a phone.
+        const zoom = href.startsWith('/') ? `<a href="${escapeAttr(href)}" target="_blank" aria-label="Open full-size picture: ${escapeAttr(text)}">${img}</a>` : img;
+        return title ? `<figure>${zoom}<figcaption>${title}</figcaption></figure>` : img;
       },
       link({ href, title, tokens }) {
         const inner = this.parser.parseInline(tokens);

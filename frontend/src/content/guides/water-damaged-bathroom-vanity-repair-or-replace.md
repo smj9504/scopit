@@ -8,7 +8,7 @@ cardSummary: How to check each part, choose repair, reset or replace, and write 
 breadcrumbName: Vanity repair or replace
 topic: bathrooms
 published: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-28
 cta: See the Bathroom Estimator -> /bathroom-estimate
 cta2: Read the bathroom estimate guide -> /guides/itemized-bathroom-estimate-insurance-claim
 ctaHeading: Price the vanity with the rest of the bathroom
@@ -25,6 +25,8 @@ Make sure the leak has been stopped. Then check with whoever is handling the dry
 
 “Vanity damaged” doesn’t tell a reviewer what is wrong. Check and photograph each part:
 
+![A bathroom vanity with a swollen, stained cabinet floor and toe kick, and labels on the parts that can often be reset, such as the top and the faucet.](/images/guides/vanity-water-damage.jpg "One leak, several answers. The box is damaged, the top and faucet may not be, and the wall behind needs a reading before anyone decides.")
+
 - **Cabinet box:** the sides, floor, back and joints. Look for swelling, soft spots, crumbling edges and panels pulling apart.
 - **Toe kick and base:** water often sits here out of sight. Check behind the toe kick where you can do it safely.
 - **Doors and drawers:** look for swollen edges, peeling finish, and doors or drawers that no longer line up.
@@ -33,6 +35,11 @@ Make sure the leak has been stopped. Then check with whoever is handling the dry
 - **Wall and floor:** check behind and under the vanity. They are separate parts of the job, even when the same leak damaged them.
 
 Take moisture readings where your meter and the material allow, and record where each one was taken. A reading can show that a part is still wet, but not whether it can be saved. Look at its condition after drying as well.
+
+### Two quick tests
+
+- **Measure the swelling.** Put a tape or a caliper on the side panel near the top, then near the floor. A ¾-inch panel that measures ⅞ at the bottom has swollen, and you have a number to photograph instead of the word “damaged.”
+- **Try the screws.** Pull gently on a hinge or a drawer slide near the bottom. If the screws turn without biting, the board has lost its hold, and new hinges won’t fix it.
 
 ## What the cabinet is made of matters
 
@@ -87,6 +94,22 @@ Use only the lines the job needs, and don’t include the same labor twice.
 
 A single “vanity complete” line can work if it lists what is included. If the cabinet is being replaced but the top is being reused, make that clear, so the line doesn’t look as if it includes a new top.
 
+### Example: new cabinet, same top
+
+A made-up case: a 36-inch vanity with a particleboard box. The bottom 5 inches of both sides are swollen. The cultured marble top lifted off in one piece, and the faucet works.
+
+| Line | Quantity | Note |
+| --- | --- | --- |
+| Detach and reset the top with its sink | 1 EA | No cracks before removal, photo 6 |
+| Detach and reset the faucet | 1 EA | Tested before shut-off |
+| Remove and replace the vanity cabinet, 36 in. | 1 EA | Sides measure ⅞ in. at the floor, ¾ in. at the top |
+| Supply lines | 2 EA | Old lines corroded at the nut |
+| P-trap | 1 EA | Leaking at the joint |
+| Drywall behind the vanity | 6 SF | 3 ft × 2 ft, wet at the reading |
+| Baseboard and paint | As measured | The wall the vanity covers |
+
+What if the top breaks on the way off? Say it now, in the note: “Price assumes the top comes off whole. If it cracks, a new 37 × 22 in. top is $__.” Then a cracked top is a line everyone has already seen.
+
 ## Like kind first, upgrades separately
 
 Price the restoration with a vanity like the one that was there. Compare the size, sinks, material, quality, top and finish. If that model is no longer sold, record the details and what you found when you looked for a close match.
@@ -99,6 +122,7 @@ If the homeowner wants a larger vanity, a second sink or a better top, price it 
 
 - Deciding from the doors without checking the box, back and toe kick.
 - Replacing a sound top without saying why it can’t be reused.
+- Reusing a top without saying what happens if it cracks.
 - Forgetting the plumbing disconnect and reconnect, or counting it twice.
 - Throwing out the damaged vanity before it is fully photographed and the insurer has had a chance to inspect it, unless it has to go sooner for safety.
 - Putting the homeowner’s upgrade in the restoration.

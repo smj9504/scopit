@@ -43,6 +43,10 @@ Photos help here. A shelf of books and a shelf of knickknacks look the same on a
 
 Using one box size for everything makes counts wrong in both directions. Heavy items in large boxes get over-filled. Light items in small boxes waste material.
 
+![Six kinds of packing cartons side by side, from a small book box to a wardrobe box and a mirror box, each labeled with what it's for.](/images/guides/pack-out-box-sizes.jpg "The heavier the contents, the smaller the box.")
+
+Common sizes are 1.5 cubic feet for a small box, 3 for a medium and 4.5 for a large. Suppliers vary, and most rate standard boxes for about 65 pounds, but few people should carry that. If one person can't lift it safely, it's packed wrong.
+
 | Contents | Packed in | Count by |
 | --- | --- | --- |
 | Books, files, heavy small items | Book or small box | Shelf length or number of shelves |
@@ -56,6 +60,27 @@ Using one box size for everything makes counts wrong in both directions. Heavy i
 
 Use the sizes your company actually buys. If you stock three box sizes, count in those three.
 
+### Three rules of thumb you can check
+
+- **Books:** about one small box for each 3-foot shelf of ordinary books. That's 36 inches of books, about 9 inches tall and 6 deep, or a little over 1 cubic foot.
+- **Hanging clothes:** one wardrobe box for each 2 feet of full closet rod.
+- **Kitchen:** count cabinet by cabinet, doors open. An upper with dishes might fill a dish pack. An upper with cereal might fill half a medium box.
+
+### Example: a bedroom and its closet
+
+Made-up counts from photos:
+
+| What you see | Count | Boxes |
+| --- | --- | --- |
+| Closet rod, 10 ft, full | 10 ÷ 2 | 5 wardrobe |
+| Closet shelf, folded clothes and shoes | 10 ft of shelf | 3 large |
+| Bookcase, five shelves, 3 ft each | 5 shelves | 5 small |
+| Dresser top, nightstands, lamps | | 2 medium |
+| Two framed prints | 2 | 1 picture box |
+| Mattress and box spring, queen | 2 pieces | 2 bags |
+
+That's 16 cartons and 2 bags, and each number points to something in a photo.
+
 ## Count the supplies that go with the boxes
 
 Boxes are not the only material. Each packed carton uses other supplies, and they have their own units.
@@ -68,6 +93,15 @@ Boxes are not the only material. Each packed carton uses other supplies, and the
 - **Markers and labels** for carton numbers
 
 Pay attention to the unit. A box of 100 corner protectors is one unit, but the job may use ten of them. If you write the quantity in pieces and price it per box, the line is wrong. Write the quantity in the same unit as the price, or convert it first and note the conversion.
+
+## Half-empty boxes and other things reviewers look for
+
+Adjusters do [ask about boxes that weren't full](https://www.randrmagonline.com/articles/86152-ask-annissa-by-the-hour-or-box-whats-the-best-way-to-bill-contents-cleaning). Homeowners notice too, when they open a large box and find one lamp and ten pounds of paper. So:
+
+- Fill the box, or use a smaller one. Paper is for gaps, not for volume.
+- When a box has to travel light, such as a lampshade or a glass dome, say so on the label.
+- Photograph the open box before you close it. It shows the fill and the contents at once.
+- Compare boxes used with boxes billed at the end. Return or credit the difference.
 
 ## Write the lines
 

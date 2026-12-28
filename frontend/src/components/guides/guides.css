@@ -144,7 +144,10 @@
   .gd-row h3 { font-size: 18px; }
   .gd-row__text p { font-size: 15px; }
   .guide-prose h2 { margin-top: 52px; }
-  .guide-prose figure { padding: 14px; border-radius: 14px; }
+  /* Edge to edge on a phone, so the labels in the picture stay readable */
+  .guide-prose figure { margin-inline: calc(50% - 50vw); padding: 0 0 14px; border-width: 1px 0; border-radius: 0; }
+  .guide-prose figure img { border-radius: 0; }
+  .guide-prose figcaption { padding-inline: 24px; }
   .guide-prose img { border-radius: 8px; }
   .guide-table th, .guide-table td { padding: 12px 14px; }
 }

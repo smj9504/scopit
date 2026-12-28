@@ -8,7 +8,7 @@ cardSummary: What to move, what to leave and in what order on a water damage pac
 breadcrumbName: Water damage pack-out
 topic: packing
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-28
 cta: Try the live demo -> /demo/packing
 cta2: Water damage contents estimates -> /water-damage-contents-estimate
 ctaHeading: Price a water loss room by room
@@ -20,6 +20,24 @@ ctaBody: Scopit's Packing & Moving Estimator lists a room's contents from photos
 Water damage gets worse with time. Wet drywall, wet padding and wet furniture all have a limited window. So the order you move things matters as much as what you move.
 
 A clear plan helps your crew and helps whoever reviews your estimate. It shows that each move had a reason, and the lines show what you did and when.
+
+How limited is the window? The EPA says that if wet materials are [dried within 24 to 48 hours](https://www.epa.gov/mold/brief-guide-mold-moisture-and-your-home), in most cases mold won't grow. So the first day goes to wet things, and a dry china cabinet can wait.
+
+## The first day, hour by hour
+
+![A room on the first day of a water loss, with a wet zone marked on the carpet, furniture up on blocks, an air mover, an emptied bookcase and boxed contents on the dry side.](/images/guides/water-loss-room-first-day.jpg "Mark the wet line on the floor before you move anything. It explains every decision after it.")
+
+A made-up family room, two people, 4 hours:
+
+| Time | What you do | Line it becomes |
+| --- | --- | --- |
+| First 20 minutes | Wide photos, then mark the edge of the wet carpet with tape and photograph it | Site documentation |
+| Next hour | Lift boxes, rugs and books off the wet floor. List each one | Emergency move, 2 people × 1 hour |
+| Next hour | Blocks or foil under the legs of heavy furniture that stays | Block and pad furniture, count the pieces |
+| Next hour | Empty the bookcase into boxes, move it off the wet wall | Pack and move, cartons counted |
+| Last 40 minutes | Clear paths for the drying equipment, final photos | Move for equipment |
+
+Blocks under wood legs aren't only for drying. Wet stain from a table leg can mark a carpet for good, and then the carpet is your problem.
 
 ## What to move first
 
@@ -53,6 +71,16 @@ Heavy pieces in dry rooms often don't need to leave. They can be covered or bloc
 | Wall art and mirrors | The wall is dry and not being opened | The wall is wet, cut or repaired |
 
 Your company's procedure and the job decide the rest. Write down what you left in place and why.
+
+### Move it across the hall, or across town?
+
+A full pack-out isn't always the answer. Ask three questions:
+
+1. **Is there a dry room big enough?** If the damage is one or two rooms, moving contents within the house avoids the truck and the rent.
+2. **How long will it take?** A homeowner can live around a packed dining room for two weeks. For three months, it's harder.
+3. **Will the work reach that room?** If the flooring is being replaced through the whole level, you'll move everything twice.
+
+If moving it twice costs more than one trip to storage, show both numbers and let the homeowner and the insurer see why you chose one.
 
 ## Document before you move
 

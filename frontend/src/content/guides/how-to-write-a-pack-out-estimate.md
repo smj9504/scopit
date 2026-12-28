@@ -8,7 +8,7 @@ cardSummary: Room-by-room counts, the line items from packing to pack-back, and 
 breadcrumbName: Pack-out estimate for insurance
 topic: packing
 published: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-28
 cta: Try the live demo -> /demo/packing
 cta2: Pack-out estimate software -> /pack-out-estimate
 ctaHeading: Price your next pack-out room by room
@@ -36,6 +36,8 @@ A reviewer can only check a count they can see. Before you price anything, photo
 - Large furniture that will be moved within the house or blocked up on site instead of going to storage.
 - Access: stairs, elevators, long carries and how close the truck can park. These change the labor hours.
 
+![A living room halfway through a pack-out: numbered cartons by the shelves, a blanket-wrapped piece, an open dish pack, and labels showing how each item is packed.](/images/guides/pack-out-room-in-progress.jpg "Each thing in the room is either a carton, a loose piece or something that stays. Count the first two and list the third.")
+
 ## Step by step: building the estimate
 
 ### 1. Inventory each room
@@ -51,6 +53,8 @@ Count cartons by size instead of as one total. Each kind of room needs different
 ### 3. Estimate the labor
 
 Price the crew hours to pack each room, plus the work that is easy to forget: labeling and inventorying every box, taking beds and tables apart, taking down wall-mounted TVs and mirrors, and a supervisor on larger jobs.
+
+Trade articles put a trained tech at about four to five cartons an hour, and closer to four when each one is also listed and photographed. That covers cartons only. For the full method, with a worked example and what to log each day, see [pack-out labor hours](/guides/pack-out-labor-hours-boxes-per-hour).
 
 ### 4. Price the move
 
@@ -69,6 +73,34 @@ The return trip is its own set of lines: loading out of storage, the move back, 
 Every line needs a quantity, a unit and a unit price: cartons each, labor by the hour, storage per unit per month. A single line such as “contents pack-out, lump sum” can’t be checked, so it tends to be questioned. Apply overhead and profit the way your company normally does.
 
 ![The estimate in Scopit’s Packing & Moving Estimator, split into sections: Pack-Out Labor, Pack-Back Labor and Transport Out, each line with a detail, quantity, unit, rate and amount.](/images/guides/pack-out-estimate-sections.jpg "The same sample job as an estimate: pack-out labor, pack-back labor and the move, each line with its quantity, unit and rate.")
+
+## Example: one living room, from count to lines
+
+A made-up living room on the first floor, close to the one in the picture above. You walk it and count:
+
+- Bookshelf: 4 small boxes of books, 3 medium boxes of decor
+- China and glass: 1 dish pack
+- Art and TV: 2 picture boxes, 1 TV box
+- Media cabinet and drawers: 1 medium box
+- Loose pieces: sofa, armchair, coffee table, bookshelf, lamp, rug
+
+That is **12 cartons and 6 loose pieces**. Now turn the count into lines:
+
+| Line | Quantity | How you got it |
+| --- | --- | --- |
+| Small box | 4 EA | Books |
+| Medium box | 4 EA | Decor 3, media 1 |
+| Dish pack | 1 EA | China and glass |
+| Picture box | 2 EA | Two framed pieces |
+| TV box | 1 EA | One wall-mounted TV |
+| Furniture pads | 12 EA | About two for each loose piece |
+| Pack, label and list | 3 hours | 12 cartons at 4 an hour |
+| Wrap and tag loose pieces | 1.5 hours | 6 pieces at 15 minutes |
+| Take down the TV | 0.5 hours | Bracket stays on the wall |
+
+The rates are examples. Use your own. Do this for each room, then add the lines that belong to the whole job: protection, loading, the truck, the lead, storage and the pack-back.
+
+It takes about five minutes a room once you’re used to it. And when someone asks “why 12 boxes?”, you have an answer that fits in one breath.
 
 ## Line items to check before you send it
 
@@ -98,6 +130,7 @@ An adjuster reviewing a pack-out estimate is usually asking a few plain question
 - Packing and storing items that are a total loss.
 - Missing closets, the garage, the attic or the basement.
 - Writing the whole job as one lump sum.
+- Counting half-full boxes. Reviewers look for them in the photos.
 
 ## Writing it in Scopit
 

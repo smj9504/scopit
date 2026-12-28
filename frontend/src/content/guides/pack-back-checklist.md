@@ -8,7 +8,7 @@ cardSummary: What to confirm before the truck is booked, the steps on the day, a
 breadcrumbName: Pack-back checklist
 topic: packing
 published: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-28
 cta: Try the live demo -> /demo/packing
 cta2: Pack-out and pack-back estimates -> /pack-out-estimate
 ctaHeading: Price the return trip with the pack-out
@@ -45,6 +45,8 @@ Gather these before the truck is loaded:
 
 ## Pack-back day, step by step
 
+![A house entry on pack-back day: covered door jambs, a floor runner, cartons staged by room, an inventory clipboard and a blanket-wrapped piece.](/images/guides/pack-back-delivery.jpg "Protection first, then the count, then the furniture.")
+
 ### 1. Protect the house
 
 Cover the floors, stairs, door frames and corners on the route. Photograph the route and the rooms before anything comes in.
@@ -56,6 +58,16 @@ Check each carton and loose item off the inventory as it is loaded. Photograph a
 ### 3. Check items into each room
 
 Check everything off again at the house, and send it straight to its room. With a check at each end, a missing carton is noticed while the crew is still there, and you know where to start looking.
+
+Keep a running count that anyone can read. This is a made-up job with 86 cartons and 28 loose pieces:
+
+| Check | Cartons | Loose pieces |
+| --- | --- | --- |
+| On the signed inventory | 86 | 28 |
+| Out of storage and onto the truck | 86 | 28 |
+| Into the house | 85 | 28 |
+
+One carton is short, and you know it’s between the truck and the front door. It isn’t in the storage unit and it wasn’t lost at the pack-out. Look in the truck, under the pads, before the driver leaves. Without the middle row, you’d be searching three places.
 
 ### 4. Set the large furniture first
 
@@ -75,7 +87,7 @@ Remove the empty cartons, paper and wrap. Check each carton before it is flatten
 
 ### 8. Walk each room with the homeowner
 
-Go room by room with the inventory. List anything missing, damaged, or still to be delivered, with photos. Then have the homeowner sign and date the list.
+Go room by room with the inventory. Have it open where the homeowner can see it, with the photos. Many “it’s missing” questions end when someone finds the item on the list and the carton it’s in. List anything missing, damaged, or still to be delivered, with photos. Then have the homeowner sign and date the list.
 
 ### 9. Close out storage
 
@@ -101,6 +113,8 @@ Watch for the same work in two places. If the repair estimate already has the re
 
 Price the pack-back when you price the pack-out. If the repair runs long or the house is ready in stages, update the assumptions and say what changed. The storage months often change as well; see [how to price storage on a pack-out estimate](/guides/pack-out-storage-estimate).
 
+**How many hours?** Unpacking is usually faster than packing, because nobody is wrapping, listing or deciding. How much faster depends on whether you’re setting boxes in rooms or putting plates in cabinets. Compare the two on your last few jobs. If the pack-out took 52 hours and the pack-back took 31, your ratio is about 60 percent. Write yours down and use it as a check.
+
 ## If something is missing or damaged
 
 Document it while everyone is there. Write down the item and carton number, and compare its condition with the pack-out photos. Check the truck, the storage unit and any unopened cartons before you call an item missing.
@@ -118,7 +132,7 @@ Report it inside your company the same day, and follow your contract and your ow
 
 ## Writing it in Scopit
 
-Scopit’s Packing & Moving Estimator includes a pack-back unless you turn it off. It prices that work on top of the pack-out. For off-site storage, it adds the return truck and the labor to unload it. There is no separate line for loading the truck at storage, so check whether you need to add one. If the contents stayed on the property, it prices the move back with no truck. You can also set how many days the pack-back visit takes.
+Scopit’s Packing & Moving Estimator includes a pack-back unless you turn it off. It prices that work on top of the pack-out. The labor starts at 60 percent of the pack-out labor, and you can edit the hours. For off-site storage, it adds the return truck and the labor to unload it. There is no separate line for loading the truck at storage, so check whether you need to add one. If the contents stayed on the property, it prices the move back with no truck. You can also set how many days the pack-back visit takes.
 
 How much detail you get depends on how you build the estimate:
 

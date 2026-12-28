@@ -8,7 +8,7 @@ cardSummary: A shot list for kitchen and bathroom claims, and how to connect eac
 breadcrumbName: Site photos for claims
 topic: estimates
 published: 2026-12-25
-updated: 2026-12-25
+updated: 2026-12-28
 cta: See the Cabinet Estimator -> /kitchen-cabinet-estimate
 cta2: See the Bathroom Estimator -> /bathroom-estimate
 ctaHeading: Put each photo behind a line
@@ -24,6 +24,10 @@ When a photo backs a line, the reviewer can agree with it and move on. When it d
 ## The order to shoot
 
 Work from wide to close. It keeps the set easy to read.
+
+![Three photos of the same kitchen damage: the whole room, the stained sink base, and a close-up of the toe kick with a tape measure.](/images/guides/site-photos-wide-medium-close.jpg "Three photos for one line. The wide one says where, the medium one says what, and the close one says how much.")
+
+Think in sets of three. A close-up of a stain with no wide shot could be any kitchen in the county. For each damaged item, take the wide, the medium and the close photo in a row, without moving on, so they stay together on your phone.
 
 1. **The outside and the entry.** The address, the door, the path to the room. This also shows protection you put down.
 2. **The whole room.** One shot from the door and one from each far corner, so every wall and surface appears at least once.
@@ -68,6 +72,30 @@ For the cabinet side of the estimate, see [kitchen cabinet water damage claim es
 
 For fixtures, see [how to itemize a tub or shower replacement](/guides/tub-shower-replacement-insurance-estimate). For tile, see [matching tile on a bathroom claim](/guides/matching-tile-bathroom-insurance-claim).
 
+## Example: from photos to lines
+
+A made-up sink base, and what each photo does for the estimate:
+
+| Photo | Note | Line it backs up |
+| --- | --- | --- |
+| 1. Kitchen from the doorway | Sink wall, facing north | The room and the run |
+| 2. Sink base, doors open | Bottom panel sagging, leak at the supply | Replace sink base, 36 in. |
+| 3. Toe kick with a tape | Stain 6 inches up, side panel ⅞ in. thick | Why it's replaced, not dried |
+| 4. Meter on the side panel | Reading, with the spot marked | How far the damage goes |
+| 5. Under the sink, both valves | Hot side corroded | Shut-off valves, 2 EA |
+| 6. Top edge at the dishwasher | No swelling | Countertop, detach and reset |
+| 7. Dishwasher running | Works before removal | Dishwasher, detach and reset |
+
+Photos 6 and 7 show things that are **not** damaged. They matter as much as the others. They prove why an item is reset instead of replaced, and they protect you if someone says you broke it.
+
+## The photos you can only take once
+
+- **Before demo:** the room as you found it, and anything you're about to throw away.
+- **After demo, before closing:** the open wall, the sound edge where you stopped, the final moisture readings.
+- **Before contents move:** where things sat, and what shape they were in.
+
+Set a rule with your crew: nobody hangs board until the open-wall photos are in the job folder.
+
 ## Label what you shoot
 
 A photo with no note is hard to use a week later. Keep it simple.
@@ -95,6 +123,8 @@ You can keep the notes in your phone's photo album, in a folder named for the jo
 Scopit's [Cabinet Estimator](/kitchen-cabinet-estimate) and [Bathroom Estimator](/bathroom-estimate) don't take photos for you. They turn what you measured and saw into the itemized estimate that the photos back up. In the Cabinet Estimator you sketch the kitchen, with its walls, cabinets and appliances, and see front elevations and a 3D view. In the Bathroom Estimator you draw the floor plan, place fixtures and tile zones, and mark the damage. Both then price the job with quantity, unit and rate on each line. Appliances that are detached and reset appear in one line, with the names in its notes.
 
 So the sketch, the numbers and the photos tell the same story. A reviewer can check each line against a photo, agree with most of them and question only a few. Your company can set its own prices, and you can edit any line and its notes. Output includes PDF, and any result can become a Scopit estimate, then an invoice. The tools run in a browser on Windows or Mac.
+
+Once the result is a Scopit estimate, you can attach photos to each line. They print in the PDF under **Attached Photos**, so the reviewer gets the line and its proof in one file.
 
 If you are packing out contents on the same job, the [Packing & Moving Estimator](/pack-out-estimate) works from room photos and lists what is in each room, which you then price at your own rates.
 
