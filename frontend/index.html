@@ -55,9 +55,9 @@
          entity. Organization, WebSite and SoftwareApplication point at each
          other by @id instead of repeating separate, unlinked Organizations.
          Add social profile URLs as "sameAs" on the Organization once they
-         exist (LinkedIn, YouTube, etc.). The Offer is the free beta, which
-         has no set end date: update it, with the FAQ copy, when launch
-         pricing is public. -->
+         exist (LinkedIn, YouTube, etc.). The Offer is the free beta and ends
+         on 2027-06-30: update it, with the FAQ copy, when launch pricing is
+         public. -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -105,9 +105,10 @@
               "@type": "Offer",
               "price": "0",
               "priceCurrency": "USD",
+              "priceValidUntil": "2027-06-30",
               "availability": "https://schema.org/InStock",
               "url": "https://www.scopit.work/",
-              "description": "Free during the beta, every tool included"
+              "description": "Free beta access through June 30, 2027, every tool included"
             }
           }
         ]
@@ -149,7 +150,7 @@
             "name": "What happens after the beta?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The beta is free and has no set end date. Your estimates, invoices and customers stay, and beta users get special pricing at launch."
+              "text": "The beta runs through June 30, 2027. Your estimates, invoices and customers stay, and beta users get special pricing at launch."
             }
           }
         ]

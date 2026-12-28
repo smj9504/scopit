@@ -104,7 +104,7 @@ const FAQS: LandingFaq[] = [
   },
   {
     q: 'How much does it cost?',
-    a: 'Scopit is free during the beta, with every tool included — e-signature, packing estimates and the rest.',
+    a: 'Scopit is free through June 30, 2027 during the beta, with every tool included — e-signature, packing estimates and the rest.',
   },
 ];
 
@@ -130,11 +130,11 @@ const InPersonContractSigningPage: React.FC = () => (
     faqHeading="In-person contract signing FAQ"
     faqs={FAQS}
     bottomCtaHeading="Get your next work authorization signed on-site"
-    bottomCtaBody="Set up your form once, then get it signed at every loss. Free during the beta."
+    bottomCtaBody="Set up your form once, then get it signed at every loss. Free through June 30, 2027 during the beta."
     related={RELATED}
     primaryCta={{ label: 'Start free', to: '/register' }}
     secondaryCta={{ label: 'See all tools', to: '/' }}
-    heroNote="Free during the beta. Homeowners sign without an account."
+    heroNote="Free through June 30, 2027 during the beta. Homeowners sign without an account."
   />
 );
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { BoxIcon, CabinetIcon, BathtubIcon, HouseIcon, SearchIcon, PenIcon } from '@/components/site/icons';
+import { BETA_END_LABEL } from './content';
 
 // Same order as the app's Tools page (TOOL_ORDER in toolMeta.tsx).
 const LAUNCHER_TOOLS = [
@@ -24,7 +25,7 @@ const HeroSection: React.FC = () => (
           <Link to="/register" className="lp-btn lp-btn--lg">Get started free</Link>
           <Link to="/demo/packing" className="lp-link">Try the packing demo</Link>
         </div>
-        <p className="lp-note">Free during the beta. No credit card.</p>
+        <p className="lp-note">Free through {BETA_END_LABEL}. No credit card.</p>
       </div>
 
       {/* Product picture of the in-app tool launcher; decorative, the copy carries the meaning. */}

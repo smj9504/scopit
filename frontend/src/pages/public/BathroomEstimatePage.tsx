@@ -80,7 +80,7 @@ const FAQS: LandingFaq[] = [
   },
   {
     q: 'How much does it cost?',
-    a: 'Scopit is free during the beta, with every tool included — the Bathroom Estimator, the Cabinet Estimator, packing estimates, e-signature and the rest.',
+    a: 'Scopit is free through June 30, 2027 during the beta, with every tool included — the Bathroom Estimator, the Cabinet Estimator, packing estimates, e-signature and the rest.',
   },
 ];
 
@@ -107,11 +107,11 @@ const BathroomEstimatePage: React.FC = () => (
     faqHeading="Bathroom estimate FAQ"
     faqs={FAQS}
     bottomCtaHeading="Price your next bathroom from the floor plan"
-    bottomCtaBody="Draw it once, price every phase. Free during the beta."
+    bottomCtaBody="Draw it once, price every phase. Free through June 30, 2027 during the beta."
     related={RELATED}
     primaryCta={{ label: 'Start free', to: '/register' }}
     secondaryCta={{ label: 'See all tools', to: '/' }}
-    heroNote="Free during the beta. 3D view · PDF with the sketch."
+    heroNote="Free through June 30, 2027 during the beta. 3D view · PDF with the sketch."
   />
 );
 
