@@ -10,7 +10,7 @@ GitHub (this repo, claims/)
        ├─ D1 database "scopit-claims"  (+ "scopit-claims-preview")
        └─ custom domain claims.scopit.work
 External services: Resend (email), Buttondown (newsletter), Cloudflare Turnstile (spam),
-Google Search Console. No analytics service (decided 2026-11-10).
+Google Search Console. Cloudflare Web Analytics for visit counts (2026-12-28).
 ```
 
 ## 1. Create the D1 databases
@@ -160,7 +160,7 @@ To switch providers, implement `NewsletterProvider` in `src/server/newsletter.ts
 ## 10. Search Console (and optional analytics)
 
 - **Search Console:** add a Domain property for `scopit.work` (DNS TXT record in Cloudflare), or a URL-prefix property for `https://claims.scopit.work/`. Submit `https://claims.scopit.work/sitemap.xml`. The sitemap lists only indexable pages: unpublished guides and notes are not built at all, and legal pages pending attorney review are noindexed.
-- **Analytics: off.** The site loads no analytics script. To add Plausible later (paid, from about $9 a month), subscribe, add the site `claims.scopit.work`, and set `PUBLIC_PLAUSIBLE_DOMAIN = "claims.scopit.work"` in `wrangler.toml` `[env.production.vars]`. The script then loads, `postbuild` adds Plausible to the CSP, and no cookie banner is needed because Plausible sets no cookies. Update the Privacy Policy at the same time.
+- **Analytics: Cloudflare Web Analytics** (free, no cookies; decided 2026-12-28). One site, `scopit.work`, covers scopit.work, Repair, and Claims; filter by host in the dashboard. Its token (public) is `PUBLIC_CF_ANALYTICS_TOKEN` in `wrangler.toml` `[env.production.vars]`; empty turns it off. Do not also press "Enable" under the Pages project's Metrics tab, or visits are counted twice. If you change or drop it, update the Privacy Policy at the same time.
 
 ## 11. Protect /admin with Cloudflare Access (later, optional)
 

@@ -84,6 +84,7 @@ Pages → Settings → Builds → Deploy hooks → add hook "daily", branch `mai
 - **Google Search Console**: the `scopit.work` Domain property (verified 2026-08-07) already covers `repair.scopit.work`. Sitemaps → submit `https://repair.scopit.work/sitemap.xml` and `https://repair.scopit.work/sitemap-directory.xml`.
 - **Bing Webmaster Tools** (also feeds ChatGPT search and Copilot): sign in, import from Google Search Console, and submit the same two sitemaps. The IndexNow key is already in `public/` and the daily workflow uses it.
 - **AI crawlers**: `robots.txt` explicitly allows OAI-SearchBot, ChatGPT-User, GPTBot, Claude, Perplexity, Google-Extended, and Applebot. Cloudflare's "Block AI bots" setting only applies to domains whose DNS is on Cloudflare, so it does not affect `repair.scopit.work` while DNS stays at Namecheap. `/llms.txt` and `/llms-full.txt` describe the site for assistants.
+- **Visit counts**: Cloudflare Web Analytics (free, no cookies), site `scopit.work`, shared with scopit.work and Claims; filter by host in the dashboard. The token (public) is `PUBLIC_CF_ANALYTICS_TOKEN` in `wrangler.toml`; empty turns it off. Do not also press “Enable” under the Pages project's Metrics tab, or visits are counted twice.
 - **Facebook**: link previews use each page's Open Graph tags (project pages use the contractor's own first photo). After changing a page, paste its URL into the Facebook Sharing Debugger and press Scrape Again. Optional: verify the domain in Meta Business Suite and set `PUBLIC_FB_DOMAIN_VERIFICATION`.
 
 ## 10. Check it

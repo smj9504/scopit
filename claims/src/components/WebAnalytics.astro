@@ -1,0 +1,21 @@
+---
+/**
+ * Cloudflare Web Analytics: free visit counts, no cookies. Loads only when the
+ * token is set (production, wrangler.toml). `spa: false` because every page is
+ * a full load. The CSP for it is in scripts/postbuild.mjs.
+ */
+import { PUBLIC_CONFIG } from '../site';
+
+const token = PUBLIC_CONFIG.cfAnalyticsToken;
+---
+
+{
+  token && (
+    <script
+      is:inline
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon={JSON.stringify({ token, spa: false })}
+    />
+  )
+}

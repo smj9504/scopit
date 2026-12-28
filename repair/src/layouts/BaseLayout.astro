@@ -4,6 +4,7 @@ import '../styles/repair.css';
 import Seo from '../components/Seo.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import WebAnalytics from '../components/WebAnalytics.astro';
 import { href } from '../site';
 
 export interface Props {
@@ -53,6 +54,8 @@ const { path, turnstile = false, shell = false, ...seo } = Astro.props;
       {shell ? <Fragment set:html={'<!--ssr:main-->'} /> : <slot />}
     </main>
     <Footer />
+    {/* Not on signed-in contractor pages. */}
+    {!path.startsWith('/account/') && <WebAnalytics />}
     <script>
       import '../scripts/site';
     </script>
