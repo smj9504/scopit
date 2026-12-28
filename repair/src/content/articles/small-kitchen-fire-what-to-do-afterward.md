@@ -49,6 +49,8 @@ If you called 911, follow the fire department's instructions about when you can 
 
 ## How do I put out a grease fire safely?
 
+![Four steps for a small grease fire in a pan: slide a lid over it, turn off the burner, leave the lid on until it is cool, and get out and call 911 if in doubt.](/figures/small-grease-fire-what-to-do.webp "Cover it, turn off the heat, and wait. Never use water.")
+
 This is for a fire that is small and in a pan. NFPA says that if you decide to fight a small grease fire:
 
 - Slide a lid over the pan and turn off the burner.

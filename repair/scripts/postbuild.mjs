@@ -73,12 +73,12 @@ if (process.env.REPAIR_ENV === 'production') {
 const home = pages.find((p) => p.rel === 'index.html');
 if (!home?.canonical) errors.push('index.html has no canonical URL; cannot build sitemap.');
 const siteRoot = home?.canonical ?? 'https://repair.scopit.work/';
-const today = new Date().toISOString().slice(0, 10);
 
 const urls = pages
   .filter((p) => p.canonical && !p.noindex && p.rel !== '404.html' && !p.rel.startsWith('shell/'))
   .sort((a, b) => a.canonical.localeCompare(b.canonical))
-  .map((p) => `  <url><loc>${p.canonical}</loc><lastmod>${(p.modified || today).slice(0, 10)}</lastmod></url>`);
+  // Only a real date: search engines stop trusting lastmod if every rebuild changes it.
+  .map((p) => `  <url><loc>${p.canonical}</loc>${p.modified ? `<lastmod>${p.modified.slice(0, 10)}</lastmod>` : ''}</url>`);
 
 await writeFile(
   join(DIST, 'sitemap.xml'),
@@ -162,6 +162,12 @@ await writeFile(
   Cache-Control: public, max-age=31536000, immutable
 
 /og/*
+  Cache-Control: public, max-age=86400
+
+/figures/*
+  Cache-Control: public, max-age=86400
+
+/images/*
   Cache-Control: public, max-age=86400
 
 /shell/*

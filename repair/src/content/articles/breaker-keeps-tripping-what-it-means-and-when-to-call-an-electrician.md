@@ -38,6 +38,8 @@ Tripping is annoying, but it means the system did its job. The danger is in igno
 
 ## What should I do the first time a breaker trips?
 
+![Three breaker handles: fully at ON, resting in the middle after a trip, and pushed fully to OFF before going back to ON.](/figures/how-a-tripped-breaker-looks.webp "A tripped handle often sits between ON and OFF.")
+
 1. **Notice what was running.** Space heaters, hair dryers, microwaves, toasters, and vacuum cleaners all pull a lot of power. NFPA says to use only one heat-producing appliance, such as a coffee maker, toaster, or space heater, on an outlet at a time.
 2. **Unplug or turn off what is on that circuit.** Move the heavy appliance to a different circuit if you can. CPSC says if you can't spread the load, get help from a qualified electrician.
 3. **Find the tripped breaker.** Look in your electrical panel. CPSC says there are at least two types. One swings all the way to OFF when it trips. The other stops in a middle position close to ON, and it can be hard to see that it tripped.

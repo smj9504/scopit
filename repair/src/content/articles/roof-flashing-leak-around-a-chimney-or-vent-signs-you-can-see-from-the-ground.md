@@ -40,11 +40,15 @@ NRCA, the national roofing trade association, says a leak does not always mean t
 
 Water often runs along the roof deck, the rafters, or the insulation before it shows up on a ceiling. A stain next to a chimney may start higher up, and a stain in one room may come from a joint on the other side of a wall.
 
+![Cutaway of a house. Water gets in beside the chimney, runs down along the wood, and drips from the ceiling several feet away.](/figures/why-a-roof-leak-shows-up-far-away.webp "The stain and the hole in the roof are often several feet apart.")
+
 So the stain tells you roughly where to look, not exactly where the problem is. Don't try to find the exact entry point by climbing up. That is what the roofer is for.
 
 ## What signs can I see from the ground?
 
 NRCA says to inspect from the ground. After a storm, it says owners should assess roof damage from ground level and not attempt repairs on their own, because the risk of falling is too great without proper safety systems.
+
+![Close-up of a roof with metal flashing pulled away from a brick chimney, rust streaks below it, and a cracked collar around a vent pipe.](/figures/roof-flashing-at-a-chimney-and-vent.webp "Look from the ground, with binoculars or a phone camera. Leave the repair to a roofer.")
 
 Stand back, in dry daylight, and look at each chimney, vent pipe, skylight, and wall-to-roof joint. Binoculars or the zoom on a phone camera help. Look for:
 

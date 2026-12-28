@@ -44,6 +44,8 @@ related: [roof-leak-after-storm-what-to-check, main-water-shut-off-valve]
 
 The longer water runs, the further it spreads into floors, walls, and ceilings.
 
+![Four first steps after a water leak: shut off the water, stay away from wet electrical equipment, take photos, and call a plumber and a water mitigation company.](/figures/first-steps-after-a-water-leak.webp "The first four steps, in order.")
+
 1. **Close the nearest valve.** Most toilets, sinks, washing machines, and dishwashers have a small shut-off valve on the supply line, behind or under the fixture. Turn it clockwise until it stops.
 2. **If that doesn't work, close the main shut-off.** Use it if there is no nearby valve, it won't close, or the leak is inside a wall or ceiling. [Our guide to the main water shut-off valve](/guides/main-water-shut-off-valve/) shows where to look.
 3. **Open a faucet on the top floor.** This lets pressure out of the pipes and shows you whether the water has really stopped.

@@ -48,6 +48,8 @@ None of these proves the vent is the problem, because a worn dryer can also dry 
 
 Unplug the dryer first, or turn off its power at the breaker. If it is a gas dryer and you smell gas at any time, stop and follow our guide on [what to do about a gas smell](/guides/gas-smell-in-the-house-what-to-do-right-now/).
 
+![A dryer with a metal duct running through the wall to an outdoor flap. Lint builds up at three places: the filter, the bends, and the flap.](/figures/dryer-vent-from-dryer-to-outside.webp "Lint gets past the filter and settles in the duct.")
+
 1. **Lint filter.** Clean it before or after every load. The U.S. Fire Administration says never to run the dryer without a lint filter, or with one that is loose, damaged, or clogged. Montgomery County Fire and Rescue says the filter should be cleaned before or after drying each load.
 2. **Back and sides of the dryer.** Clean the back, where lint can build up. Keep the area around the dryer free of anything that can burn, such as piles of clothes, boxes, or cleaning supplies.
 3. **The duct behind the dryer.** Look at it. The agency says to check that the venting is not damaged, crushed, or restricted. A duct squeezed behind the machine is a common problem when a dryer is pushed against the wall.

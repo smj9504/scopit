@@ -1,6 +1,13 @@
 ---
-/** Renders an entry's Markdown HTML: author comments removed, links to articles that are not live yet shown as plain text. */
+/**
+ * Renders an entry's Markdown HTML: author comments removed, links to articles
+ * that are not live yet shown as plain text, pictures shown as captioned figures.
+ */
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { imageMetadata } from 'astro/assets/utils';
 import { hiddenPaths } from '../content-helpers';
+import { withFigures } from '../shared/figures';
 import { publicHtml } from '../site';
 
 interface Props {
@@ -8,6 +15,7 @@ interface Props {
 }
 const { html } = Astro.props;
 const hidden = await hiddenPaths();
+const body = await withFigures(publicHtml(html, hidden), async (src) => imageMetadata(await readFile(join(process.cwd(), 'public', src)), src));
 ---
 
-<Fragment set:html={publicHtml(html, hidden)} />
+<Fragment set:html={body} />

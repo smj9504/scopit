@@ -58,6 +58,8 @@ Leave right away if you feel dizzy, get a headache, or have trouble breathing. I
 
 FEMA sorts smoke damage into levels. Use the level as a guide, not a rule.
 
+![Three levels of smoke damage: only a smell means air out the house, a light layer of soot can be damp-wiped after photos, and heavy soot needs a restoration company.](/figures/smoke-and-soot-what-to-clean.webp "How much soot there is decides who should clean it.")
+
 **Only a smoke smell, no visible soot.** FEMA says an owner can take simple steps: open windows and doors to air out the house (but not if smoke is still heavy outdoors), put a new, higher-grade filter in the air handler and run the fan, and place activated charcoal containers around to absorb odor. FEMA says to avoid odor-masking products and perfumes, which don't remove smoke odor and can create new smells that are hard to identify. Washing the fabrics in the room with the strongest smell is the last step.
 
 **A light layer of soot on flat surfaces.** FEMA says an owner can take more detailed steps, if the simple ones don't work. The steps include:

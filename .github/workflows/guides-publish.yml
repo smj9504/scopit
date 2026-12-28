@@ -12,6 +12,10 @@
 # Needs the repository secret GUIDES_VERCEL_DEPLOY_HOOK_URL (Vercel > the
 # frontend project > Settings > Git > Deploy Hooks, branch "main"). Without
 # it, the run fails when a guide is due. "Run workflow" rebuilds right away.
+#
+# Afterwards it tells Bing (and through it ChatGPT search and Copilot) about
+# pages changed in the last 2 days, with IndexNow. "Run workflow" submits
+# every page in the sitemap instead.
 name: Guides scheduled publish
 
 on:
@@ -62,3 +66,9 @@ jobs:
           fi
           curl -fsS -X POST "$HOOK" > /dev/null
           echo "Rebuild requested."
+          sleep 300 # let the build finish, so the new guides are in the sitemap
+
+      - name: Tell search engines (IndexNow)
+        env:
+          DAYS: ${{ github.event_name == 'workflow_dispatch' && 'all' || '2' }}
+        run: node frontend/scripts/indexnow.mjs "$DAYS" || echo "::warning::IndexNow submission failed; the sitemap still lists every page."

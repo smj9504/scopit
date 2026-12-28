@@ -46,6 +46,8 @@ Don't run the dishwasher again until you know where the leak is.
 
 Look at when and where the water shows up. A dishwasher has a few different places that can fail.
 
+![An open dishwasher next to a sink cabinet with four leak points marked: the door seal, the drain hose, the supply line and valve, and the parts underneath.](/figures/where-a-dishwasher-leaks.webp "Four places to look, two of them inside the sink cabinet.")
+
 - **The front of the door, at the bottom edge.** The rubber seal around the door may be dirty, worn, or pushed out of place, or the door may not be closing fully because a dish or utensil is in the way.
 - **Under the machine, along the front.** This could be the door, but it could also be a leak from underneath that runs forward.
 - **Only while it drains.** The drain hose, its connection to the sink drain or garbage disposal, or a clog in the drain may be the problem. Water that backs up into the sink or comes up in the dishwasher points to a drain clog.

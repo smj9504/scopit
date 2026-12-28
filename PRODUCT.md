@@ -71,7 +71,7 @@ A set of job-specific tools that feed one estimate. Scopit is not positioned aga
 - Deployment: Render (backend) + Vercel (frontend) + Neon (database)
 
 **Undecided:**
-- Subscription pricing tiers and feature gate specifics (the beta, free with every tool, runs through December 31, 2026; confirmed 2026-10-12)
+- Subscription pricing tiers and feature gate specifics (the beta, free with every tool, runs through June 30, 2027; confirmed 2026-12-28)
 - Email notifications (Phase 2, not yet implemented); estimate/invoice "viewed" status is set manually, not tracked automatically
 - Stripe payment integration (Phase 2, not yet implemented)
 - Whether marketing may name the source of the Item Recommender's line item data

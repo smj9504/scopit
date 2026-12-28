@@ -34,6 +34,8 @@ related: [home-insurance-deductible-what-it-is-and-where-to-find-yours, public-a
 
 Make sure everyone is safe before you think about records. NAIC's Post-Disaster Claims Guide says to check that there are no safety issues like downed electrical lines or broken gas lines. If there are, leave and wait for local authorities to say when you can return. After a fire, Ready.gov says to check with the fire department before you go back in.
 
+![Four kinds of records to keep after damage: wide photos of each room, close-ups of the damage, dated notes and a list of items, and every receipt.](/figures/photos-and-records-after-damage.webp "Four things to collect before any repair starts.")
+
 Watch for broken glass and sharp objects, and for things you could trip over. If water is coming in, shut it off at the [main water shut-off valve](/guides/main-water-shut-off-valve/) if it's safe to reach. Don't go near wet electrical equipment or standing water around outlets.
 
 Only then start documenting. Photos taken before cleanup show what the damage looked like. Photos taken after show only what's left.

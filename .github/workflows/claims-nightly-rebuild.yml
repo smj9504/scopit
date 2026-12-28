@@ -1,7 +1,11 @@
 # Rebuilds the Scopit Claims site once a day so licenses that expired drop out
 # of the static directory pages. (Inquiries are also checked at send time.)
 # Needs the repository secret CLAIMS_PAGES_DEPLOY_HOOK_URL (Cloudflare Pages >
-# Settings > Builds > Deploy hooks). Does nothing until that secret is set.
+# Settings > Builds > Deploy hooks). Without it, there is no rebuild.
+#
+# Afterwards it tells Bing (and through it ChatGPT search and Copilot) about
+# guides changed in the last 2 days, with IndexNow. "Run workflow" submits
+# every page in the sitemap instead.
 name: Claims nightly rebuild
 
 on:
@@ -23,3 +27,17 @@ jobs:
           fi
           curl -fsS -X POST "$HOOK" > /dev/null
           echo "Rebuild requested."
+          sleep 300 # let the build finish, so new guides are in the sitemap
+
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: claims/scripts
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Tell search engines (IndexNow)
+        env:
+          DAYS: ${{ github.event_name == 'workflow_dispatch' && 'all' || '2' }}
+        run: node claims/scripts/indexnow.mjs "$DAYS" || echo "::warning::IndexNow submission failed; the sitemap still lists every page."

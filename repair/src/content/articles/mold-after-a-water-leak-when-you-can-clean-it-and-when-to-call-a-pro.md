@@ -49,6 +49,8 @@ The leak. EPA says that if you clean up the mold but don't fix the water problem
 
 EPA's rule of thumb is size. If the moldy area is less than about 10 square feet, less than roughly a 3 foot by 3 foot patch, you can in most cases handle the job yourself, as long as the water was clean and the area is not hidden.
 
+![A patch of mold on a wall next to a door, measured at 3 feet by 3 feet, the size EPA uses to decide between cleaning it yourself and calling a professional.](/figures/ten-square-feet-of-mold.webp "About 3 feet by 3 feet, next to a door for scale.")
+
 If you do it yourself, EPA's guidance is:
 
 - **Wear protection:** gloves, goggles without ventilation holes, and an N-95 respirator. Long gloves that reach the middle of the forearm are recommended.

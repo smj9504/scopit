@@ -1,6 +1,6 @@
 # Scopit
 
-> Scopit is estimating and invoicing software for restoration contractors (water, fire and contents/pack-out work), with standalone tools for pack-out, kitchen cabinet and bathroom pricing, roof report reading, line-item lookup and on-site e-signatures. It runs in the browser on desktop, phone and tablet. Free during the beta through December 31, 2026.
+> Scopit is estimating and invoicing software for restoration contractors (water, fire and contents/pack-out work), with standalone tools for pack-out, kitchen cabinet and bathroom pricing, roof report reading, line-item lookup and on-site e-signatures. It runs in the browser on desktop, phone and tablet. Free during the beta through June 30, 2027.
 
 Scopit is built for small and mid-size U.S. restoration contractors. Each tool works on its own, and results can be carried into Scopit estimates and invoices.
 

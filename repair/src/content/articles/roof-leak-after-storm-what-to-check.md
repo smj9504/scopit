@@ -44,6 +44,8 @@ Before you walk around outside:
 
 ## Check from the ground
 
+![A house seen from the ground with five things to look for: missing shingles, loose flashing, a loose gutter, a branch on the roof, and shingle pieces on the ground.](/figures/roof-check-from-the-ground.webp "You can spot all five without a ladder.")
+
 Walk all the way around the house in daylight. Binoculars or your phone's zoom help a lot. Look for:
 
 - Shingles, pieces of shingle, or metal flashing on the ground or in the gutters.

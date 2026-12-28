@@ -43,6 +43,8 @@ University of Minnesota Extension describes an ice dam as a ridge of ice that fo
 
 For an ice dam, you need snow on the roof and uneven roof temperatures. UMN Extension explains it this way: snow on the warmer part of the roof melts, the water runs down to a part of the roof that is below freezing, and it freezes there. The dam grows as more melting snow feeds it. The water behind it stays liquid and finds cracks and openings in the roof covering, then flows into the attic. From there it can run into exterior walls or through the ceiling insulation and stain the ceiling.
 
+![Cutaway of a snowy roof edge. Warm air leaks into the attic and melts the snow, the water freezes into an ice dam at the edge, and trapped water drips inside.](/figures/how-an-ice-dam-forms.webp "Water trapped behind the ice has nowhere to go but under the shingles.")
+
 The warmth usually comes from inside the house. UMN Extension says air leaking from the house into the attic, for example around ceiling light fixtures, is in many homes the major cause. Other heat sources include kitchen and bathroom exhaust vents ending just above the roof, chimneys, and leaky or poorly insulated ducts in the attic. The Insurance Information Institute adds that when too much heat escapes through the attic, snow on the roof melts and refreezes.
 
 NRCA says ice dams are common on buildings that get snow and at least a month of below-freezing temperatures. It also notes they can occur even on roofs that are built well.
