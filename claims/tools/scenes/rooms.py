@@ -75,7 +75,8 @@ def drying_room():
     tube([(2.45, 3.0, 0.2), (2.2, 3.4, 0.012), (1.5, 3.95, 0.012), (1.0, 4.1, 0.012), (0.9, 4.33, 0.1), (0.9, 4.37, 0.35)], 0.006, cable)
     tube([(2.62, 2.8, 0.12), (3.0, 2.6, 0.012), (3.9, 2.8, 0.012), (4.7, 2.3, 0.012), (5.15, 1.6, 0.012)], 0.009, plain("hose", (0.3, 0.45, 0.55), 0.3))
     # Sofa pushed aside and lifted onto foam blocks
-    sofa((0.72, 2.2, 0.05), PI2, 1.9)
+    # Uneven cloth: the fine weave of the linen texture makes wavy patterns at this angle
+    sofa((0.72, 2.2, 0.05), PI2, 1.9, plain("sofa-cloth", (0.21, 0.33, 0.47), 0.95, bump=0.25, bump_scale=260))
     foam = plain("foam", (0.25, 0.45, 0.75), 0.9)
     for x in (0.38, 1.06):
         for y in (1.37, 3.03):

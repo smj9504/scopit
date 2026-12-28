@@ -61,8 +61,8 @@
         37.9
       ],
       "decision": [
-        28.8,
-        39.4
+        46.1,
+        41.0
       ],
       "policy-section": [
         25.6,
@@ -156,8 +156,8 @@
         56.5
       ],
       "suitcase": [
-        88.2,
-        72.5
+        78.3,
+        72.0
       ],
       "receipts": [
         19.4,
@@ -232,11 +232,11 @@
     }
   },
   "moisture-check": {
-    "alt": "A technician's setup by a wet wall: a pin moisture meter held to the drywall, paper tags with readings taped to the wall, a daily drying log on a clipboard, a dehumidifier, and an air mover.",
+    "alt": "A technician's setup by a wet wall: a pin moisture meter, paper tags with readings taped to the wall, a daily drying log on a clipboard, a dehumidifier, and an air mover.",
     "spots": {
       "meter": [
-        48.9,
-        43.4
+        43.4,
+        75.4
       ],
       "reading-tag": [
         32.7,
@@ -289,20 +289,20 @@
         42.5
       ],
       "baseboard": [
-        19.5,
-        82.9
+        51.6,
+        83.0
       ],
       "pipe-wrap": [
         71.4,
         48.5
       ],
       "ceiling": [
-        55.7,
-        -2.1
+        58.0,
+        7.4
       ],
       "floor-tile": [
-        32.7,
-        98.8
+        38.4,
+        93.1
       ],
       "wall": [
         57.3,
@@ -315,7 +315,7 @@
     }
   },
   "open-wall": {
-    "alt": "A wall opened after a leak. Behind the drywall are wood studs, wet insulation, and a corroded joint in a copper pipe. The removed baseboard lies on the wet floor, and a moisture meter is pressed against the stained paint.",
+    "alt": "A wall opened after a leak. Behind the drywall are wood studs, wet insulation, and a corroded joint in a copper pipe. The removed baseboard lies on the wet floor, next to a moisture meter, and a tag with a reading is taped to the stained paint.",
     "spots": {
       "pipe": [
         55.6,
@@ -338,8 +338,8 @@
         64.1
       ],
       "meter": [
-        6.1,
-        42.8
+        17.9,
+        90.5
       ],
       "baseboard": [
         76.2,
@@ -433,8 +433,8 @@
         47.1
       ],
       "room-floor": [
-        39.4,
-        102.9
+        40.6,
+        94.9
       ],
       "wall": [
         61.0,
@@ -454,8 +454,8 @@
         26.2
       ],
       "quantity": [
-        73.4,
-        40.4
+        73.5,
+        35.8
       ],
       "extra-items": [
         57.5,
