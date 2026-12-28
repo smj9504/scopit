@@ -37,6 +37,8 @@ When water gets into your house, the first questions are how to stop it and who 
 
 Sometimes. The Insurance Information Institute says different types of water damage are insured by different types of policies.
 
+![How a standard policy usually treats water: a burst pipe or wind-driven rain is generally covered, sewer backup needs added coverage, and flood, wear, and neglect are generally not covered.](/figures/water-damage-usually-covered-or-not.webp "How a standard policy usually treats water damage.")
+
 - **Often covered:** The Institute says homeowners and renters insurance provides coverage for burst pipes, wind-driven rain, and damage resulting from ice dams on your roof. It adds that, generally speaking, water that comes from the top down, such as rainfall and burst sprinklers, is covered by a standard homeowners policy.
 - **Usually not covered by a standard policy:** flood. The Institute says a standard policy will not pay for damage caused by a flood, earthquake, or routine wear and tear. Water that comes from the bottom up, such as an overflowing river, is typically covered by a separate flood insurance policy.
 - **Only with added coverage:** sewer and drain backup. The Institute says some policies cover it but many do not, and you can buy a sewer backup rider.

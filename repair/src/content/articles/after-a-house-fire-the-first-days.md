@@ -32,6 +32,8 @@ related: [small-kitchen-fire-what-to-do-afterward, space-heaters-how-to-use-them
 
 Your first jobs are people, then pets, then the building. Nothing in the house is worth a second trip inside.
 
+![Four first steps after a house fire: stay out until the fire department clears it, photograph everything, keep every receipt, and check your deductible.](/figures/after-a-house-fire-first-steps.webp "The first four steps, in order.")
+
 1. **Make sure everyone is out and accounted for.** If anyone is hurt or breathed smoke, get medical help. If pets are missing, tell the firefighters right away.
 2. **Stay out until the fire department says it is safe.** Ready.gov says to check with the fire department to make sure your home is safe to enter. A fire that looks out can still have hidden damage to floors, walls, and the roof structure.
 3. **Find a place to stay.** Ready.gov says to contact your local disaster relief service, such as the Red Cross, if you need temporary housing, food, and medicines.

@@ -33,6 +33,8 @@ When something in your house breaks or gets damaged, one of the first questions 
 
 The Insurance Information Institute (Triple-I) defines it simply. A deductible is the amount you are responsible for paying toward an insured loss. It is subtracted from what your insurance pays on a claim. It is how the risk is shared between you and your insurer.
 
+![A bar showing one covered loss split in two: the deductible, which the owner pays first, and the rest, which the insurer pays up to the policy limits.](/figures/how-a-deductible-works.webp "You pay the first part of a covered loss. The insurer pays the rest, up to your limits.")
+
 The Maryland Insurance Administration gives an example: if your policy has a deductible of a set amount, you agree to pay that amount out of your own pocket for damage to your home or belongings, per claim, before your insurer pays.
 
 Two things to know:

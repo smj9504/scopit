@@ -28,6 +28,8 @@ related: [carbon-monoxide-alarm-going-off-what-to-do, no-heat-what-to-check-befo
 
 Natural gas has no smell on its own. Utilities add a chemical called mercaptan so you can notice a leak. The Public Service Commission of the District of Columbia (DCPSC) describes the smell as rotten eggs or sulfur.
 
+![Four steps if you smell gas: leave right away, touch no switches, flames, or phones inside, call 911 and the gas utility from outside, and stay out until crews say it is safe.](/figures/gas-smell-what-to-do.webp "Leave first. Call from outside.")
+
 If you smell it, treat it as an emergency, even if it is faint:
 
 1. **Stop what you are doing.** Don't search for the source. PHMSA says not to try to locate the source of the odor.

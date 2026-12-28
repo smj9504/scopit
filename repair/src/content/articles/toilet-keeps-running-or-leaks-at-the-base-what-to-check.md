@@ -45,6 +45,8 @@ Toilet leaks matter for your wallet, too. WSSC Water, which serves much of subur
 
 EPA's test takes about ten minutes and needs only food coloring.
 
+![A toilet with the tank cut open and four parts marked: the flapper, the supply line, the shut-off valve on the wall, and the seal at the base.](/figures/toilet-parts-that-leak.webp "For any leak or overflow, close the shut-off valve first.")
+
 1. Take the lid off the tank and set it somewhere safe.
 2. Put a few drops of food coloring in the tank.
 3. Don't flush. Wait 10 minutes.

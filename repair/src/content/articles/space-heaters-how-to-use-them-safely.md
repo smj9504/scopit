@@ -34,6 +34,8 @@ related: [carbon-monoxide-alarm-going-off-what-to-do, no-heat-what-to-check-befo
 
 Space heaters are high-wattage appliances. CPSC says they can ignite nearby curtains, beds, sofas, paper, clothing, and flammable liquids, and that a heater left on and unattended can cause a major fire.
 
+![A space heater on the floor inside a marked circle, with the curtains and the bed outside it and the cord plugged straight into the wall.](/figures/space-heater-three-foot-rule.webp "Three feet clear on every side, and straight into the wall outlet.")
+
 The rules are short:
 
 - **Keep 3 feet clear.** Keep anything that can burn at least 3 feet from the front, sides, and back of the heater. NFPA says that includes people.

@@ -34,6 +34,8 @@ related: [roof-leak-after-storm-what-to-check, breaker-keeps-tripping-what-it-me
 
 A license tells you the state has the contractor on record, and it gives you somewhere to turn if the job goes wrong. DPOR says its role includes investigating reports against licensees. Maryland's commission investigates complaints by homeowners and can award damages against licensed contractors. DC's DLCP says unlicensed home improvement activity can bring a notice of infraction.
 
+![Where to check a contractor license: DPOR in Virginia, the Home Improvement Commission in Maryland, and DLCP in Washington, DC. Then compare the name with the contract.](/figures/check-a-contractor-license-va-md-dc.webp "One free lookup for each place.")
+
 The check is free and takes a few minutes. Do it before you sign or pay anything.
 
 ## How do I check a contractor's license in Virginia?

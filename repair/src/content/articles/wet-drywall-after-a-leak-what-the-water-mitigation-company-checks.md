@@ -51,6 +51,8 @@ That is a judgment call that depends on what got wet, for how long, and what the
 
 ## What does a water mitigation company check?
 
+![Cutaway of a wall after a leak. The stain on the surface is small, but the insulation, the baseboard, and the floor are wet too.](/figures/how-water-spreads-inside-a-wall.webp "The stain is only the part you can see.")
+
 Expect them to look at things you can't see:
 
 - **How far the water went.** Water travels along the wall, into insulation, and through floors. A small stain can mean a much bigger wet area.

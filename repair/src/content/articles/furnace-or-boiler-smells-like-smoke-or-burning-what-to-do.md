@@ -45,6 +45,8 @@ Anything else is a reason to act. A smell that is strong, gets stronger, lasts m
 
 Match what you smell to what to do. If you are not sure, treat it as the more serious one.
 
+![Three kinds of furnace smell: faint dust on the first run should fade, an electrical or smoky smell means turn the heat off, and smoke, gas, or a CO alarm means get out and call 911.](/figures/furnace-smells-what-they-mean.webp "Three smells, three different answers.")
+
 1. **Rotten eggs or sulfur.** This can be natural gas. Don't use switches, a lighter, or a phone inside. Leave, and follow [gas smell in the house: what to do right now](/guides/gas-smell-in-the-house-what-to-do-right-now/).
 2. **Visible smoke, flames, or a smoke alarm sounding.** Get everyone out and call 911 from outside. Don't try to find the cause or put it out.
 3. **Carbon monoxide alarm sounding.** Go outside and call 911. See [carbon monoxide alarm going off: what to do](/guides/carbon-monoxide-alarm-going-off-what-to-do/).

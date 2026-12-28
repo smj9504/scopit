@@ -39,6 +39,8 @@ related: [water-leak-first-24-hours, dishwasher-leaking-onto-the-floor-what-to-c
 
 **Cupping** is when the edges of each board rise higher than the middle, so the floor looks ridged or rippled. It happens when the wood takes on water, usually from underneath or between the boards, and swells unevenly.
 
+![Three sections of hardwood floor: flat boards, cupped boards with raised edges, and buckled boards lifting off the subfloor.](/figures/hardwood-cupping-and-buckling.webp "Cupping and buckling both mean water got into the floor.")
+
 **Buckling** is worse. Boards lift off the subfloor, sometimes in a hump you can see from across the room.
 
 Both mean water got into the floor. The wood may have been wet for days or weeks before the shape changed, so the leak may be older than the floor looks.

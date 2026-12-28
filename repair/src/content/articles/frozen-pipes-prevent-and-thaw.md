@@ -38,6 +38,8 @@ A frozen pipe is a warning. The break often shows up later, when the ice melts a
 
 ## How do I keep pipes from freezing?
 
+![Cutaway of a house with four places pipes freeze first marked in blue: the attic, an outside wall, the outdoor faucet, and the crawl space or basement.](/figures/where-pipes-freeze.webp "The four places to check and insulate first.")
+
 Do these before the first hard freeze:
 
 1. **Disconnect and drain garden hoses.** Store them for the winter.

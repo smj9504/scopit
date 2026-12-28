@@ -47,6 +47,8 @@ related: [main-water-shut-off-valve, water-leak-first-24-hours, toilet-overflowi
 
 A kitchen sink has two kinds of connections, and they leak at different times.
 
+![Cutaway of the cabinet under a kitchen sink. Two blue supply hoses with small valves are the supply side. The white pipes under the sink are the drain side.](/figures/under-the-kitchen-sink.webp "When it drips tells you which side is leaking.")
+
 - **Supply side (pressure):** the faucet, the two supply hoses, and the shut-off valves. These carry water whenever the valves are open, so they drip even when no one is using the sink.
 - **Drain side:** the basket under the sink drain, the trap (the U or J shaped pipe), and the pipe into the wall. These usually leak only when water runs down the drain.
 

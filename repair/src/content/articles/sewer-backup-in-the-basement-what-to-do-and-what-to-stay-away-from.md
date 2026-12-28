@@ -54,6 +54,8 @@ For that reason, treat any sewage in your home as something to stay away from an
 
 It can be the utility's main in the street, or your own line from the house to the main. This is why you call the utility first, and then a plumber.
 
+![Cutaway of a house connected to the street sewer. A blockage in the owner’s line pushes sewage back up through the lowest drain in the basement.](/figures/sewer-lateral-and-street-main.webp "The lowest drain in the house backs up first.")
+
 DC Water explains its rule this way: if DC Water finds the main sewer is clear, the owner must hire a registered master plumber to clear the sewer lateral, which is the line serving the property, at the owner's own expense. DC Water also says that cleanup and damages are most often the property owner's responsibility, and that it generally does not pay for cleanup costs or damage from sewer backups. If you think the utility may be responsible, it has a claims process on its website.
 
 The rules in Maryland and Virginia depend on your utility, such as WSSC Water, a county, or a city. Ask the utility when you call, and ask what it needs from you.

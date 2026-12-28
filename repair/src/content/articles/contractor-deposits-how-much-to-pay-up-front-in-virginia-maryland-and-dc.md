@@ -41,6 +41,8 @@ The rules are different in each place. Here is what the state agencies say.
 
 The Maryland Home Improvement Commission (MHIC) is direct about this. A contractor cannot accept more than one-third of the contract price as a deposit. The contractor also may not accept any payment until the contract is signed.
 
+![Deposit guidance for three places. Maryland law allows no more than one-third of the price. Virginia’s board advises 10 percent or 1,000 dollars, whichever is less. DC suggests a first deposit, then scheduled payments.](/figures/contractor-deposit-limits-va-md-dc.webp "How much to pay up front, side by side.")
+
 After the deposit, MHIC says the Home Improvement Law does not control the payment schedule. Payment terms, including a deposit of less than one-third, can be negotiated between you and the contractor. So the one-third figure is a ceiling, not a target. Ask for less.
 
 MHIC also says a home improvement contract must be in writing, must be legible, and must be signed by each party. It must include the contractor's name, address, and MHIC license number, a description of the work and the materials, and approximate start and finish dates. You must get a signed copy before the work starts.

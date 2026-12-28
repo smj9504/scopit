@@ -893,6 +893,22 @@ samp {
   border-radius: 0 var(--radius) var(--radius) 0;
   background: var(--paper);
 }
+.prose .figure {
+  margin: var(--space-3) 0;
+}
+.prose .figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
+.prose .figure figcaption {
+  margin-top: 0.625rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
 .prose table {
   display: block;
   overflow-x: auto;

@@ -28,6 +28,8 @@ related: []              # file names of related guides, without .md
 
 Short paragraphs. Concrete steps. Say plainly when to stop and call a pro.
 
+![What the picture shows, in a full sentence of at least 40 characters.](/figures/first-steps-after-a-water-leak.webp "Short caption. Every guide needs at least one picture: docs/WRITING.md")
+
 ## Second heading
 
 1. Numbered steps when order matters.
