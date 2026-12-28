@@ -1,5 +1,5 @@
 ---
-title: "Slow leak or sudden leak: why insurers ask"
+title: "Does home insurance cover a slow leak? Why insurers ask how long"
 description: Home insurance often treats a burst pipe and a slow drip differently. What the difference looks like, and what to save if you aren't sure which it is.
 summary: Many home policies cover water that escapes suddenly, and leave out damage from a leak that went on for weeks or months. The insurer looks for clues about how long it lasted. Take photos of those clues, keep the part, and let a plumber write down what failed.
 date: 2026-12-30

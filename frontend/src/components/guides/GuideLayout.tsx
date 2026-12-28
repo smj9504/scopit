@@ -49,7 +49,8 @@ const GuideLayout: React.FC<GuideLayoutProps> = ({ meta, html }) => {
   const onBodyClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const a = (e.target as HTMLElement).closest('a');
     const href = a?.getAttribute('href');
-    if (!a || !href || !href.startsWith('/') || a.target || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    // Downloads (/templates/*.xlsx) are files, not app pages.
+    if (!a || !href || !href.startsWith('/') || href.startsWith('/templates/') || a.target || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
     navigate(href);
   };

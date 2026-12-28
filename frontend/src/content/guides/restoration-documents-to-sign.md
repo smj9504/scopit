@@ -1,5 +1,5 @@
 ---
-title: Restoration Forms: What to Get Signed and When | Scopit
+title: Work Authorization & Other Restoration Forms | Scopit
 description: Work authorization, contents inventory, change order, completion certificate. Which restoration documents to get signed, when, and how to do it on site.
 h1: Restoration documents: what to get signed, and when
 dek: Most payment fights on a restoration job come down to a signature that nobody got at the time. Here is the order to collect them in, and what each one has to say.

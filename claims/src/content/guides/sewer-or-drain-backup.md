@@ -1,5 +1,5 @@
 ---
-title: "Sewer or drain backup: what to do and what to check in your policy"
+title: "Sewer backup: what to do and what to check in your insurance"
 description: Dirty water came up through a drain. How to stay safe, what has to go, and why your home policy may treat it differently from a burst pipe.
 summary: Stop using water, keep people and pets out, and treat it as sewage. Many home policies don't cover a backup unless you added that coverage, so look for the words "water backup" in your policy. Take photos before anything is thrown out.
 date: 2027-01-15

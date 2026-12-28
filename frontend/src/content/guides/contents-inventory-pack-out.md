@@ -1,6 +1,6 @@
 ---
-title: What to Record in a Contents Inventory | Scopit
-description: What a pack-out contents inventory should record for each item and carton: room, description, condition, photos, carton number and storage location.
+title: Contents Inventory Worksheet for a Pack-Out | Scopit
+description: A free Excel contents inventory worksheet for pack-outs, and what to write for each carton: room, contents, condition, photos, number and location.
 h1: What to record in a contents inventory for a pack-out
 dek: The inventory is the document everything else hangs on: the estimate, the storage map, the pack-back and any question about a missing item. Here is what to write down and how.
 shortAnswer: For every item or carton, record the room it came from, a plain description, the quantity, its condition before it was packed, a photo, a carton number and where it went. Flag fragile, high-value and non-salvageable items. Number cartons before you leave the room, and write the number on the list at the same time. Have the homeowner sign the finished list. The same list then prices the work and guides the pack-back.
@@ -14,6 +14,14 @@ cta2: Pack-out and pack-back estimates -> /pack-out-estimate
 ctaHeading: Start the inventory from room photos
 ctaBody: Scopit's Packing & Moving Estimator lists a room's contents from photos and prices the pack-out from that list. Try it on sample rooms. No signup needed.
 ---
+
+## Download the worksheet
+
+**[Download the contents inventory worksheet (Excel, .xlsx)](/templates/contents-inventory-worksheet.xlsx)**
+
+It's free, with no sign-up, and it opens in Excel, Google Sheets and LibreOffice. There is one row for each carton or loose item, a signature line for the homeowner, and a column to check things off when they come back. Print it for the crew or fill it in on a tablet.
+
+![The example sheet of the worksheet, with four rows showing the carton number, room, contents, condition, photo numbers and where each one went.](/images/guides/contents-inventory-worksheet.png "The Example sheet has four made-up rows that show how much to write.")
 
 ## Why the inventory matters
 

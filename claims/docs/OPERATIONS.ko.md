@@ -12,7 +12,7 @@
 | 이메일 | `claims@scopit.work` (보내는 주소이자 사이트 연락처). 발송은 Resend, Scopit 앱과 같은 계정 | 무료 한도(하루 100통, 월 3,000통)를 앱과 나눠 씀 |
 | PA 뉴스레터 | Buttondown | 무료: 구독자 100명 |
 | 관리자 화면 | `https://claims.scopit.work/admin` | 브라우저만 있으면 됨 |
-| 검색 노출 | Google Search Console | 방문자 통계 도구는 쓰지 않음 |
+| 검색 노출 | Google Search Console | 방문자 통계는 쿠키 없는 Cloudflare Web Analytics만 사용 |
 | 도메인 DNS | **Namecheap** (Cloudflare 아님) | `claims` CNAME 하나와 메일 전달(`claims@`)만 Namecheap에서 추가 |
 | 명령줄 도구 | `npx wrangler` (`claims/` 안에서) | 처음 설정할 때와 DB 구조가 바뀔 때만 사용 |
 

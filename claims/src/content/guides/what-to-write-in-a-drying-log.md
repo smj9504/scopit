@@ -1,5 +1,5 @@
 ---
-title: What to write in a water damage drying log
+title: "Water damage drying log: what to write on each visit"
 audience: contractor
 description: A drying log that explains itself. What to record on each visit, how to set a dry standard, and why unexplained equipment days get questioned.
 summary: The reviewer wasn't in the house. Your log has to show what was wet, what you did about it, and when it was dry. Record temperature, humidity, and moisture readings on every visit, use the same spots and the same meter, and write one line each time the equipment changes.

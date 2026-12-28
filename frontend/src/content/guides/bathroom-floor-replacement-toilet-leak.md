@@ -1,5 +1,5 @@
 ---
-title: Bathroom Floor Replacement After a Toilet Leak | Scopit
+title: Toilet Leak Subfloor and Floor Replacement Lines | Scopit
 description: The line items for replacing a bathroom floor after a toilet leak: demo, subfloor, underlayment, new floor, toilet reset and trim. For contractors.
 h1: Bathroom floor replacement after a toilet leak: the line items
 dek: A toilet leak can ruin a floor that looks fine on top. Here is how to find the damage, measure it and write each step so a reviewer can follow it.

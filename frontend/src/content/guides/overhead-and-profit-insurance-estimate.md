@@ -1,5 +1,5 @@
 ---
-title: Overhead and Profit on an Insurance Estimate | Scopit
+title: Overhead and Profit on Insurance Claims | Scopit
 description: Is there a three-trade rule for overhead and profit? What it really is, what to document instead, the 10 and 10 math, and how not to charge it twice.
 h1: Overhead and profit on an insurance estimate: what to show when it gets cut
 dek: "Not enough trades" is the usual reason O&P disappears from an estimate. Here is where that idea comes from, what to show in its place, and how to get the math right.

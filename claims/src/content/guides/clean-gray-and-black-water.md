@@ -1,5 +1,5 @@
 ---
-title: "Clean, gray, and black water: how the category changes the job"
+title: "Water damage category 1, 2, and 3: how each one changes the job"
 audience: contractor
 description: The three categories of water in a water damage job, how clean water gets worse, and what to write down so your scope and price make sense.
 summary: The category describes how contaminated the water is, not how it looks. Start with the source, then ask what the water touched, how long it sat, and how warm it was. Write down the reason for your decision, because the category drives what you remove and how you protect people.

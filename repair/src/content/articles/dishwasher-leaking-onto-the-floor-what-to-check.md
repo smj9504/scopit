@@ -1,5 +1,5 @@
 ---
-title: "Dishwasher leaking onto the floor: what to check and when to call"
+title: "Dishwasher leaking from the bottom or door: what to check and when to call"
 description: "Stop the dishwasher, shut off its water and power, find where it leaks, and know when a plumber, an appliance repair visit, or an insurance question comes next."
 summary: "Stop the cycle, turn off the water to the dishwasher and the power to it, and mop up. A leak at the door seal or from a clogged drain may be simple, but water under the machine, a failed hose, or a soft floor means call a plumber and a water mitigation company."
 category: kitchen-bath

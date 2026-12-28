@@ -1,5 +1,5 @@
 ---
-title: Why your insurance check is less than the repair estimate
+title: "Recoverable depreciation: why your claim check is less than the estimate"
 description: The first claim check is often smaller than the repair estimate. See how depreciation, the deductible, and later payments work, with a full example.
 summary: A small first check doesn't always mean the insurer is paying less than its own estimate. With replacement cost coverage, part of the money is often held back until the repairs are done. This guide shows where each dollar goes and what to ask before a deadline passes.
 date: 2026-12-28
@@ -116,7 +116,7 @@ One policy can use both. Some pay replacement cost for the house but only cash v
 
 ## Know your deadline for the rest
 
-The money that was held back usually has a time limit. The NAIC says policies often give you six months to a year to finish the repairs and ask for it. Yours may be different.
+The money that was held back is often called **recoverable depreciation**, and it usually has a time limit. The NAIC says policies often give you six months to a year to finish the repairs and ask for it. Yours may be different.
 
 Ask these on the day the first check arrives:
 

@@ -1,5 +1,5 @@
 ---
-title: What to do when a claim is denied or paid for less
+title: "Home insurance claim denied or underpaid: what to do next"
 description: Ask for the reason in writing, match it to your policy, and send new proof. The steps to take, in order, when you disagree with your insurer.
 summary: Start with the letter. Find the exact policy words the insurer relied on, then send a short reply with facts or proof it didn't have. If that doesn't work, you can ask for a supervisor, use appraisal for a disagreement about cost, or go to your state insurance department.
 date: 2026-12-28

@@ -1,5 +1,5 @@
 ---
-title: Detach and Reset (D&R) on Insurance Estimates | Scopit
+title: Detach and Reset Meaning on Insurance Estimates | Scopit
 description: What detach and reset means on an insurance estimate, when to use it instead of replace, the items it usually covers room by room, and how to write the line.
 h1: What detach and reset means on an insurance estimate
 dek: Detach and reset lines are small, but a repair estimate is full of them, and they are easy to miss or to mix up with replacement. Here is what they mean and how to write them so a reviewer can check them.

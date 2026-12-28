@@ -1,6 +1,6 @@
 ---
-title: Kitchen Cabinet Size Codes: How to Read Them | Scopit
-description: How to read kitchen cabinet codes such as B24, W3036, SB36, DB18 and T2484, what they leave out, and how to list cabinets on an estimate.
+title: Kitchen Cabinet Abbreviations and Size Codes | Scopit
+description: How to read kitchen cabinet abbreviations and codes such as B24, W3036, SB36, DB18 and T2484, what they leave out, and how to list cabinets on an estimate.
 h1: Kitchen cabinet size codes and how to read them on an estimate
 dek: B24, W3036, SB36: a cabinet code packs a cabinet’s type and size into a few characters. Here is how to read the common ones, where brands differ, and what to add so a reviewer or supplier knows exactly which cabinet you mean.
 shortAnswer: The letters usually give the cabinet type, and the numbers give its size in inches. A base code usually gives only the width, so B24 is a 24-inch-wide base and SB36 is a 36-inch-wide sink base. Wall and tall codes usually give the width and then the height: W3036 is 30 inches wide and 36 inches high, and T2484 is 24 inches wide and 84 inches high. Corner and specialty codes vary the most. Because codes differ by brand, write out the type and size, and check the manufacturer’s catalog before you order.
@@ -17,7 +17,7 @@ ctaBody: Sketch the kitchen with coded cabinets, price them with the work around
 
 ## How a cabinet code works
 
-Most codes have two parts: letters for the type of cabinet, and numbers for its size in inches. Widths usually go up in 3-inch steps, such as 12, 15 and 18 inches.
+Cabinet codes are also called cabinet abbreviations. Most have two parts: letters for the type of cabinet, and numbers for its size in inches. Widths usually go up in 3-inch steps, such as 12, 15 and 18 inches.
 
 There isn’t one set of letters that every brand uses. The examples below are common, not universal, so the manufacturer’s catalog has the final say.
 
