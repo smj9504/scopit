@@ -15,7 +15,7 @@ The scheduled task takes the first open topic whose audience keeps the mix at ab
 - [x] Hotel and living costs → /guides/hotel-and-living-costs-after-a-loss/ (2026-12-28)
 - [x] Claim denied or paid for less → /guides/claim-denied-or-paid-less-than-expected/ (2026-12-28)
 - [x] Slow leak or sudden leak → /guides/slow-leak-or-sudden-leak/ (2026-12-30)
-- [ ] What happens when the adjuster visits, and how to get ready
+- [x] What happens when the adjuster visits, and how to get ready → /guides/what-happens-when-the-adjuster-visits/ (2027-01-03)
 - [ ] Frozen pipe burst while you were away: what to do and what the insurer will ask
 - [ ] The insurer's recommended contractor or your own: how to choose
 - [ ] Water from the upstairs neighbor or the condo above: whose insurance to call

@@ -258,6 +258,38 @@ def inventory():
     return save(im, "inventory")
 
 
+def damage_list():
+    im, d = page()
+    d.text((60, 56), "Damage list", font=font(54, True), fill=INK)
+    d.text((850, 64), "SAMPLE", font=font(34, True), fill="#a33b2c")
+    d.text((60, 130), "Kitchen supply line burst, December 3", font=font(30), fill=SOFT)
+    rows = [["Room", "What is damaged", "Photo"], ["Kitchen", "Sink cabinet, floor", "1-6"], ["Kitchen", "Wall by the window", "7-9"], ["Dining", "Wall and baseboard", "10-13"], ["Dining", "Wood floor by the wall", "14-15"], ["Dining", "Rug, carton of books", "16-18"]]
+    y = table(d, 60, 210, [240, 540, 200], rows, size=36, lh=84)
+    f = hand(46)
+    for i, t in enumerate(["Ask: does the rug go on this list?", "Ask: who checks under the floor?"]):
+        d.text((70, y + 60 + i * 74), t, font=f, fill=BLUE, stroke_width=1)
+    return save(im, "damage-list")
+
+
+def question_page():
+    im, d = page(900, 1200, "#fbf8ec")
+    for i in range(22):
+        d.line((0, 130 + i * 50, 900, 130 + i * 50), fill="#b9cbe0", width=2)
+    d.line((110, 0, 110, 1200), fill="#d99a9a", width=3)
+    f = hand(44)
+    for i, t in enumerate(["Adjuster visit", "", "Name, phone, email", "", "What happens next?", "", "When will I hear back?", "", "What else do you need?", "", "What can I throw out?"]):
+        d.text((135, 74 + i * 50), t, font=f, fill=BLUE, stroke_width=1)
+    return save(im, "question-page")
+
+
+def part_tag():
+    im, d = page(560, 300, "#fdfdfb")
+    d.rectangle((8, 8, 552, 292), outline=INK, width=5)
+    for i, t in enumerate(["Supply line", "Kitchen sink", "Dec 3"]):
+        d.text((36, 18 + i * 84), t, font=hand(64), fill=BLUE, stroke_width=2)
+    return save(im, "part-tag")
+
+
 def box_label(code, room, items):
     im, d = page(900, 560, "#fdfdfb")
     d.rectangle((12, 12, 888, 548), outline=INK, width=6)

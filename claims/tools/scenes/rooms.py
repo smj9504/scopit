@@ -21,7 +21,7 @@ def wall_picture(x, y, z, w=0.62, frame=None):
     for dz in (0, h - b):
         box((w, 0.026, b), (x, y - 0.013, z + dz), wood, 0.002)
     for dx in (-(w - b) / 2, (w - b) / 2):
-        box((b, 0.026, h), (x + dx, y - 0.013, z), wood, 0.002)
+        box((b, 0.026, h - 2 * b), (x + dx, y - 0.013, z + b), wood, 0.002)
     box((w - b, 0.008, h - b), (x, y - 0.005, z + b / 2), plain("mat-board", (0.82, 0.81, 0.77), 0.8))
     decal((w * 0.7, w * 0.7 * 660 / 900), (x, y - 0.0105, z + h / 2), papers.landscape_print(), (PI2, 0, 0))
 
@@ -604,7 +604,91 @@ def kitchen_leak():
             "A tape measure stands against the wet wall, and part of another wall has been opened.")
 
 
+def rolled_rug(length, loc, rot, mat, turns=4.5, gap=0.0125, core=0.03):
+    """A rug rolled up and lying on the floor: a spiral strip, so the ends show the layers."""
+    n = int(turns * 40)
+    thick, v, f = gap * 0.8, [], []
+    for i in range(n + 1):
+        a = i / 40 * 2 * math.pi
+        r = core + gap * a / (2 * math.pi)
+        for x in (-length / 2, length / 2):
+            for q in (r, r + thick):
+                v.append((x, q * math.cos(a), q * math.sin(a)))
+    for i in range(n):
+        a, b = i * 4, i * 4 + 4
+        f += [(a, a + 2, b + 2, b), (a + 1, b + 1, b + 3, a + 3), (a, b, b + 1, a + 1), (a + 2, a + 3, b + 3, b + 2)]
+    f += [(0, 1, 3, 2), (n * 4, n * 4 + 2, n * 4 + 3, n * 4 + 1)]
+    low = min(p[2] for p in v)
+    me = bpy.data.meshes.new("rug")
+    me.from_pydata([(x, y, z - low) for x, y, z in v], [], f)
+    o = bpy.data.objects.new("rug", me)
+    bpy.context.collection.objects.link(o)
+    o.data.materials.append(mat)
+    o.location, o.rotation_euler = loc, (0, 0, rot)
+    return o
+
+
+def adjuster_visit():
+    start(OUT, 0.9, 2.2, exposure=0.35)
+    paint = wall_paint("dining", (0.64, 0.62, 0.55), [(2.75, 4.0, 0.0, 0.7, 0.55), (3.35, 4.0, 0.0, 0.6, 0.42)])
+    shell(4.8, 4.0, 2.6, paint, surface("laminate_floor_03", 2.2), (1.5, 0.8, 3.1, 2.2))
+    box((5.0, 0.1, 2.6), (2.4, 4.05, 0), paint)
+    baseboard((4.8, 4.0), (0, 4.0), trim())
+    baseboard((4.8, -1), (4.8, 3.98), trim())
+    tape_up_wall(2.75, 3.994)
+    outlet((1.55, 4.0, 0.38))
+    wall_picture(1.2, 4.0, 1.12)
+    # Kept for the adjuster: the wet rug, rolled up, and a carton with a water line
+    rolled_rug(1.5, (3.75, 2.75, 0), 0.32, surface("curly_teddy_natural", 0.5, bright=0.6))
+    moving_box((0.46, 0.36, 0.34), (4.3, 3.4, 0), -0.2, wet=0.1)
+    # Chairs moved away from the wall
+    model("dining_chair_02", (0.5, 3.35, 0), 0.5, height=0.9)
+    model("dining_chair_02", (1.12, 3.4, 0), 0.1, height=0.9)
+    # The table with everything laid out
+    t = model("wooden_table_02", (1.75, 0.95, 0), 0, width=1.5)
+    t.scale.z *= 0.76 / tops("wooden_table_02")  # the model is as tall as a bar table
+    top = 0.76
+    paper((0.216, 0.279), (1.65, 0.92, top + 0.0003), papers.damage_list(), 0.06)
+    a = papers.photo_print("print-wall", "kitchen-leak", (59, 52, 78, 78))
+    b = papers.photo_print("print-floor", "kitchen-leak", (27, 52, 56, 91))
+    paper((0.152, 0.109), (1.41, 1.02, top + 0.0004), a, 0.22, curl=0.0006)
+    paper((0.152, 0.109), (1.42, 0.88, top + 0.0034), b, -0.12, curl=0.0008)
+    box((0.155, 0.208, 0.009), (1.92, 0.93, top), plain("nb", (0.09, 0.13, 0.2), 0.6), 0.002, (0, 0, -0.1))
+    paper((0.148, 0.2), (1.92, 0.93, top + 0.0095), papers.question_page(), -0.1)
+    pen((2.04, 0.92, top), 1.25)
+    failed_part((2.2, 0.99, top), 0.2)
+    mug((1.77, 1.24, top), rot=0.6)
+    area((3.6, -0.4, 2.3), (3.0, 3.6, 0.6), 1.2, 30, (1, 0.95, 0.88))
+    camera((1.93, -0.02, 1.44), (2.27, 2.3, 0.56), 24)
+    spot("list", (1.65, 0.92, top + 0.002))
+    spot("photos", (1.41, 1.02, top + 0.002))
+    spot("questions", (1.92, 0.93, top + 0.01))
+    spot("part", (2.36, 1.0, top + 0.01))
+    spot("wall", (3.1, 4.0, 0.3))
+    spot("tape", (2.92, 4.0, 0.62))
+    spot("kept-items", (3.7, 2.65, 0.14))
+    return ("A dining room made ready for an insurance adjuster's visit. A sample damage list, photo prints, a page of questions, and a broken water line in a labeled bag "
+            "are laid out on a table. Behind it, a tape measure stands against a water-stained wall, next to a rolled-up rug and a damp box.")
+
+
+def failed_part(loc, rot):
+    """A short piece of split supply line in a clear zip bag, with a paper tag."""
+    braid = plain("braid", (0.5, 0.5, 0.52), 0.35, 0.9, bump=1.0, bump_scale=900)
+    brass = plain("brass", (0.72, 0.5, 0.2), 0.3, 1.0)
+    clear = film("bag", 0.1)
+    clear.node_tree.nodes["Fresnel"].inputs["IOR"].default_value = 1.1  # soft shine, or it looks like foil
+    p = [
+        tube([(-0.063, -0.025, 0.011), (-0.02, -0.012, 0.009), (0.035, -0.035, 0.009), (0.08, -0.02, 0.009)], 0.0065, braid),
+        cyl(0.0105, 0.024, (-0.072, -0.027, 0.011), brass, (0, PI2, 0.2)),
+        decal((0.084, 0.045), (0.01, 0.03, 0.0075), papers.part_tag(), (0, 0, 0.05)),
+        pillow(0.25, 0.17, 0.03, (0, 0, 0.0155), clear),
+        box((0.246, 0.006, 0.003), (0, 0.079, 0.014), plain("bag-zip", (0.05, 0.2, 0.6), 0.4), 0.001),
+    ]
+    return group(p, loc, rot)
+
+
 SCENES = {
+    "adjuster-visit": adjuster_visit,
     "drying-room": drying_room,
     "open-wall": open_wall,
     "living-room": living_room,

@@ -1,4 +1,37 @@
 {
+  "adjuster-visit": {
+    "alt": "A dining room made ready for an insurance adjuster's visit. A sample damage list, photo prints, a page of questions, and a broken water line in a labeled bag are laid out on a table. Behind it, a tape measure stands against a water-stained wall, next to a rolled-up rug and a damp box.",
+    "spots": {
+      "list": [
+        24.3,
+        85.7
+      ],
+      "photos": [
+        10.8,
+        81.4
+      ],
+      "questions": [
+        41.2,
+        81.7
+      ],
+      "part": [
+        64.9,
+        74.0
+      ],
+      "wall": [
+        58.9,
+        39.2
+      ],
+      "tape": [
+        56.4,
+        30.6
+      ],
+      "kept-items": [
+        78.7,
+        57.4
+      ]
+    }
+  },
   "burst-line": {
     "alt": "Under a kitchen sink where a water supply line has just burst. Water sprays from the broken hose and has run across the cabinet and the tile floor.",
     "spots": {
