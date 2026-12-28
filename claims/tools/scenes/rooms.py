@@ -589,7 +589,7 @@ def kitchen_leak():
     spot("belongings", (0.95, 1.5, 0.55))
     spot("work", (4.6, d, 0.98))
     return ("A kitchen with a burst supply line under the sink. Water covers the floor, has soaked the bottom of a wall, and has reached a chair and a box. "
-            "Part of another wall has been opened. Numbers mark the five shots listed below.")
+            "A tape measure stands against the wet wall, and part of another wall has been opened.")
 
 
 SCENES = {

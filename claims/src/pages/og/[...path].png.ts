@@ -142,26 +142,6 @@ const iconDisc = (d: string, size: number, dark: boolean) =>
     [icon(d, dark ? '#ffffff' : INK, Math.round(size * 0.55))],
   );
 
-const pin = (n: number, size: number, style: Record<string, unknown> = {}) =>
-  h(
-    'div',
-    {
-      display: 'flex',
-      flexShrink: 0,
-      alignItems: 'center',
-      justifyContent: 'center',
-      width: `${size}px`,
-      height: `${size}px`,
-      borderRadius: '50%',
-      background: INK,
-      color: '#ffffff',
-      fontSize: `${Math.round(size * 0.52)}px`,
-      fontWeight: 500,
-      ...style,
-    },
-    String(n),
-  );
-
 const panel = (children: Child[], style: Record<string, unknown> = {}) =>
   h('div', { display: 'flex', flexDirection: 'column', background: RAISED, borderRadius: '14px', ...style }, children);
 

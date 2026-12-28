@@ -1,23 +1,24 @@
 ---
+/**
+ * Home page. Many visitors are middle-aged or older and arrive worried, so it
+ * has to work at a glance: one message, four steps, large type, strong
+ * contrast. Keep each block to a line or two. Detail goes in the guides or
+ * inside the fold-out checklist.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PhotoMap from '../components/figures/PhotoMap.astro';
 import Checklist from '../components/Checklist.astro';
-import RowList from '../components/RowList.astro';
 import Disclosure from '../components/Disclosure.astro';
-import { getGuides, guideLink, guideRow } from '../content-helpers';
+import ScenePicture from '../components/visuals/ScenePicture.astro';
+import { getGuides, guideRow } from '../content-helpers';
 import { organizationLd, websiteLd } from '../seo/jsonld';
 import { href } from '../site';
-import { BEFORE_THE_PLUMBER_LEAVES } from '../data/checklists';
+import { BEFORE_THE_PLUMBER_LEAVES, FIRST_STEPS } from '../data/checklists';
 
-const guides = await getGuides();
-const newest = (audience: string, count: number) =>
-  guides
-    .filter((g) => g.data.audience === audience)
-    .slice(0, count)
-    .map((g) => guideRow(g, false));
-const guideItems = newest('homeowner', 5);
-const contractorItems = newest('contractor', 3);
-const afterRepairs = await guideLink('can-you-file-a-claim-after-repairs');
+/** The newest guides for homeowners. The rest are one tap away, under All guides. */
+const guides = (await getGuides())
+  .filter((g) => g.data.audience === 'homeowner')
+  .slice(0, 6)
+  .map((g) => guideRow(g));
 ---
 
 <BaseLayout
@@ -27,106 +28,124 @@ const afterRepairs = await guideLink('can-you-file-a-claim-after-repairs');
   section="homeowners"
   jsonLd={[organizationLd(), websiteLd()]}
 >
-  <section class="hero">
-    <div class="container hero__grid">
-      <div class="hero__copy">
-        <p class="label">For homeowners in Virginia, Maryland, and DC</p>
-        <h1>
-          <span class="hero__line">Pipe burst?</span>{' '}
-          <span class="hero__line">Water damage?</span>{' '}
-          <mark class="hero__line">You may be able to file a claim.</mark>
-        </h1>
-        <p class="lede">
-          It’s common to call a plumber, pay for the repair, and move on without checking whether your home insurance
-          could cover part of the damage. These free guides explain how claims work, in plain language.
-        </p>
-        <div class="btn-row">
-          <a class="btn btn--primary" href="#checklist">Start the checklist <span class="btn__arrow" aria-hidden="true">↓</span></a>
-          <a class="btn" href={href('/guides/')}>Read the guides</a>
+  <div class="home">
+    <section class="hero">
+      <div class="container hero__grid">
+        <div>
+          <h1>
+            <span class="hero__ask">Pipe burst? Water damage?</span>{' '}
+            <span class="hero__answer">Your insurance may help pay.</span>
+          </h1>
+          <p class="hero__lede">Take photos before you repair.</p>
+          <a class="btn btn--primary home__btn" href="#checklist">
+            Show me what to do <span class="btn__arrow" aria-hidden="true">↓</span>
+          </a>
+          <p class="hero__note">Free for homeowners in Virginia, Maryland, and DC</p>
         </div>
-        <p class="hero__note mono">Free to read · No sign-up · General information, not legal advice</p>
+        <div class="hero__art">
+          <ScenePicture scene="kitchen-leak" eager sizes="(min-width: 960px) 560px, 94vw" />
+        </div>
       </div>
-      <PhotoMap />
-    </div>
-  </section>
+    </section>
 
-  <section class="section">
-    <div class="container home-checklist">
-      <div class="home-checklist__intro">
-        <p class="label">Step one</p>
-        <h2 class="home-checklist__title">Before the plumber leaves</h2>
-        <p>
-          A few minutes of documentation keeps your options open, even if you are not sure you want to file a claim. Tick
-          the boxes as you go. Nothing is saved or sent.
-        </p>
-        <p>
-          <a href={href('/guides/before-you-repair-water-damage-checklist/')}>Read the full checklist guide</a>
-        </p>
+    <section class="section" id="checklist" aria-labelledby="steps-title">
+      <div class="container">
+        <h2 id="steps-title">Do these 4 things first</h2>
+        <ol class="steps">
+          {
+            FIRST_STEPS.map((step, i) => (
+              <li class="step">
+                <span class="step__top" aria-hidden="true">
+                  <svg class="step__icon" viewBox="0 0 24 24">
+                    <path d={step.icon} />
+                  </svg>
+                  <span class="step__num">{i + 1}</span>
+                </span>
+                <h3>{step.title}</h3>
+                <p>{step.detail}</p>
+              </li>
+            ))
+          }
+        </ol>
+        <details class="more">
+          <summary class="btn home__btn">
+            See the full checklist <span class="more__mark" aria-hidden="true"></span>
+          </summary>
+          <Checklist
+            id="full-checklist"
+            label="Water damage checklist"
+            items={BEFORE_THE_PLUMBER_LEAVES}
+            footLink={{ label: 'Read the full guide', path: '/guides/before-you-repair-water-damage-checklist/' }}
+          />
+        </details>
       </div>
-      <Checklist
-        id="checklist"
-        title="Water damage checklist"
-        items={BEFORE_THE_PLUMBER_LEAVES}
-        footLink={afterRepairs ? { label: 'Can you still file after repairs are done?', path: afterRepairs } : undefined}
-      />
-    </div>
-  </section>
+    </section>
 
-  <section class="section" aria-labelledby="guides-title">
-    <div class="container">
-      <div class="section__head">
-        <h2 id="guides-title">New guides for homeowners</h2>
-        <a href={href('/guides/')}>All guides</a>
-      </div>
-      <RowList items={guideItems} label="New guides for homeowners" />
-      {
-        contractorItems.length > 0 && (
-          <>
-            <div class="section__head home-contractors">
-              <h2 id="contractors-title">New guides for contractors</h2>
-            </div>
-            <RowList items={contractorItems} label="New guides for contractors" />
-          </>
-        )
-      }
-    </div>
-  </section>
-
-  <section class="section about-strip" aria-labelledby="about-title">
-    <div class="container about-strip__grid">
-      <div>
-        <p class="label">About this site</p>
-        <h2 id="about-title">Who runs this site</h2>
-      </div>
-      <div class="about-strip__body">
-        <p>
-          Scopit Claims is run by <a href="https://www.scopit.work">Scopit</a>, a company that makes estimating software
-          for restoration contractors. We are not an insurer, agent, adjuster, or law firm, and we never contact
-          homeowners first.
-        </p>
-        <p>
-          If you want help with a claim, our directory lists public adjusters whose licenses we have checked with the
-          state. You decide whether to contact any of them.
-        </p>
-        <ul class="facts">
-          <li><span class="facts__mark" aria-hidden="true">—</span> Free to read. No ads.</li>
-          <li><span class="facts__mark" aria-hidden="true">—</span> We never sell your information. A message goes only to the adjusters you pick.</li>
-          <li><span class="facts__mark" aria-hidden="true">—</span> Adjusters pay nothing to be listed. Listings are in alphabetical order.</li>
+    <section class="section" aria-labelledby="guides-title">
+      <div class="container">
+        <div class="section__head">
+          <h2 id="guides-title">Guides</h2>
+          <a href={href('/guides/')}>All guides</a>
+        </div>
+        <ul class="guides">
+          {
+            guides.map((g) => (
+              <li>
+                <a href={href(g.path)}>
+                  {g.thumb && <img src={href(`/scenes/${g.thumb}-800.jpg`)} alt="" width="800" height="450" loading="lazy" decoding="async" />}
+                  <span>{g.title}</span>
+                  <span class="guides__arrow" aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))
+          }
         </ul>
-        <Disclosure />
-        <div class="btn-row about-strip__links">
-          <a class="btn" href={href('/find-an-adjuster/')}>Find a licensed adjuster</a>
-          <a class="btn" href={href('/about/')}>How verification works</a>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="help-title">
+      <div class="container">
+        <div class="help">
+          <div>
+            <h2 id="help-title">Need help with your claim?</h2>
+            <p>A public adjuster works for you, not the insurance company. They charge a fee.</p>
+            <a class="btn home__btn" href={href('/find-an-adjuster/')}>Find a public adjuster</a>
+          </div>
+          <ul class="promises">
+            <li>This site is free. No ads.</li>
+            <li>We check every adjuster’s license.</li>
+            <li>We never sell your information.</li>
+            <li>We never contact you first.</li>
+          </ul>
+          <div class="help__foot">
+            <Disclosure />
+            <a href={href('/about/')}>About us</a>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 </BaseLayout>
 
 <style>
+  /* Larger and heavier than the rest of the site: this page is read at a glance. */
+  .home {
+    font-size: 1.25rem;
+    line-height: 1.5;
+  }
+  .home h2 {
+    font-size: clamp(1.875rem, 1.6rem + 1.2vw, 2.5rem);
+    font-weight: 500;
+  }
+  .home__btn {
+    min-height: 56px;
+    padding-inline: 1.75rem;
+    font-size: 1.25rem;
+  }
+
   .hero {
-    border-bottom: 1px solid var(--rail);
     padding-block: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--rail);
   }
   .hero__grid {
     display: grid;
@@ -134,90 +153,244 @@ const afterRepairs = await guideLink('can-you-file-a-claim-after-repairs');
     align-items: center;
   }
   .hero h1 {
-    margin-top: var(--space-2);
+    margin-bottom: var(--space-3);
+    font-weight: 600;
   }
-  /* One phrase a line: the two questions, then the answer. */
-  .hero__line {
+  .hero__ask,
+  .hero__answer {
     display: block;
   }
-  .hero .lede {
+  /* The question is the way in; the answer is the message, so it is the big line. */
+  .hero__ask {
+    margin-bottom: 0.75rem;
+    font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--ink-soft);
+  }
+  .hero__answer {
+    font-size: clamp(2.5rem, 1.7rem + 3.4vw, 4rem);
+  }
+  .hero__lede {
     margin-bottom: var(--space-3);
+    font-size: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+    text-wrap: balance;
   }
   .hero__note {
     margin: var(--space-2) 0 0;
-    font-size: 0.9375rem;
-    color: var(--muted);
+    font-size: 1.125rem;
+    color: var(--ink-soft);
+  }
+  .hero__art :global(.scene img) {
+    border-radius: var(--radius-lg);
+    box-shadow: var(--lift);
   }
   @media (min-width: 960px) {
     .hero__grid {
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: var(--space-5);
     }
+    .hero {
+      padding-block: var(--space-5);
+    }
   }
-  .home-contractors {
-    margin-top: var(--space-5);
-  }
-  .home-checklist {
+
+  .steps {
     display: grid;
-    gap: var(--space-4);
-    align-items: start;
-  }
-  .home-checklist__title {
-    margin-top: var(--space-1);
-  }
-  @media (min-width: 960px) {
-    .home-checklist {
-      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-      gap: var(--space-5);
-    }
-    .home-checklist__intro {
-      position: sticky;
-      top: 1.5rem;
-    }
-  }
-  /* A cream stage inside the page rather than a full-width band. */
-  .about-strip__grid {
-    display: grid;
-    gap: var(--space-2) var(--space-5);
-    width: calc(100% - 2 * var(--gutter));
-    max-width: calc(var(--container) - 2 * var(--gutter));
-    background: var(--paper);
-    border-radius: var(--radius-lg);
-    padding: var(--space-4) var(--space-3);
-  }
-  @media (min-width: 640px) {
-    .about-strip__grid {
-      padding: var(--space-5) var(--space-4);
-    }
-  }
-  @media (min-width: 960px) {
-    .about-strip__grid {
-      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    }
-  }
-  .about-strip__body {
-    max-width: var(--measure);
-  }
-  .facts {
-    list-style: none;
-    padding: 0;
+    gap: var(--space-2);
     margin: var(--space-3) 0;
-    border-top: 1px solid rgba(0, 0, 0, 0.07);
+    padding: 0;
+    list-style: none;
   }
-  .facts li {
+  .step {
     display: grid;
-    grid-template-columns: 1.5rem 1fr;
-    padding: 0.7rem 0;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem 1.25rem;
+    padding: var(--space-3);
+    border-radius: var(--radius-lg);
+    background: var(--paper);
   }
-  .facts__mark {
-    color: var(--faint);
+  .step__top {
+    position: relative;
+    grid-row: span 2;
+    width: 4rem;
+    height: 4rem;
   }
-  .about-strip :global(.disclosure) {
+  .step__icon {
+    width: 100%;
+    height: 100%;
+    padding: 0.875rem;
+    border-radius: 50%;
     background: var(--raised);
     box-shadow: var(--lift);
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
-  .about-strip__links {
-    margin-top: var(--space-3);
+  .step__num {
+    position: absolute;
+    top: -0.375rem;
+    left: -0.375rem;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .step h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+  .step p {
+    margin: 0;
+    font-size: 1.125rem;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+  @media (min-width: 640px) {
+    .steps {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 1040px) {
+    .steps {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .step {
+      grid-template-columns: 1fr;
+      align-content: start;
+    }
+    .step__top {
+      grid-row: auto;
+      margin-bottom: var(--space-2);
+    }
+  }
+
+  .more summary {
+    list-style: none;
+  }
+  .more summary::-webkit-details-marker {
+    display: none;
+  }
+  .more__mark::before {
+    content: '+';
+  }
+  .more[open] .more__mark::before {
+    content: '−';
+  }
+  .more[open] summary {
+    margin-bottom: var(--space-3);
+  }
+  .more :global(.clipboard) {
+    max-width: 48rem;
+  }
+
+  .guides {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule);
+  }
+  .guides li {
+    border-bottom: var(--rule);
+  }
+  .guides a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: 72px;
+    padding-block: 1rem;
+    font-size: 1.375rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+  .guides img {
+    flex: none;
+    width: 6.5rem;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: 0.5rem;
+    object-fit: cover;
+    background: var(--paper);
+  }
+  .guides a > span:not(.guides__arrow) {
+    flex: 1;
+  }
+  .guides a:hover span:not(.guides__arrow) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .help {
+    display: grid;
+    gap: var(--space-4) var(--space-5);
+    padding: var(--space-4) var(--space-3);
+    border-radius: var(--radius-lg);
+    background: var(--paper);
+  }
+  .help p {
+    max-width: 32ch;
+    margin-bottom: var(--space-3);
+  }
+  .promises {
+    display: grid;
+    gap: var(--space-2);
+    align-content: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-weight: 500;
+  }
+  .promises li {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .promises li::before {
+    content: '';
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--ink)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / 1.125rem no-repeat;
+  }
+  .help__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    font-size: 1.125rem;
+  }
+  .help .help__foot :global(.disclosure) {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    background: none;
+    font-size: 1.125rem;
+  }
+  @media (min-width: 860px) {
+    .help {
+      grid-template-columns: 1fr 1fr;
+      padding: var(--space-5) var(--space-4) var(--space-4);
+    }
+    .help__foot {
+      grid-column: 1 / -1;
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--edge);
+    }
   }
 </style>
