@@ -1,14 +1,15 @@
 /**
  * Scopit - Guides index
- * Route: /guides  (public, indexable, prerendered with body)
+ * Routes: /guides and /guides/page/2, 3...  (public, indexable, prerendered with body)
  *
  * Lists every published Markdown guide in src/content/guides/, newest first,
  * so a new .md file shows up here (and in the crawlable HTML) on the next
  * build. The newest one gets the panel beside the hero, where the landing page
- * shows the product.
+ * shows the product. Each page of the list has its own address, so search
+ * engines reach the older guides and Back returns to the same page.
  */
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { GUIDES, type GuideMeta } from 'virtual:guides';
 import { useArrivalScroll } from '@/hooks/useArrivalScroll';
@@ -19,11 +20,14 @@ import CtaBand from '@/components/site/CtaBand';
 import HeadingText from '@/components/site/HeadingText';
 import GuideDate from '@/components/guides/GuideDate';
 import GuideList from '@/components/guides/GuideList';
-import { GUIDES_INDEX } from '@/content/guides/guidesIndex';
+import GuidePagination from '@/components/guides/GuidePagination';
+import NotFoundPage from '@/pages/public/NotFoundPage';
+import { GUIDES_INDEX, guidesPageMeta, guidesPagePath, paginateGuides } from '@/content/guides/guidesIndex';
 import '@/components/guides/guides.css';
 
 const ORIGIN = 'https://www.scopit.work';
 const NEWEST_SECTIONS = 4;
+const PAGES = paginateGuides(GUIDES);
 
 const NewestGuide: React.FC<{ guide: GuideMeta }> = ({ guide }) => (
   <article className="gd-panel gd-newest">
@@ -46,8 +50,13 @@ const NewestGuide: React.FC<{ guide: GuideMeta }> = ({ guide }) => (
   </article>
 );
 
-const GuidesIndexPage: React.FC = () => {
-  const [newest, ...rest] = GUIDES;
+const GuidesListPage: React.FC<{ page: number }> = ({ page }) => {
+  const guides = PAGES[page - 1];
+  const first = PAGES.slice(0, page - 1).reduce((n, p) => n + p.length, 0) + 1;
+  const newest = page === 1 ? guides[0] : undefined;
+  const listed = page === 1 ? guides.slice(1) : guides;
+  const { title, description } = guidesPageMeta(page);
+  const path = guidesPagePath(page);
 
   useArrivalScroll();
 
@@ -57,15 +66,16 @@ const GuidesIndexPage: React.FC = () => {
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: `${ORIGIN}/` },
       { '@type': 'ListItem', position: 2, name: 'Guides', item: `${ORIGIN}${GUIDES_INDEX.path}` },
+      ...(page > 1 ? [{ '@type': 'ListItem', position: 3, name: `Page ${page}`, item: `${ORIGIN}${path}` }] : []),
     ],
   };
 
   const itemListLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    itemListElement: GUIDES.map((g, i) => ({
+    itemListElement: guides.map((g, i) => ({
       '@type': 'ListItem',
-      position: i + 1,
+      position: first + i,
       url: `${ORIGIN}${g.path}`,
       name: g.h1,
     })),
@@ -73,7 +83,7 @@ const GuidesIndexPage: React.FC = () => {
 
   return (
     <div className="lp">
-      <Seo title={GUIDES_INDEX.title} description={GUIDES_INDEX.description} path={GUIDES_INDEX.path} />
+      <Seo title={title} description={description} path={path} />
       <Helmet>
         <script type="application/ld+json">{JSON.stringify(breadcrumbLd)}</script>
         <script type="application/ld+json">{JSON.stringify(itemListLd)}</script>
@@ -82,21 +92,39 @@ const GuidesIndexPage: React.FC = () => {
       <SiteHeader />
 
       <main>
-        <section className="lp-hero">
-          <div className="lp-container lp-split">
-            <div className="lp-hero__copy">
-              <h1>{GUIDES_INDEX.h1}</h1>
-              <p className="lp-hero__sub">{GUIDES_INDEX.subhead}</p>
+        {page === 1 ? (
+          <section className="lp-hero">
+            <div className="lp-container lp-split">
+              <div className="lp-hero__copy">
+                <h1>{GUIDES_INDEX.h1}</h1>
+                <p className="lp-hero__sub">{GUIDES_INDEX.subhead}</p>
+              </div>
+              {newest && <NewestGuide guide={newest} />}
             </div>
-            {newest && <NewestGuide guide={newest} />}
-          </div>
-        </section>
+          </section>
+        ) : (
+          <section className="gd-hero gd-hero--page">
+            <div className="lp-container">
+              <nav className="gd-crumbs" aria-label="Breadcrumb">
+                <Link to="/">Home</Link>
+                <span aria-hidden="true">/</span>
+                <Link to={GUIDES_INDEX.path}>Guides</Link>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">Page {page}</span>
+              </nav>
+              <h1>{GUIDES_INDEX.h1}</h1>
+            </div>
+          </section>
+        )}
 
-        {rest.length > 0 && (
+        {listed.length > 0 && (
           <section className="gd-more" aria-labelledby="more-guides">
             <div className="lp-container">
-              <h2 id="more-guides" className="lp-h2">More guides</h2>
-              <GuideList guides={rest} summary="dek" />
+              <h2 id="more-guides" className="lp-h2">
+                {page === 1 ? 'More guides' : `Guides ${first} to ${first + guides.length - 1} of ${GUIDES.length}`}
+              </h2>
+              <GuideList guides={listed} summary="dek" />
+              <GuidePagination page={page} pages={PAGES.length} />
             </div>
           </section>
         )}
@@ -111,6 +139,17 @@ const GuidesIndexPage: React.FC = () => {
       <SiteFooter />
     </div>
   );
+};
+
+/** `page` is passed when prerendering, where there is no route to read it from. */
+const GuidesIndexPage: React.FC<{ page?: number }> = ({ page }) => {
+  const { page: param } = useParams();
+  const current = page ?? (param === undefined ? 1 : /^[1-9]\d*$/.test(param) ? Number(param) : 0);
+
+  // /guides/page/1 is not an address: page 1 is /guides.
+  if (!PAGES[current - 1] || param === '1') return <NotFoundPage />;
+  // The key makes each page arrive like a new one, at the top.
+  return <GuidesListPage key={current} page={current} />;
 };
 
 export default GuidesIndexPage;

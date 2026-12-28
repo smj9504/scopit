@@ -22,6 +22,7 @@ export default defineConfig({
       'src/components/features/tools/bathroom-estimate/**/*.test.ts',
       'src/components/features/tools/unit-prices/**/*.test.ts',
       'src/utils/**/*.test.ts',
+      'src/content/**/*.test.ts',
     ],
   },
 });
