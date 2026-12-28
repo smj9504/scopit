@@ -4,18 +4,19 @@ import PhotoMap from '../components/figures/PhotoMap.astro';
 import Checklist from '../components/Checklist.astro';
 import RowList from '../components/RowList.astro';
 import Disclosure from '../components/Disclosure.astro';
-import { getGuides, guideLink, guidePath } from '../content-helpers';
+import { getGuides, guideLink, guideRow } from '../content-helpers';
 import { organizationLd, websiteLd } from '../seo/jsonld';
 import { href } from '../site';
 import { BEFORE_THE_PLUMBER_LEAVES } from '../data/checklists';
 
 const guides = await getGuides();
-const guideItems = guides.map((g) => ({
-  title: g.data.title,
-  description: g.data.description,
-  path: guidePath(g),
-  lastReviewed: g.data.lastReviewed,
-}));
+const newest = (audience: string, count: number) =>
+  guides
+    .filter((g) => g.data.audience === audience)
+    .slice(0, count)
+    .map((g) => guideRow(g, false));
+const guideItems = newest('homeowner', 5);
+const contractorItems = newest('contractor', 3);
 const afterRepairs = await guideLink('can-you-file-a-claim-after-repairs');
 ---
 
@@ -74,10 +75,20 @@ const afterRepairs = await guideLink('can-you-file-a-claim-after-repairs');
   <section class="section" aria-labelledby="guides-title">
     <div class="container">
       <div class="section__head">
-        <h2 id="guides-title">Guides</h2>
+        <h2 id="guides-title">New guides for homeowners</h2>
         <a href={href('/guides/')}>All guides</a>
       </div>
-      <RowList items={guideItems} label="Guides" />
+      <RowList items={guideItems} label="New guides for homeowners" />
+      {
+        contractorItems.length > 0 && (
+          <>
+            <div class="section__head home-contractors">
+              <h2 id="contractors-title">New guides for contractors</h2>
+            </div>
+            <RowList items={contractorItems} label="New guides for contractors" />
+          </>
+        )
+      }
     </div>
   </section>
 
@@ -142,6 +153,9 @@ const afterRepairs = await guideLink('can-you-file-a-claim-after-repairs');
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
       gap: var(--space-5);
     }
+  }
+  .home-contractors {
+    margin-top: var(--space-5);
   }
   .home-checklist {
     display: grid;

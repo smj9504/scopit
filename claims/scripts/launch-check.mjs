@@ -14,7 +14,7 @@
  * Warnings:
  *   - guides and notes that are not published (hidden from the site)
  *   - published guides with unverified state-rule rows (those rows are hidden)
- *   - published guides and notes with neither a photo nor a drawing
+ *   - published guides and notes with neither a photo nor a picture
  *   - Cloudflare secrets that cannot be checked from the repository
  */
 import { readdir, readFile } from 'node:fs/promises';
@@ -30,11 +30,13 @@ function frontMatter(text) {
   const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   return m ? m[1] : '';
 }
+const todayEastern = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+const scheduled = [];
 const field = (fm, name) => fm.match(new RegExp(`^${name}:\\s*(.+)$`, 'm'))?.[1]?.trim().replace(/^["']|["']$/g, '');
 
 for (const collection of ['guides', 'notes', 'legal']) {
   const dir = join(ROOT, 'src/content', collection);
-  for (const file of (await readdir(dir)).filter((f) => f.endsWith('.md'))) {
+  for (const file of (await readdir(dir)).filter((f) => f.endsWith('.md') && !f.startsWith('_'))) {
     const text = await readFile(join(dir, file), 'utf8');
     const fm = frontMatter(text);
     const where = `src/content/${collection}/${file}`;
@@ -43,11 +45,12 @@ for (const collection of ['guides', 'notes', 'legal']) {
       warnings.push(`${where}: status is "${status}", so it is not on the site (no page, list entry, or links)`);
       continue;
     }
+    if (field(fm, 'date') > todayEastern) scheduled.push(`${field(fm, 'date')}  ${where}`);
     if (field(fm, 'attorneyReview') === 'pending') blockers.push(`${where}: shown on the site but needs attorney review`);
     const unverifiedRules = (fm.match(/^\s+verified:\s*false\s*$/gm) ?? []).length;
     if (unverifiedRules) warnings.push(`${where}: ${unverifiedRules} state-rule row(s) not verified (left out of the table)`);
-    if ((collection === 'guides' || collection === 'notes') && !/^(photo|figure):/m.test(fm)) {
-      warnings.push(`${where}: no photo or drawing (no image is shown)`);
+    if ((collection === 'guides' || collection === 'notes') && !/^(photo|figure|visuals):/m.test(fm)) {
+      warnings.push(`${where}: no photo or picture (no image is shown)`);
     }
   }
 }
@@ -67,6 +70,7 @@ warnings.push('Cloudflare secrets cannot be checked from here: CF_D1_API_TOKEN, 
 console.log('Scopit Claims launch check\n');
 if (blockers.length) console.log(`BLOCKERS (${blockers.length})\n- ${blockers.join('\n- ')}\n`);
 if (warnings.length) console.log(`Warnings (${warnings.length})\n- ${warnings.join('\n- ')}\n`);
+if (scheduled.length) console.log(`Scheduled posts (${scheduled.length})\n- ${scheduled.sort().join('\n- ')}\n`);
 console.log('Manual items are in docs/LAUNCH_CHECKLIST.md.');
 if (blockers.length) {
   console.log('\nNot ready to launch.');

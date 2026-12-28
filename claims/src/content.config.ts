@@ -1,6 +1,6 @@
 /**
  * Typed content collections.
- *   guides     — homeowner guides (src/content/guides/*.md)
+ *   guides     — guides for homeowners and contractors (src/content/guides/*.md)
  *   notes      — adjuster estimating notes (src/content/notes/*.md)
  *   legal      — Privacy, Terms, Disclaimer, PA Listing Terms (src/content/legal/*.md)
  *   adjusters  — directory profiles. Loaded from Cloudflare D1 at build time;
@@ -12,6 +12,7 @@ import { z } from 'astro/zod';
 import { STATE_CODES, LOSS_TYPE_CODES } from './shared/constants';
 import { directoryLoader } from './directory/loader';
 import { FIGURES } from './components/figures/names';
+import { visuals } from './components/visuals/schema';
 
 const stateCode = z.enum(STATE_CODES as [string, ...string[]]);
 const lossType = z.enum(LOSS_TYPE_CODES as [string, ...string[]]);
@@ -22,7 +23,11 @@ const source = z.object({
   url: z.url({ protocol: /^https$/ }),
 });
 
-/** Publication status. Only "published" entries are built, listed, or linked; visitors never see the rest. */
+/**
+ * Publication status. Only "published" entries whose date has come are built,
+ * listed, or linked; visitors never see the rest. The daily rebuild puts a
+ * future-dated entry online on its date.
+ */
 const status = z.enum(['placeholder', 'draft', 'published']);
 
 const faq = z.object({ question: z.string(), answer: z.string() });
@@ -46,13 +51,16 @@ const stateRule = z.object({
 const photo = z.object({ src: z.string(), alt: z.string().min(10) });
 
 const guides = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/guides' }),
+  loader: glob({ pattern: '[!_]*.md', base: './src/content/guides' }),
   schema: z.object({
     title: z.string().max(80),
+    /** Who it is written for. Sets the label, the disclaimer, and the tag in lists. */
+    audience: z.enum(['homeowner', 'contractor']).default('homeowner'),
     /** Meta description: 50–160 characters. */
     description: z.string().min(50).max(160),
     /** Plain-language summary shown at the top of the guide. */
     summary: z.string().min(40),
+    /** The day it goes online. A future date is a scheduled post. */
     date: z.coerce.date(),
     lastReviewed: z.coerce.date(),
     states: z.array(stateCode).min(1),
@@ -65,11 +73,13 @@ const guides = defineCollection({
     faq: z.array(faq).default([]),
     /** Slugs (file names) of related guides. */
     related: z.array(z.string()).default([]),
-    /** Sort order on lists. */
-    order: z.number().int(),
+    /** Lists are newest first; this sorts guides with the same date (low first). */
+    order: z.number().int().default(100),
     /** Set to serve the guide outside /guides/, e.g. "/what-is-a-public-adjuster/". */
     permalink: z.string().regex(/^\/[a-z0-9-/]+\/$/).optional(),
-    /** Drawing that explains the guide. Update it when the text it repeats changes. */
+    /** Pictures, charts and sample forms (components/visuals/schema.ts). The first is shown at the top. */
+    visuals,
+    /** One of the older hand-built drawings, shown at the top instead. Update it when the text it repeats changes. */
     figure: z.enum(FIGURES).optional(),
     /** Real job-site photo, shown instead of the drawing. */
     photo: photo.optional(),
@@ -78,7 +88,7 @@ const guides = defineCollection({
 });
 
 const notes = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/notes' }),
+  loader: glob({ pattern: '[!_]*.md', base: './src/content/notes' }),
   schema: z.object({
     title: z.string().max(90),
     description: z.string().min(50).max(160),
@@ -90,7 +100,8 @@ const notes = defineCollection({
     tags: z.array(z.string()).default([]),
     lossTypes: z.array(lossType).default([]),
     related: z.array(z.string()).default([]),
-    order: z.number().int(),
+    order: z.number().int().default(100),
+    visuals,
     photo: photo.optional(),
   }),
 });

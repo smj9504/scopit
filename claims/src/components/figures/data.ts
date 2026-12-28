@@ -27,15 +27,16 @@ export const FIGURE_TEXT: Record<FigureName, { title: string; note: string }> = 
 
 /**
  * The photos in "Photograph everything before it is moved" in
- * before-you-repair-water-damage-checklist.md, in its order. x, y, w and h place
- * each camera frame in the kitchen drawn by photo-map-scene.ts (960 × 520).
+ * before-you-repair-water-damage-checklist.md, in its order. `at` is a spot in
+ * the kitchen-leak scene (components/visuals/scenes.json).
  */
+export const PHOTO_SCENE = 'kitchen-leak' as const;
 export const PHOTO_SHOTS = [
-  { title: 'The source.', detail: 'Before anyone repairs it.', x: 392, y: 262, w: 136, h: 136 },
-  { title: 'Each room.', detail: 'From the doorway or a corner.', x: 36, y: 36, w: 888, h: 448 },
-  { title: 'Close-ups.', detail: 'Use a tape measure to show how high the water reached.', x: 620, y: 272, w: 100, h: 172 },
-  { title: 'Your belongings.', detail: 'Include brands and model numbers.', x: 54, y: 238, w: 152, h: 218 },
-  { title: 'Work in progress.', detail: 'Any opened wall, floor, or cabinet.', x: 738, y: 226, w: 178, h: 188 },
+  { title: 'The source.', detail: 'Before anyone repairs it.', at: 'source' },
+  { title: 'Each room.', detail: 'From the doorway or a corner.', at: 'room' },
+  { title: 'Close-ups.', detail: 'Use a tape measure to show how high the water reached.', at: 'close-up' },
+  { title: 'Your belongings.', detail: 'Include brands and model numbers.', at: 'belongings' },
+  { title: 'Work in progress.', detail: 'Any opened wall, floor, or cabinet.', at: 'work' },
 ];
 
 /**

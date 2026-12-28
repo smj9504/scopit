@@ -5,13 +5,13 @@ Run `npm run launch-check` first. It catches the content and config blockers aut
 ## Content
 
 - [ ] Final text pasted into the four guides; `status: published` set on each (until then a guide is not on the site at all)
-- [ ] Final text for the four estimating notes; `status: published` (the notes list and nav link appear once one is published)
+- [x] Final text for the four estimating notes; `status: published` (2026-12-28)
 - [ ] State-rule rows written and checked; `verified: true` on each; `lastReviewed` updated
 - [ ] FAQ entries added only where the page really answers them
 - [ ] Every guide still has a summary, sources, a last-reviewed date, and the disclaimer (the template adds the disclaimer)
-- [ ] Drawings (`figure:` in a guide's front matter, and the home hero) match the final text. A real job-site photo (`photo:`, with useful alt text) replaces a guide's drawing. No stock or generated photos
+- [ ] Pictures (`visuals:` or `figure:` in front matter, and the home hero) match the final text. 3D scenes keep the line that says they are not photos. A real job-site photo (`photo:`, with useful alt text) replaces a guide's drawing. No stock photos, and nothing made-up shown as a real photo
 - [ ] Home page, checklist, About, and Contact copy reviewed
-- [ ] Decision on the "Xactimate" note title (docs/PLAN.md, open question 1)
+- [x] Decision on the "Xactimate" note title: renamed to "Estimate-writing habits that save a supplement"
 
 ## Legal (attorney)
 

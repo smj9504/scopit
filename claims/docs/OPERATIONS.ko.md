@@ -20,7 +20,7 @@
 
 - [ ] PR #11 검토 후 `main`에 머지. 머지만으로는 아무것도 공개되지 않습니다.
 - [ ] 남은 결정 6가지 답하기 (`PLAN.md` "Open questions"):
-  1. 노트 제목의 "Xactimate" 유지 여부
+  1. (결정됨) 노트 제목에서 "Xactimate"를 뺐습니다
   2. 홈 체크리스트, About, Contact 문구 검토
   3. 문의 보관 기간 180일
   4. 한 번에 문의할 수 있는 PA 최대 3명
@@ -167,3 +167,11 @@ Pages > Settings > Variables and Secrets > Add > **Encrypt** 선택. Production�
 | 메일이 안 감 | Resend 대시보드 > Logs, 하루 100통 한도 |
 | 승인했는데 목록에 안 보임 | 면허 확인 날짜와 만료일, Pages > Deployments에서 재빌드 여부 |
 | `/admin`이 404 | `ADMIN_USER`, `ADMIN_PASSWORD` 비밀값 |
+
+## 글 올리기 (이틀에 하나)
+
+- 글은 `src/content/guides/`에 파일 하나씩입니다. 쓰는 규칙은 `WRITING.md`, 주제 목록은 `TOPICS.md`에 있습니다.
+- `date`를 미래 날짜로 두면 예약 글입니다. 매일 아침 자동 재빌드 때 그날 글이 저절로 공개됩니다.
+- 예약 작업 "Scopit Claims guides"가 이틀에 한 번 다음 글과 그림을 만들어 `main`에 올립니다. 공개 며칠 전에 저장소에서 미리 읽을 수 있습니다.
+- 글 하나를 막으려면 그 파일의 `status`를 `draft`로 바꾸고, 주제 순서를 바꾸려면 `TOPICS.md`를 고치세요.
+- 그림은 직접 만든 3D 그림입니다. 페이지에 "실제 사진이 아님"이라고 표시됩니다. 만드는 법은 `tools/scenes/README.md`에 있습니다.

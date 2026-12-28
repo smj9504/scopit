@@ -1,11 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import RowList from '../components/RowList.astro';
-import { getGuides, guidePath } from '../content-helpers';
+import { getGuides, guideRow } from '../content-helpers';
 import { href } from '../site';
 
 const guides = await getGuides();
-const items = guides.map((g) => ({ title: g.data.title, description: g.data.description, path: guidePath(g) }));
+const items = guides.slice(0, 5).map((g) => guideRow(g, false));
 ---
 
 <BaseLayout
@@ -18,8 +18,8 @@ const items = guides.map((g) => ({ title: g.data.title, description: g.data.desc
   <section class="container section">
     <p class="label">Error 404</p>
     <h1>We can’t find that page.</h1>
-    <p class="lede">It may have moved. These are the main guides:</p>
-    <RowList items={items} label="Main guides" />
+    <p class="lede">It may have moved. These are the newest guides:</p>
+    <RowList items={items} label="Newest guides" />
     <div class="btn-row nf-links">
       <a class="btn btn--primary" href={href('/')}>Go to the home page</a>
       <a class="btn" href={href('/find-an-adjuster/')}>Find an adjuster</a>

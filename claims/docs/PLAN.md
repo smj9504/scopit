@@ -49,7 +49,7 @@ Checks at the end: `astro check` 0 errors; 51 unit and integration tests; 22 pag
 
 ## Open questions (need a decision)
 
-1. **"Xactimate" in a note title.** The Scopit product brief (PRODUCT.md) says marketing should not name competitors. The claims brief asked for "Xactimate habits that save a supplement". I kept your title and added a trademark note in the file. Keep it, or retitle to "Estimate-writing habits that save a supplement"?
+1. **"Xactimate" in a note title.** Settled 2026-12-28: retitled to "Estimate-writing habits that save a supplement", because marketing should not name competitors.
 2. **Home page copy.** The "Before the plumber leaves" checklist and the hero, about strip, About, and Contact copy are written and live (not placeholders). Please review the wording.
 3. **Retention.** Inquiries are deleted after 180 days (`INQUIRY_RETENTION_DAYS`). Confirm with counsel.
 4. **Max adjusters per inquiry.** Set to 3. Change `LIMITS.maxAdjustersPerInquiry` if you want more.

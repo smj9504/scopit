@@ -2,15 +2,47 @@
 /**
  * Renders an entry's Markdown HTML: author comments removed, links to
  * unpublished guides or notes shown as plain text, internal links base-aware.
+ * [[visual:id]] lines are replaced by the drawings of the same id.
  */
 import { unpublishedPaths } from '../content-helpers';
+import Visual from './visuals/Visual.astro';
+import { splitAtVisuals, type VisualData } from './visuals/schema';
 import { publicHtml, withBaseLinks } from '../site';
 
 interface Props {
   html: string;
+  visuals?: VisualData[];
+  /** Named in build errors. */
+  where?: string;
 }
-const { html } = Astro.props;
+const { html, visuals = [], where = 'Markdown' } = Astro.props;
 const hidden = await unpublishedPaths();
+const parts = splitAtVisuals(html, visuals, where);
+
+/** Wide tables scroll sideways on a phone, so keyboard users need to reach them. */
+const scrollTables = (part: string) =>
+  part
+    .replace(/<table>\s*<thead>([\s\S]*?)<\/thead>/g, (all: string, head: string) => {
+      const names = [...head.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((m) => (m[1] ?? '').replace(/<[^>]*>|"/g, '').trim());
+      return `<div class="table-scroll" role="region" tabindex="0" aria-label="Table: ${names.filter(Boolean).join(', ')}">${all}`;
+    })
+    .replace(/<\/table>/g, '</table></div>');
 ---
 
-<Fragment set:html={withBaseLinks(publicHtml(html, hidden))} />
+{
+  parts.map((p) =>
+    typeof p === 'string' ? (
+      <Fragment set:html={scrollTables(withBaseLinks(publicHtml(p, hidden)))} />
+    ) : (
+      <div class="body-visual">
+        <Visual visual={p} />
+      </div>
+    ),
+  )
+}
+
+<style>
+  .body-visual {
+    margin-block: var(--space-3) var(--space-4);
+  }
+</style>

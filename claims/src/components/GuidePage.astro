@@ -1,7 +1,7 @@
 ---
 import ArticleLayout from '../layouts/ArticleLayout.astro';
 import MarkdownBody from './MarkdownBody.astro';
-import { entryHeadings, getGuides, guideOgImage, guidePath, type Guide } from '../content-helpers';
+import { entryHeadings, getGuides, guideOgImage, guidePath, guideRow, type Guide } from '../content-helpers';
 import type { RowItem } from './RowList.astro';
 
 interface Props {
@@ -17,14 +17,11 @@ const path = guidePath(guide);
 const relatedEntries = guide.data.related
   .map((slug) => all.find((g) => g.id === slug))
   .filter((g): g is Guide => Boolean(g));
-// Fall back to the other guides in order so every guide links onward.
-const relatedList = (relatedEntries.length ? relatedEntries : all.filter((g) => g.id !== guide.id)).slice(0, 3);
-const related: RowItem[] = relatedList.map((g) => ({
-  title: g.data.title,
-  description: g.data.description,
-  path: guidePath(g),
-  lastReviewed: g.data.lastReviewed,
-}));
+// Fill up with the newest guides for the same reader so every guide links onward.
+const others = all.filter((g) => g.id !== guide.id && !relatedEntries.includes(g));
+const sameReader = others.filter((g) => g.data.audience === guide.data.audience);
+const relatedList = [...relatedEntries, ...sameReader, ...others].slice(0, 3);
+const related: RowItem[] = [...new Set(relatedList)].map((g) => guideRow(g));
 
 const isCornerstone = Boolean(guide.data.permalink);
 const crumbs = isCornerstone
@@ -37,17 +34,18 @@ const crumbs = isCornerstone
       { name: 'Guides', path: '/guides/' },
       { name: guide.data.title, path },
     ];
+const contractor = guide.data.audience === 'contractor';
 const mentionsDirectory = /public adjuster|directory/i.test(`${guide.body ?? ''} ${guide.data.title} ${guide.data.summary}`);
 ---
 
 <ArticleLayout
-  audience="homeowners"
+  audience={contractor ? 'contractors' : 'homeowners'}
   title={guide.data.title}
   description={guide.data.description}
   summary={guide.data.summary}
   path={path}
   crumbs={crumbs}
-  label={isCornerstone ? 'Guide · Start here' : 'Guide for homeowners'}
+  label={contractor ? 'Guide for contractors' : isCornerstone ? 'Guide · Start here' : 'Guide for homeowners'}
   ogImage={guideOgImage(guide)}
   date={guide.data.date}
   lastReviewed={guide.data.lastReviewed}
@@ -61,7 +59,8 @@ const mentionsDirectory = /public adjuster|directory/i.test(`${guide.body ?? ''}
   relatedTitle="Related guides"
   photo={guide.data.photo}
   figure={guide.data.figure}
+  visual={guide.data.visuals[0]}
   mentionsDirectory={mentionsDirectory}
 >
-  <MarkdownBody html={bodyHtml} />
+  <MarkdownBody html={bodyHtml} visuals={guide.data.visuals} where={`guides/${guide.id}.md`} />
 </ArticleLayout>

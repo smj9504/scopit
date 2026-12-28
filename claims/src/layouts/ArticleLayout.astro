@@ -1,7 +1,7 @@
 ---
 /**
- * Article template for homeowner guides and adjuster notes:
- * summary at top, table of contents, photo or drawing, body, state rules (guides),
+ * Article template for guides (homeowners and contractors) and adjuster notes:
+ * summary at top, table of contents, photo, picture or drawing, body, state rules (guides),
  * FAQ (only real Q&A), sources, last-reviewed date, disclaimer, related list.
  * Only published entries are rendered: anything else fails the build.
  */
@@ -11,6 +11,8 @@ import PageHead from '../components/PageHead.astro';
 import PhotoSlot from '../components/PhotoSlot.astro';
 import GuideFigure from '../components/figures/GuideFigure.astro';
 import type { FigureName } from '../components/figures/names';
+import Visual from '../components/visuals/Visual.astro';
+import type { VisualData } from '../components/visuals/schema';
 import Toc from '../components/article/Toc.astro';
 import Sources from '../components/article/Sources.astro';
 import DisclaimerBox from '../components/article/DisclaimerBox.astro';
@@ -23,7 +25,7 @@ import { formatDate, toIsoDate } from '../shared/dates';
 import { stateName } from '../shared/constants';
 
 interface Props {
-  audience: 'homeowners' | 'adjusters';
+  audience: 'homeowners' | 'contractors' | 'adjusters';
   title: string;
   description: string;
   summary: string;
@@ -52,6 +54,8 @@ interface Props {
   photo?: { src: string; alt: string };
   /** Drawing shown when there is no photo. */
   figure?: FigureName;
+  /** The first of the entry's `visuals`. A photo or an older drawing goes before it. */
+  visual?: VisualData;
   /** True if the body mentions public adjusters or the directory. */
   mentionsDirectory?: boolean;
 }
@@ -77,6 +81,7 @@ const {
   relatedTitle,
   photo,
   figure,
+  visual,
   mentionsDirectory = false,
 } = Astro.props;
 
@@ -94,7 +99,7 @@ const jsonLd: Record<string, unknown>[] = [
     image: ogImage,
     datePublished: toIsoDate(date),
     dateModified: toIsoDate(lastReviewed),
-    section: audience === 'homeowners' ? 'Homeowner guides' : 'Estimating notes',
+    section: { homeowners: 'Homeowner guides', contractors: 'Contractor guides', adjusters: 'Estimating notes' }[audience],
   }),
 ];
 // FAQPage only for real Q&A that is visible on the page.
@@ -111,7 +116,7 @@ const extraToc = [
   title={title}
   description={description}
   path={path}
-  section={audience}
+  section={audience === 'adjusters' ? 'adjusters' : 'homeowners'}
   ogImage={ogImage}
   ogImageAlt={`${title} — Scopit Claims`}
   ogType="article"
@@ -148,9 +153,15 @@ const extraToc = [
         </section>
 
         {
-          (photo || figure) && (
+          (photo || figure || visual) && (
             <div class="article__figure">
-              {photo ? <PhotoSlot src={photo.src} alt={photo.alt} ratio="16 / 9" /> : figure && <GuideFigure name={figure} />}
+              {photo ? (
+                <PhotoSlot src={photo.src} alt={photo.alt} ratio="16 / 9" />
+              ) : figure ? (
+                <GuideFigure name={figure} />
+              ) : (
+                visual && <Visual visual={visual} first />
+              )}
             </div>
           )
         }

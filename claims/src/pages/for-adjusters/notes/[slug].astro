@@ -54,6 +54,7 @@ const crumbs = [
   related={related}
   relatedTitle="More estimating notes"
   photo={note.data.photo}
+  visual={note.data.visuals[0]}
 >
-  <MarkdownBody html={bodyHtml} />
+  <MarkdownBody html={bodyHtml} visuals={note.data.visuals} where={`notes/${note.id}.md`} />
 </ArticleLayout>

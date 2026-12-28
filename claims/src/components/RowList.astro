@@ -2,6 +2,7 @@
 /** Numbered rows with thin dividers, used for guide and note lists. */
 import { href } from '../site';
 import { formatDateShort, toIsoDate } from '../shared/dates';
+import { SCENE_H, SCENE_W, type SceneName } from './visuals/scenes';
 
 export interface RowItem {
   title: string;
@@ -9,6 +10,8 @@ export interface RowItem {
   path: string;
   lastReviewed?: Date;
   flag?: string;
+  /** Small picture shown in place of the row number. */
+  thumb?: SceneName;
 }
 
 interface Props {
@@ -26,10 +29,14 @@ const { items, label, start = 1 } = Astro.props;
   {
     items.map((item, i) => (
       <li class="row">
-        <a class="row__link" href={href(item.path)}>
-          <span class="row__num" aria-hidden="true">
-            {String(start + i).padStart(2, '0')}
-          </span>
+        <a class:list={['row__link', item.thumb && 'row__link--thumb']} href={href(item.path)}>
+          {item.thumb ? (
+            <img class="row__thumb" src={href(`/scenes/${item.thumb}-800.jpg`)} alt="" width={SCENE_W} height={SCENE_H} loading="lazy" decoding="async" />
+          ) : (
+            <span class="row__num" aria-hidden="true">
+              {String(start + i).padStart(2, '0')}
+            </span>
+          )}
           <span>
             <span class="row__title">{item.title}</span>
             <span class="row__desc">{item.description}</span>
@@ -49,6 +56,19 @@ const { items, label, start = 1 } = Astro.props;
 </ol>
 
 <style>
+  .row__link--thumb {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+  }
+  .row__thumb {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    margin-top: 0.25rem;
+    border-radius: 0.5rem;
+    object-fit: cover;
+    background: var(--paper);
+  }
   .row__flag {
     display: inline-block;
     margin-left: 0.5rem;
@@ -60,6 +80,14 @@ const { items, label, start = 1 } = Astro.props;
     font-weight: 500;
   }
   @media (min-width: 760px) {
+    .row__link--thumb {
+      grid-template-columns: 11rem minmax(0, 1fr) 11rem;
+      gap: 0.25rem 1.5rem;
+    }
+    .row__thumb {
+      margin-top: 0;
+      aspect-ratio: 16 / 10;
+    }
     .row__flag {
       display: block;
       width: fit-content;

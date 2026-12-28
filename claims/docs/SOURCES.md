@@ -79,3 +79,22 @@ The final text of the four guides was written from sources opened that day. Each
 - **C.L.U.E. look-back:** the CFPB says up to seven years. Triple-I's loss history page says five. The premium guide uses the CFPB figure and no longer cites the Triple-I page.
 - **Claims and premiums:** NAIC's *A Consumer's Guide to Home Insurance* (2022), "Filing a claim," says claim frequency and type often affect the premium and renewal. The premium guide uses it as its main source.
 - **Virginia 2026 changes:** §§ 38.2-1845.12 to -1845.14 were amended by 2026 c. 142. The guide uses the Code as shown on 2026-11-30. Questions for the attorney are in the front matter of the two guides with `attorneyReview: pending`.
+
+## Added for the guides (opened 2026-12-28)
+
+| Topic | Source |
+| --- | --- |
+| Settling a claim | [NAIC: What You Should Know About Settling a Homeowners Insurance Claim](https://content.naic.org/article/what-you-should-know-about-settling-homeowners-insurance-claim) |
+| Claims guide (cash value, appraisal, living costs) | [NAIC: Post-Disaster Claims Guide (PDF)](https://content.naic.org/sites/default/files/publication-post-disaster-claims-guide.pdf), [Maryland edition (PDF)](https://insurance.maryland.gov/Consumer/Documents/publicnew/PostDisasterClaimsGuide.pdf) |
+| Payments | [Triple-I: Understanding the insurance claims payment process](https://www.iii.org/article/understanding-the-insurance-claims-payment-process) |
+| Contents, living costs | [Virginia Bureau of Insurance: disaster claims guide (PDF)](https://www.scc.virginia.gov/media/sccvirginiagov-home/consumer-home/insurance/property--casualty/disaster-readiness/ho_dis.pdf) |
+| Lender rules | [Fannie Mae B-5-01](https://servicing-guide.fanniemae.com/svc/b-5-01/insured-loss-events), [Freddie Mac 8202.5](https://guide.freddiemac.com/app/guide/section/8202.5) |
+| Assignment of benefits | [NAIC: Consumer Beware](https://content.naic.org/article/consumer-insight-assignment-benefits-consumer-beware) |
+| Contractor scams | [NAIC](https://content.naic.org/article/how-can-i-avoid-getting-scammed-contractor), [DISB](https://disb.dc.gov/page/beware-storm-damage-insurance-and-repair-scams), [CFPB](https://www.consumerfinance.gov/ask-cfpb/how-can-i-find-and-work-with-contractors-to-rebuild-after-a-disaster-en-1517/) |
+| Cooling-off rule | [16 CFR Part 429](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-D/part-429) |
+| Slow and sudden leaks | [MIA: water damage (PDF)](https://insurance.maryland.gov/Consumer/Documents/agencyhearings/What-your-HO-Renters-and-Auto-will-cover-for-water-damage.pdf), [NAIC: burst pipe](https://content.naic.org/article/will-my-homeowners-insurance-policy-cover-water-damage-burst-pipe) |
+| Complaints | [DISB complaints](https://disb.dc.gov/complaints), [DISB claims](https://disb.dc.gov/claims) |
+| Lead | [EPA: RRP for contractors](https://www.epa.gov/lead/renovation-repair-and-painting-program-contractors), [EPA: emergencies](https://www.epa.gov/lead/what-emergency-renovation-purposes-lead-renovation-repair-and-painting-rrp-rule), [40 CFR 745.82](https://www.ecfr.gov/current/title-40/chapter-I/subchapter-R/part-745/subpart-E/section-745.82) |
+| Asbestos | [EPA: protect your family](https://www.epa.gov/asbestos/protect-your-family-exposures-asbestos), [EPA: remodeling](https://www.epa.gov/asbestos/im-remodeling-my-home-do-i-need-be-concerned-about-asbestos-building-materials), [OSHA: construction](https://www.osha.gov/training/library/asbestos/construction) |
+| Drying records | [IICRC S500](https://iicrc.org/s500/), [NIH moisture SOP (PDF)](https://ors.od.nih.gov/sr/ds/Documents/moisture-and-mold-remediation-sop.pdf), [C&R: structural drying](https://www.candrmagazine.com/structural-drying-in-the-field-bringing-chapter-12-of-the-s500-standard-to-life/) |
+| Pack-outs | [C&R](https://www.candrmagazine.com/from-chaos-to-control-keeping-track-to-stay-on-track/), [R&R](https://www.randrmagonline.com/articles/90713-how-to-conduct-a-pack-out-on-location), [Cleanfax](https://cleanfax.com/packouts-for-production-and-profitability/) |

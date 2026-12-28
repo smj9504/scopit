@@ -1,0 +1,499 @@
+{
+  "burst-line": {
+    "alt": "Under a kitchen sink where a water supply line has just burst. Water sprays from the broken hose and has run across the cabinet and the tile floor.",
+    "spots": {
+      "trap": [
+        49.0,
+        33.5
+      ],
+      "supply-line": [
+        42.3,
+        28.5
+      ],
+      "cabinet-floor": [
+        41.0,
+        69.3
+      ],
+      "doors": [
+        75.9,
+        47.1
+      ],
+      "room-floor": [
+        40.6,
+        94.9
+      ],
+      "wall": [
+        61.0,
+        30.6
+      ]
+    }
+  },
+  "claim-payment": {
+    "alt": "A sample claim check for a made-up claim lies on a table next to an estimate, a calculator, and a pen.",
+    "spots": {
+      "repair-cost": [
+        29.1,
+        32.8
+      ],
+      "depreciation": [
+        35.7,
+        32.6
+      ],
+      "deductible": [
+        24.1,
+        50.7
+      ],
+      "check": [
+        84.5,
+        50.9
+      ],
+      "calculator": [
+        75.5,
+        77.4
+      ]
+    }
+  },
+  "decision-letter": {
+    "alt": "A sample decision letter from an insurer on a desk, with the policy section highlighted. A notebook with a call log, a phone, and a laptop are next to it.",
+    "spots": {
+      "claim-number": [
+        29.0,
+        37.9
+      ],
+      "decision": [
+        28.8,
+        39.4
+      ],
+      "policy-section": [
+        25.6,
+        56.3
+      ],
+      "call-log": [
+        72.1,
+        41.9
+      ],
+      "phone": [
+        11.3,
+        58.5
+      ]
+    }
+  },
+  "drying-room": {
+    "alt": "A living room being dried after a water leak. A dehumidifier and two air movers run on a wood floor. Wet drywall has been cut out along the bottom of one wall, and plastic sheeting closes off the doorway.",
+    "spots": {
+      "dehumidifier": [
+        39.7,
+        55.2
+      ],
+      "air-mover": [
+        59.0,
+        62.9
+      ],
+      "cut-wall": [
+        57.6,
+        51.4
+      ],
+      "wall-mark": [
+        57.7,
+        41.3
+      ],
+      "doorway": [
+        79.0,
+        31.1
+      ],
+      "wet-floor": [
+        70.2,
+        73.1
+      ],
+      "furniture": [
+        13.4,
+        59.0
+      ],
+      "drain-hose": [
+        71.1,
+        82.5
+      ]
+    }
+  },
+  "floor-plan": {
+    "alt": "A hand-drawn floor plan on a clipboard with room measurements and a shaded wet area. A tape measure, a calculator, and two photo prints lie next to it.",
+    "spots": {
+      "length": [
+        42.0,
+        29.4
+      ],
+      "width": [
+        55.3,
+        40.2
+      ],
+      "openings": [
+        39.2,
+        30.8
+      ],
+      "wet-area": [
+        48.9,
+        36.5
+      ],
+      "heights": [
+        30.4,
+        58.2
+      ],
+      "photos": [
+        84.6,
+        64.6
+      ],
+      "tape": [
+        74.9,
+        29.3
+      ]
+    }
+  },
+  "hotel-room": {
+    "alt": "A hotel room with a made bed, two lamps, a pair of suitcases, and receipts on a small table by the window.",
+    "spots": {
+      "bed": [
+        51.0,
+        56.5
+      ],
+      "suitcase": [
+        88.2,
+        72.5
+      ],
+      "receipts": [
+        19.4,
+        56.0
+      ]
+    }
+  },
+  "kitchen-leak": {
+    "alt": "A kitchen with a burst supply line under the sink. Water covers the floor, has soaked the bottom of a wall, and has reached a chair and a box. Part of another wall has been opened. Numbers mark the five shots listed below.",
+    "spots": {
+      "source": [
+        38.4,
+        58.9
+      ],
+      "room": [
+        11.5,
+        10.1
+      ],
+      "close-up": [
+        65.9,
+        61.1
+      ],
+      "belongings": [
+        11.9,
+        74.1
+      ],
+      "work": [
+        87.0,
+        47.8
+      ]
+    }
+  },
+  "living-room": {
+    "alt": "A living room after a leak from the ceiling. There is a stain on the ceiling and along the bottom of one wall, and water on the wood floor around two cardboard boxes and a suitcase. The room also has a sofa, a rug, a laptop, a TV on a cabinet, shelves with books, a lamp, and a plant.",
+    "spots": {
+      "tv": [
+        65.8,
+        53.8
+      ],
+      "sofa": [
+        41.2,
+        65.6
+      ],
+      "rug": [
+        20.3,
+        91.0
+      ],
+      "electronics": [
+        31.5,
+        70.6
+      ],
+      "boxes": [
+        61.7,
+        74.9
+      ],
+      "shelf": [
+        83.1,
+        54.0
+      ],
+      "ceiling": [
+        59.3,
+        11.7
+      ],
+      "walls": [
+        57.6,
+        65.2
+      ],
+      "art": [
+        41.5,
+        35.0
+      ]
+    }
+  },
+  "moisture-check": {
+    "alt": "A technician's setup by a wet wall: a pin moisture meter held to the drywall, paper tags with readings taped to the wall, a daily drying log on a clipboard, a dehumidifier, and an air mover.",
+    "spots": {
+      "meter": [
+        48.9,
+        43.4
+      ],
+      "reading-tag": [
+        32.7,
+        45.2
+      ],
+      "dry-reference": [
+        73.0,
+        21.8
+      ],
+      "log": [
+        51.7,
+        75.0
+      ],
+      "dehumidifier": [
+        93.1,
+        46.8
+      ],
+      "air-mover": [
+        3.8,
+        53.1
+      ]
+    }
+  },
+  "mortgage-check": {
+    "alt": "A sample insurance check made out to both a homeowner and a mortgage company, with house keys, a pen, and a phone beside it.",
+    "spots": {
+      "owner": [
+        64.2,
+        47.5
+      ],
+      "lender": [
+        68.1,
+        51.3
+      ],
+      "amount": [
+        83.3,
+        49.0
+      ],
+      "memo": [
+        48.5,
+        62.9
+      ]
+    }
+  },
+  "old-room": {
+    "alt": "An older room with a water-damaged wall. The window trim and baseboard have peeling paint, the ceiling has a rough sprayed texture, the floor is old sheet flooring, and two heating pipes are wrapped in old insulation.",
+    "spots": {
+      "window-trim": [
+        46.9,
+        42.5
+      ],
+      "baseboard": [
+        19.5,
+        82.9
+      ],
+      "pipe-wrap": [
+        71.4,
+        48.5
+      ],
+      "ceiling": [
+        55.7,
+        -2.1
+      ],
+      "floor-tile": [
+        32.7,
+        98.8
+      ],
+      "wall": [
+        57.3,
+        63.1
+      ],
+      "debris": [
+        59.8,
+        86.8
+      ]
+    }
+  },
+  "open-wall": {
+    "alt": "A wall opened after a leak. Behind the drywall are wood studs, wet insulation, and a corroded joint in a copper pipe. The removed baseboard lies on the wet floor, and a moisture meter is pressed against the stained paint.",
+    "spots": {
+      "pipe": [
+        55.6,
+        38.8
+      ],
+      "insulation": [
+        39.8,
+        64.1
+      ],
+      "framing": [
+        63.7,
+        50.5
+      ],
+      "drywall-edge": [
+        72.5,
+        6.8
+      ],
+      "wall-stain": [
+        10.7,
+        64.1
+      ],
+      "meter": [
+        6.1,
+        42.8
+      ],
+      "baseboard": [
+        76.2,
+        92.5
+      ],
+      "floor": [
+        43.5,
+        90.5
+      ],
+      "sheathing": [
+        60.3,
+        21.4
+      ]
+    }
+  },
+  "pack-out": {
+    "alt": "A room during a pack-out. Taped cartons with printed labels are stacked by the wall, one open carton holds plates and wrapped items, and an inventory list and a camera lie on a table.",
+    "spots": {
+      "label": [
+        65.7,
+        62.6
+      ],
+      "inventory": [
+        11.7,
+        46.1
+      ],
+      "camera": [
+        15.1,
+        36.4
+      ],
+      "open-box": [
+        41.0,
+        73.6
+      ],
+      "shelf": [
+        52.2,
+        31.6
+      ],
+      "stack": [
+        82.2,
+        51.0
+      ]
+    }
+  },
+  "rebuild": {
+    "alt": "A room being rebuilt after water damage. New drywall is taped and mudded, plank flooring is half laid, and a ladder, tools, joint compound, and boxes of flooring are in the room.",
+    "spots": {
+      "drywall": [
+        47.2,
+        31.5
+      ],
+      "flooring": [
+        42.1,
+        74.8
+      ],
+      "materials": [
+        85.6,
+        88.6
+      ],
+      "tools": [
+        49.9,
+        77.6
+      ],
+      "debris": [
+        3.3,
+        72.5
+      ],
+      "trim": [
+        52.7,
+        65.5
+      ]
+    }
+  },
+  "slow-leak": {
+    "alt": "Under a kitchen sink with a slow leak. A rusty joint on the drain drips onto a cabinet floor with old, dark, overlapping water stains and a dish left under the drip.",
+    "spots": {
+      "trap": [
+        49.0,
+        33.5
+      ],
+      "supply-line": [
+        42.3,
+        28.5
+      ],
+      "cabinet-floor": [
+        41.0,
+        69.3
+      ],
+      "doors": [
+        75.9,
+        47.1
+      ],
+      "room-floor": [
+        39.4,
+        102.9
+      ],
+      "wall": [
+        61.0,
+        30.6
+      ]
+    }
+  },
+  "two-estimates": {
+    "alt": "Two sample estimates for the same room side by side on a table: the insurer's estimate and a longer contractor's bid.",
+    "spots": {
+      "insurer": [
+        12.8,
+        25.9
+      ],
+      "contractor": [
+        56.8,
+        26.2
+      ],
+      "quantity": [
+        73.4,
+        40.4
+      ],
+      "extra-items": [
+        57.5,
+        56.0
+      ],
+      "room": [
+        11.5,
+        33.2
+      ]
+    }
+  },
+  "work-authorization": {
+    "alt": "A sample work authorization on a clipboard, with a pen beside it. The section on assignment of insurance benefits is highlighted.",
+    "spots": {
+      "work": [
+        36.7,
+        25.7
+      ],
+      "price": [
+        35.9,
+        33.1
+      ],
+      "direction-to-pay": [
+        35.1,
+        41.0
+      ],
+      "assignment": [
+        34.4,
+        48.0
+      ],
+      "cancel": [
+        33.1,
+        60.6
+      ],
+      "signature": [
+        43.1,
+        76.8
+      ]
+    }
+  }
+}
