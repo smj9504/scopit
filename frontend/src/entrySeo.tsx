@@ -36,7 +36,7 @@ import GuidesIndexPage from './pages/public/guides/GuidesIndexPage';
 import GuideLayout from './components/guides/GuideLayout';
 import { GUIDES } from 'virtual:guides';
 import { GUIDE_HTML } from 'virtual:guides-ssr';
-import { GUIDES_INDEX } from './content/guides/guidesIndex';
+import { guidesPageMeta, guidesPagePath, paginateGuides } from './content/guides/guidesIndex';
 
 const ROUTES: Record<string, React.ComponentType> = {
   '/': LandingPage,
@@ -52,8 +52,11 @@ const ROUTES: Record<string, React.ComponentType> = {
   '/bathroom-estimate': BathroomEstimatePage,
   '/privacy': PrivacyPolicyPage,
   '/terms': TermsPage,
-  '/guides': GuidesIndexPage,
 };
+
+// The list of guides: /guides, then /guides/page/2 and so on.
+const GUIDES_PAGES = paginateGuides(GUIDES).map((_, i) => i + 1);
+for (const page of GUIDES_PAGES) ROUTES[guidesPagePath(page)] = () => <GuidesIndexPage page={page} />;
 
 // Each Markdown guide renders through GuideLayout with its build-time HTML.
 for (const g of GUIDES) {
@@ -62,19 +65,18 @@ for (const g of GUIDES) {
 }
 
 /**
- * The /guides index and every guide, with title/description/og:type taken
+ * The pages of the /guides list and every guide, with title/description/og:type taken
  * from the same metadata the pages' <Seo> uses. scripts/prerender-seo.mjs
  * appends these to its route list, so new guides need no edit there.
  * `modules` are the lazy modules the page loads, whose CSS and JS it links.
  */
 export const EXTRA_PRERENDER_ROUTES = [
-  {
-    path: GUIDES_INDEX.path,
-    title: GUIDES_INDEX.title,
-    description: GUIDES_INDEX.description,
+  ...GUIDES_PAGES.map((page) => ({
+    path: guidesPagePath(page),
+    ...guidesPageMeta(page),
     ogType: 'website',
     modules: ['src/pages/public/guides/GuidesIndexPage.tsx'],
-  },
+  })),
   ...GUIDES.map((g) => ({
     path: g.path,
     title: g.title,

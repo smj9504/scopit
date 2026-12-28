@@ -186,6 +186,7 @@ const router = createBrowserRouter(
       <Route path="/terms" element={<TermsPage />} />
       {/* Guides: one Markdown file per guide in src/content/guides/ */}
       <Route path="/guides" element={<GuidesIndexPage />} />
+      <Route path="/guides/page/:page" element={<GuidesIndexPage />} />
       <Route path="/guides/:slug" element={<GuidePage />} />
 
       {/* Everything below talks to the API as soon as it renders, so it waits
