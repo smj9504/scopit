@@ -93,8 +93,8 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [x] Roof flashing leak around a chimney or vent: signs from the ground · roofing → /guides/roof-flashing-leak-around-a-chimney-or-vent-signs-you-can-see-from-the-ground/ (2026-12-29)
 - [x] Gutter downspout dumping water at the foundation: how to redirect it · gutters → /guides/gutter-downspout-dumping-water-at-the-foundation-how-to-redirect-it/ (2026-12-30)
 - [x] Window leaking in heavy rain: where the water comes in · windows-doors → /guides/window-leaking-in-heavy-rain-where-the-water-comes-in/ (2026-12-30)
-- [ ] Basement walls with white powder or damp spots: what it means · water-damage
-- [ ] Washing machine or dryer vent: signs of trouble · maintenance
+- [x] Basement walls with white powder or damp spots: what it means · water-damage → /guides/basement-walls-with-white-powder-or-damp-spots-what-it-means/ (2026-12-31)
+- [x] Washing machine or dryer vent: signs of trouble · maintenance → /guides/dryer-vent-clogged-signs-of-trouble-and-how-to-keep-it-safe/ (2026-12-31)
 - [ ] Water heater making noise or not heating: what to check before calling · plumbing
 - [ ] Peeling paint or bubbling wall paint: moisture or old paint · drywall-paint
 - [ ] Loose or sagging deck boards and stairs: when to stop using them · deck-fence
