@@ -29,7 +29,7 @@ When water gets under base cabinets, the cabinet boxes and toe kicks swell. Repl
 - Front elevations of each wall, so door styles and heights are clear.
 - Which cabinets are damaged, with photos and moisture readings.
 
-A sketch makes the quantities checkable: the reviewer can count the same cabinets you priced.
+A sketch makes the quantities checkable: the reviewer can count the same cabinets you priced. For a blank sheet to list them on, use the free [kitchen cabinet estimate template](/guides/kitchen-cabinet-estimate-template).
 
 ![A kitchen floor plan drawn in Scopit’s Cabinet Estimator: an L-shaped run of base and wall cabinets with their size codes, an island with a cooktop, and the dishwasher, oven, refrigerator and cooktop marked D&R for detach and reset.](/images/guides/kitchen-cabinet-sketch.png "A real kitchen sketched in Scopit’s Cabinet Estimator. Each cabinet carries its size code, wall cabinets are dashed over the bases, and the appliances that come out and go back are marked D&R.")
 

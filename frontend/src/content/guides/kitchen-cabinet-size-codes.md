@@ -19,6 +19,8 @@ ctaBody: Sketch the kitchen with coded cabinets, price them with the work around
 
 Cabinet codes are also called cabinet abbreviations. Most have two parts: letters for the type of cabinet, and numbers for its size in inches. Widths usually go up in 3-inch steps, such as 12, 15 and 18 inches.
 
+To list a whole kitchen by code, use the free [kitchen cabinet estimate template](/guides/kitchen-cabinet-estimate-template).
+
 There isn’t one set of letters that every brand uses. The examples below are common, not universal, so the manufacturer’s catalog has the final say.
 
 ![A straight kitchen wall with each cabinet labeled by its code: a T2484 pantry, W1830, W2430 and W3030 wall cabinets, and DB18, SB36 and B24 bases.](/images/guides/kitchen-cabinet-codes.jpg "One wall, read from left to right. The dishwasher and the refrigerator don’t have codes, because they aren’t cabinets.")
