@@ -41,6 +41,7 @@ Locally, emails are printed to the terminal (`EMAIL_PROVIDER=log`) instead of se
 | `npm run a11y` | axe-core on every built page at 360px and 1280px, plus horizontal-scroll check (uses the machine's Playwright) |
 | `npm run launch-check` | Lists launch blockers (placeholder text, pending attorney review, unverified state rules, placeholder D1 ids). Exits 1 until clear. |
 | `npm run preview` | `wrangler pages dev dist` with Functions and local D1 |
+| `node scripts/indexnow.mjs [days\|all]` | Tells Bing/IndexNow about guides changed in the last 2 days, or every page with `all` (the nightly workflow runs it) |
 | `npm run db:migrate:local` / `:remote` / `:preview` | Apply `migrations/` to the local, production, or preview D1 |
 
 ## How it fits together

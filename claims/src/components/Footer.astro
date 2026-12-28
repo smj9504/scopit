@@ -3,27 +3,37 @@ import { href, SITE } from '../site';
 import { DISCLOSURE, GENERAL_DISCLAIMER } from '../shared/constants';
 import { getNotes, guideLink } from '../content-helpers';
 
+interface Props {
+  /** The "Start with the checklist" band. Off on the home page, which already opens with it. */
+  invite?: boolean;
+}
+
+const { invite = true } = Astro.props;
 const year = new Date().getFullYear();
 const publicAdjusterGuide = await guideLink('what-is-a-public-adjuster');
 const hasNotes = (await getNotes()).length > 0;
 ---
 
 <footer class="site-footer">
-  <div class="site-footer__frame">
-    <section class="invite" aria-labelledby="invite-title">
-      <span class="joint joint--tl" aria-hidden="true"></span>
-      <span class="joint joint--tr" aria-hidden="true"></span>
-      <span class="joint joint--bl" aria-hidden="true"></span>
-      <span class="joint joint--br" aria-hidden="true"></span>
-      <div>
-        <h2 id="invite-title">Water damage today? Start with the checklist.</h2>
-        <p>Free to read. No sign-up. General information, not legal advice.</p>
-      </div>
-      <div class="btn-row">
-        <a class="btn btn--primary" href={href('/#checklist')}>Start the checklist</a>
-        <a class="btn" href={href('/find-an-adjuster/')}>Find an adjuster</a>
-      </div>
-    </section>
+  <div class:list={['site-footer__frame', { 'site-footer__frame--plain': !invite }]}>
+    {
+      invite && (
+        <section class="invite" aria-labelledby="invite-title">
+          <span class="joint joint--tl" aria-hidden="true"></span>
+          <span class="joint joint--tr" aria-hidden="true"></span>
+          <span class="joint joint--bl" aria-hidden="true"></span>
+          <span class="joint joint--br" aria-hidden="true"></span>
+          <div>
+            <h2 id="invite-title">Water damage today? Start with the checklist.</h2>
+            <p>Free to read. No sign-up. General information, not legal advice.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn--primary" href={href('/#checklist')}>Start the checklist</a>
+            <a class="btn" href={href('/find-an-adjuster/')}>Find an adjuster</a>
+          </div>
+        </section>
+      )
+    }
     <div class="site-footer__body">
       <div class="site-footer__cols">
         <nav aria-label="For homeowners">
@@ -79,6 +89,9 @@ const hasNotes = (await getNotes()).length > 0;
     max-width: calc(var(--container) - 2 * var(--gutter));
     margin-inline: auto;
     border-inline: 1px solid var(--rail);
+  }
+  .site-footer__frame--plain {
+    border-top: 1px solid var(--rail);
   }
   .invite {
     position: relative;

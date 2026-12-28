@@ -4,7 +4,7 @@
  * stage at the right. The drawings come from the same data as the ones on the
  * page (components/figures/data.ts), redrawn bigger and with less text so they
  * read at share size. One image per guide, one per note, and a default that
- * shows the home page's photo map. A guide or note with no drawing gets the
+ * shows the photo map. A guide or note with no drawing gets the
  * headline alone.
  */
 import type { APIRoute, GetStaticPaths } from 'astro';
