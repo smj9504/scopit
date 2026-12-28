@@ -3,7 +3,8 @@
  * Runs after `astro build`:
  *   1. sitemap.xml — every page that is indexable (no robots noindex), using
  *      each page's own canonical URL and modified date.
- *   2. robots.txt  — points at the sitemap; keeps /admin and /api out.
+ *   2. robots.txt  — points at the sitemap; search engines, AI search, and
+ *      link previews are welcome; keeps /admin and /api out.
  *   3. _headers    — Cloudflare Pages security headers, including a strict
  *      Content-Security-Policy (adds Plausible only when it is configured).
  *   4. _redirects  — sends the URLs of unpublished guides and notes (and the
@@ -76,12 +77,12 @@ if (process.env.CLAIMS_ENV === 'production') {
 const home = pages.find((p) => p.rel === 'index.html');
 if (!home?.canonical) errors.push('index.html has no canonical URL; cannot build sitemap.');
 const siteRoot = home?.canonical ?? 'https://claims.scopit.work/';
-const today = new Date().toISOString().slice(0, 10);
 
 const urls = pages
   .filter((p) => p.canonical && !p.noindex && p.rel !== '404.html')
   .sort((a, b) => a.canonical.localeCompare(b.canonical))
-  .map((p) => `  <url><loc>${p.canonical}</loc><lastmod>${p.modified || today}</lastmod></url>`);
+  // Only a real date: search engines stop trusting lastmod if every rebuild changes it.
+  .map((p) => `  <url><loc>${p.canonical}</loc>${p.modified ? `<lastmod>${p.modified}</lastmod>` : ''}</url>`);
 
 await writeFile(
   join(DIST, 'sitemap.xml'),
@@ -90,13 +91,35 @@ await writeFile(
 
 /* ---------- robots.txt ---------- */
 const basePath = new URL(siteRoot).pathname.replace(/\/$/, '');
+const WELCOME = [
+  // Search engines (Bing's index also feeds ChatGPT search and Copilot).
+  'Googlebot',
+  'Bingbot',
+  // AI search and assistants.
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'GPTBot',
+  'Claude-SearchBot',
+  'Claude-User',
+  'ClaudeBot',
+  'PerplexityBot',
+  'Perplexity-User',
+  'Google-Extended',
+  'Applebot',
+  'Applebot-Extended',
+  // Link previews on Facebook, Instagram, and Messenger.
+  'facebookexternalhit',
+  'meta-externalagent',
+];
+const rules = ['Allow: /', ...['/admin', '/api/', '/find-an-adjuster/inquiry/'].map((p) => `Disallow: ${basePath}${p}`)];
 await writeFile(
   join(DIST, 'robots.txt'),
   [
     'User-agent: *',
-    `Disallow: ${basePath}/admin`,
-    `Disallow: ${basePath}/api/`,
-    `Disallow: ${basePath}/find-an-adjuster/inquiry/`,
+    ...rules,
+    '',
+    ...WELCOME.map((bot) => `User-agent: ${bot}`),
+    ...rules,
     '',
     `Sitemap: ${siteRoot}sitemap.xml`,
     '',

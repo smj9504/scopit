@@ -215,7 +215,9 @@ and nothing else is edited by hand:
   production builds until that day (US Eastern); `npm run dev` previews it.
   `.github/workflows/guides-publish.yml` runs each morning and, when a guide
   is due, triggers a Vercel rebuild via the `GUIDES_VERCEL_DEPLOY_HOOK_URL`
-  secret. To schedule weekly posts, write them ahead with dates a few days
+  secret. It then submits pages changed in the last 2 days to IndexNow (Bing,
+  ChatGPT search) with `frontend/scripts/indexnow.mjs`; running the workflow by
+  hand submits every page. To schedule weekly posts, write them ahead with dates a few days
   apart, commit and push; nothing else is needed.
 - Images: `frontend/public/images/guides/` (PNG/JPEG), written as
   `![alt](/images/guides/x.png "caption")`. Sample estimates in images must not
