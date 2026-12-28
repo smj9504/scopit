@@ -1,5 +1,5 @@
 ---
-title: "Hiring a contractor in Virginia, Maryland, or DC: how to check a license"
+title: "Contractor license lookup in Virginia, Maryland, and DC: check before you hire"
 description: "How to look up a contractor's license with Virginia DPOR, the Maryland Home Improvement Commission, or DC's DLCP, and what to ask for before you sign."
 summary: "Look the contractor up on your state's official license search before you sign anything. Virginia uses DPOR, Maryland uses the Home Improvement Commission, and DC uses DLCP. Match the name and license type to the contract, and put everything in writing."
 category: general

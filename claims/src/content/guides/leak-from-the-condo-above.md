@@ -1,5 +1,5 @@
 ---
-title: "Water from the condo above: whose insurance do you call?"
+title: "Condo water leak from above: whose insurance do you call?"
 description: A leak from the unit upstairs can involve your policy, the building's, and your neighbor's. Who to call first, and which papers decide who pays.
 summary: Tell the building and the upstairs neighbor right away so the water stops. Then report it to both your own insurer and your association. Your association's documents decide which parts of your unit the building's policy covers, and your own policy usually handles the rest.
 date: 2027-01-11

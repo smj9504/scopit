@@ -5,6 +5,7 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - `- [ ]` not written yet. `- [x]` written: the task adds `→ /guides/<slug>/ (date)`.
 - Each line: the topic, its category, and `claimLoss` when the damage is the sudden kind insurance often pays for.
 - The task writes from the section for the current month first, then from "Any time of year". It doesn't put two guides of the same category on the same day.
+- "Searched as" is wording from Google autocomplete (`node marketing/search/suggest.mjs "phrase"` from the repository root). Start the title with those words when they fit.
 - When fewer than 10 topics are left in those two sections, the task adds new ones at the end of them.
 
 ## Winter (December to February)
@@ -89,12 +90,19 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [x] Cracks in drywall or ceiling: harmless or a structural sign? · drywall-paint → /guides/cracks-in-drywall-or-ceiling-harmless-or-a-structural-sign/ (2026-12-28)
 - [x] Stuck or sticking windows and doors in winter: causes and fixes · windows-doors → /guides/stuck-or-sticking-windows-and-doors-in-winter-causes-and-fixes/ (2026-12-28)
 - [x] Home maintenance checklist by season for Virginia, Maryland, and DC · maintenance → /guides/home-maintenance-checklist-by-season-for-virginia-maryland-and-dc/ (2026-12-29)
-- [ ] Water stain on the ceiling below a bathroom: what to check and who to call · plumbing
 - [x] Roof flashing leak around a chimney or vent: signs from the ground · roofing → /guides/roof-flashing-leak-around-a-chimney-or-vent-signs-you-can-see-from-the-ground/ (2026-12-29)
 - [x] Gutter downspout dumping water at the foundation: how to redirect it · gutters → /guides/gutter-downspout-dumping-water-at-the-foundation-how-to-redirect-it/ (2026-12-30)
 - [x] Window leaking in heavy rain: where the water comes in · windows-doors → /guides/window-leaking-in-heavy-rain-where-the-water-comes-in/ (2026-12-30)
 - [x] Basement walls with white powder or damp spots: what it means · water-damage → /guides/basement-walls-with-white-powder-or-damp-spots-what-it-means/ (2026-12-31)
 - [x] Washing machine or dryer vent: signs of trouble · maintenance → /guides/dryer-vent-clogged-signs-of-trouble-and-how-to-keep-it-safe/ (2026-12-31)
+- [ ] Water stain on the ceiling but no leak: what it can mean (searched as: water stain on ceiling but no leak, near ac vent) · water-damage
+- [ ] GFCI outlet won't reset: what to check safely (searched as: gfci won't reset, gfci outlet keeps tripping) · electrical
+- [ ] Water mitigation, remediation, and restoration: what each word means and who does it (searched as: water mitigation vs remediation, water mitigation meaning) · water-damage · claimLoss water
+- [ ] Foundation cracks: when to worry and who to call (searched as: foundation cracks when to worry) · general
+- [ ] Water damage restoration cost: what drives the price (searched as: water damage restoration cost per square foot; use only the founder's own cost sentence) · water-damage · claimLoss water
+- [ ] Low water pressure in one faucet or shower only (searched as: low water pressure in kitchen sink, in shower) · plumbing
+- [ ] Ceiling leaking when it rains: what to do first (searched as: ceiling leaking from rain what to do) · roofing
+- [ ] No hot water in the shower, but the sinks are fine (searched as: no hot water in shower) · plumbing
 - [ ] Water heater making noise or not heating: what to check before calling · plumbing
 - [ ] Peeling paint or bubbling wall paint: moisture or old paint · drywall-paint
 - [ ] Loose or sagging deck boards and stairs: when to stop using them · deck-fence

@@ -1,5 +1,5 @@
 ---
-title: Kitchen Cabinet Estimate for a Water Damage Claim | Scopit
+title: Water-Damaged Kitchen Cabinets: Insurance Estimate | Scopit
 description: How to estimate kitchen cabinets on a water damage claim: sketch and measure, tear-out, countertop and appliance detach and reset, matching, and upgrades.
 h1: How to estimate kitchen cabinets on a water damage claim
 dek: Replacing water-damaged base cabinets touches the countertop, the sink, the appliances and sometimes the wall cabinets too. Here is how to price all of it in an order a reviewer can follow.

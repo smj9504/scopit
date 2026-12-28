@@ -1,5 +1,5 @@
 ---
-title: "Water heater leaking: what to do right now, step by step"
+title: "Water heater leaking from the bottom or top: what to do right now"
 description: "Turn off the power or gas, close the cold water valve, take photos, and call a plumber. Check whether insurance can pay before you pay for the work."
 summary: "Shut off the heater's power (electric) or turn the gas control down (gas), close the cold water supply valve to the heater, and keep clear of wet electrical equipment. Photograph the damage, call a licensed plumber, and ask a local public adjuster whether insurance can pay before you pay for the work yourself."
 category: plumbing

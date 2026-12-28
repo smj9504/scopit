@@ -3,6 +3,7 @@
 The scheduled task takes the first open topic whose audience keeps the mix at about two homeowner guides to one contractor guide (see [WRITING.md](WRITING.md)). Move a line up to have it written sooner, delete one you don't want, or add your own.
 
 - `- [ ]` not written yet. `- [x]` written: `→ /guides/<slug>/ (date)`.
+- "Searched as" is wording from Google autocomplete (`node marketing/search/suggest.mjs "phrase"` from the repository root). Use those words in the title when they fit. It shows how people type it, not how often.
 - When fewer than 8 open topics are left, the task adds new ones, based on questions people really ask.
 
 ## Homeowners
@@ -29,8 +30,11 @@ The scheduled task takes the first open topic whose audience keeps the mix at ab
 - [x] Renters: what your landlord's insurance doesn't cover → /guides/renters-and-the-landlords-insurance/ (2027-02-04)
 - [x] Only the damaged cabinets or the whole kitchen? What to ask about matching (no state rules) → /guides/only-the-damaged-cabinets-or-the-whole-kitchen/ (2027-02-08)
 - [x] The proof of loss form: what it asks and how to fill it in → /guides/proof-of-loss-form/ (2027-02-12)
+- [ ] Can you keep the money from a home insurance claim, or do you have to spend it on the repair? (searched as: can you keep home insurance claim money, do you have to use insurance money for home repairs)
+- [ ] Water damage insurance claim: the steps from the first call to the last payment (searched as: water damage insurance claim process, tips)
+- [ ] ACV or RCV: what each one pays, with a roof example (searched as: acv vs rcv roof, acv vs rcv home insurance)
 - [ ] The adjuster missed something: how to ask for a second look
-- [ ] Do you have to spend the claim money on the repair?
+- [ ] Restoration company or general contractor: who does what after water damage (searched as: restoration company vs general contractor)
 - [ ] Doing the repair yourself: what to ask your insurer first
 - [ ] Water heater, washer, or dishwasher leak: what is covered and what isn't
 - [ ] Flood or water damage? Which policy to call when it rained and a pipe leaked
@@ -52,6 +56,7 @@ The scheduled task takes the first open topic whose audience keeps the mix at ab
 - [x] Overhead and profit: how to explain it in writing → /guides/overhead-and-profit-in-writing/ (2027-02-06)
 - [x] Change orders on insurance jobs: a simple form that holds up → /guides/change-orders-on-insurance-jobs/ (2027-02-10)
 - [x] Documenting code work that an inspector requires → /guides/code-work-an-inspector-requires/ (2027-02-14)
+- [ ] Scope of work for an insurance claim, with an example (searched as: insurance scope of work example, insurance claim scope of work)
 - [ ] What to put in a contract for an insurance repair (plain-language list, no state rules)
 - [ ] The homeowner won't show you the insurer's estimate: what to say
 - [ ] The final walk-through: photos, sign-off, and the papers that release the last payment

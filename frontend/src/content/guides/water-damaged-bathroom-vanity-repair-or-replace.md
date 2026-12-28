@@ -1,5 +1,5 @@
 ---
-title: Water-Damaged Vanity: Repair or Replace? | Scopit
+title: Water-Damaged Bathroom Vanity: Repair or Replace? | Scopit
 description: How contractors decide whether to repair, reset or replace a water-damaged bathroom vanity on an insurance estimate, and how to write and document each line.
 h1: Water-damaged bathroom vanity: repair or replace on an insurance claim
 dek: A vanity is several parts, and a leak rarely damages all of them the same way. Here is how to check each part, decide what can be saved, and write an estimate that shows why.

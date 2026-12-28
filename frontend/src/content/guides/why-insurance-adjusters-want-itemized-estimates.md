@@ -1,5 +1,5 @@
 ---
-title: Why Adjusters Want Itemized Estimates | Scopit
+title: Itemized Estimate for Insurance: Why Adjusters Ask | Scopit
 description: Why insurance adjusters ask contractors for a line-item estimate, what they check on each line, and how to break a lump-sum price into lines they can review.
 h1: Why insurance adjusters ask for an itemized estimate
 dek: “Please send an itemized estimate” usually means the reviewer can’t check your number. Here is what they are trying to check, and how to turn one price into lines that show the work.

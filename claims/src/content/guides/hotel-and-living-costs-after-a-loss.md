@@ -1,5 +1,5 @@
 ---
-title: Hotel and living costs when you can't stay home
+title: "Additional living expenses: hotel and other costs insurance may pay"
 description: If a covered loss makes your home unlivable, insurance may pay part of your extra living costs. What counts, how it is figured, and what to save.
 summary: This coverage usually pays the extra cost of living away from home, not the whole bill. Your normal rent, mortgage, and groceries stay yours. Call before you book, ask about the limits, and save every receipt from the first night.
 date: 2026-12-28

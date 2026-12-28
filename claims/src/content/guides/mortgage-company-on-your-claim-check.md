@@ -1,5 +1,5 @@
 ---
-title: Why your mortgage company is on your insurance claim check
+title: "Insurance check made out to your mortgage company too: what to do"
 description: When a claim check names your mortgage company, you can't cash it alone. How lenders hold and release repair money, and how to avoid delays.
 summary: If you have a mortgage, the check for repairs to the house is often made out to you and your lender. The lender may hold the money and release it as the work is done. Call the lender's claims department before you sign a repair contract, so payments and work can line up.
 date: 2026-12-28

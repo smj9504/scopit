@@ -1,5 +1,5 @@
 ---
-title: How to read an insurance estimate, line by line
+title: "How to read a home insurance estimate, line by line"
 description: What each column of a home insurance estimate means, how to check it with a tape measure, and which missing items to ask your insurer about.
 summary: Read it in three passes. First check that every damaged room is there. Then check the sizes and the work in each room. Then follow the money from the repair cost, through depreciation and the deductible, to the first payment.
 date: 2027-01-21

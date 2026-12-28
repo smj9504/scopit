@@ -1,5 +1,5 @@
 ---
-title: "A tree fell on your house: who to call, in order"
+title: "Tree fell on your house: who to call and what insurance may cover"
 description: Get out, call 911 if there are wires or gas, take photos, then call your insurer and a tree service. What insurance may pay, and who pays for the tree.
 summary: Get everyone out and call 911 if you see wires, smell gas, or hear the house move. Then take photos from outside, call your insurer, and have the tree taken off and the hole covered. Your own policy usually comes first, even if the tree was your neighbor's.
 date: 2027-01-23

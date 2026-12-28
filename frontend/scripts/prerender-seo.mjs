@@ -117,7 +117,7 @@ const routes = [
   },
   {
     path: '/kitchen-cabinet-estimate',
-    title: 'Kitchen Cabinet Estimate Software for Contractors | Scopit',
+    title: 'Kitchen Cabinet Estimating Software for Contractors | Scopit',
     description:
       'Sketch the kitchen and price cabinets, countertop, demo, plumbing and install. Insurance restoration and upgrade options side by side, with a PDF quote.',
   },

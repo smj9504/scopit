@@ -1,5 +1,5 @@
 ---
-title: "Cracks in drywall or ceiling: harmless or a structural sign?"
+title: "Drywall and ceiling cracks: when to worry and when they are harmless"
 description: "Most cracks in drywall and ceilings come from framing that shrinks and swells. Learn which cracks are cosmetic, which are warning signs, and who to call."
 summary: "Most cracks in drywall and ceilings are cosmetic and come from wood framing that shrinks and swells with moisture. A crack that keeps growing, shows up with sticking doors or windows, or sits next to a water stain deserves a closer look from a pro."
 category: drywall-paint

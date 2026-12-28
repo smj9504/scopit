@@ -1,5 +1,5 @@
 ---
-title: How to list damaged belongings for an insurance claim
+title: "Home inventory list for an insurance claim: how to make one"
 description: Build a contents list your insurer can check, room by room, even without receipts. What to write for each item and which photos to take.
 summary: To be paid for furniture, clothes, and electronics, you usually have to list them. Go room by room, write the brand, age, and price for each item, and add a photo. Don't throw things out until your insurer says you can. You don't need a receipt for everything.
 date: 2026-12-28
@@ -106,7 +106,7 @@ If a company packs your home, ask for its list and photos **before** the truck l
 
 Virginia's Bureau of Insurance tells homeowners to go room by room and write the brand, the model, when and where they bought the item, and the price. That order works well. Finish one room before you start the next.
 
-Use a spreadsheet, a notebook, or your insurer's form. Ask the insurer which one it wants. Number your photos to match the list, so that "Photos 3 to 5" means something to the person reading it.
+This list is often called a home inventory. Use a spreadsheet, a notebook, or your insurer's form. Ask the insurer which one it wants. Number your photos to match the list, so that "Photos 3 to 5" means something to the person reading it.
 
 ### Small things add up
 

@@ -39,8 +39,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        // Guide pictures open as files in their own tab, not as an app page
-        navigateFallbackDenylist: [/^\/images\//],
+        // Guide pictures and template downloads are files, not app pages
+        navigateFallbackDenylist: [/^\/images\//, /^\/templates\//],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
