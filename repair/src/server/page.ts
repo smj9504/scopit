@@ -108,11 +108,11 @@ export async function renderPage(env: Env, request: Request, meta: PageMeta, mai
 /** Same policy as the static files (scripts/postbuild.mjs writes it to _headers). */
 export const CSP = [
   "default-src 'self'",
-  "script-src 'self' https://challenges.cloudflare.com",
+  "script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  "connect-src 'self'",
+  "connect-src 'self' https://cloudflareinsights.com",
   'frame-src https://challenges.cloudflare.com',
   "object-src 'none'",
   "base-uri 'self'",

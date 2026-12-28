@@ -1,7 +1,7 @@
 ---
 title: Privacy Policy
 description: What Scopit Claims collects, why, who it is shared with, how long it is kept, and how to ask us to delete it.
-lastUpdated: 2026-11-10
+lastUpdated: 2026-12-28
 attorneyReview: pending
 section: shared
 ---
@@ -20,7 +20,7 @@ Scopit Claims is run by Scopit (scopit.work), a company that makes estimating so
 
 ## When you read the site
 
-This site does not use an analytics service or any tracking scripts. Our hosting provider, Cloudflare, processes technical data such as IP addresses to deliver pages and protect the site from abuse. We use Google Search Console, which reports how the site appears in Google search results; it does not run on this site or collect information from your visit here.
+To count visits, we use Cloudflare Web Analytics. It tells us which pages were viewed, which site a visitor came from, the country, the type of browser and device, and how fast the page loaded. It does not set cookies, and we do not use it to identify or follow individual visitors. Our hosting provider, Cloudflare, processes technical data such as IP addresses to deliver pages and protect the site from abuse. We use Google Search Console, which reports how the site appears in Google search results; it does not run on this site or collect information from your visit here.
 
 ## When you send a message to adjusters
 

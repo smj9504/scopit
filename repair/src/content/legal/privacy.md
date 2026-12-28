@@ -1,7 +1,7 @@
 ---
 title: Privacy Policy
 description: What Scopit Repair collects, why, who it is shared with, how long it is kept, and how to ask us to delete it.
-lastUpdated: 2026-12-02
+lastUpdated: 2026-12-28
 attorneyReview: pending
 ---
 
@@ -19,7 +19,7 @@ Scopit Repair is run by Scopit (scopit.work), a company that makes estimating so
 
 ## When you read the site
 
-This site does not use an analytics service or tracking scripts. Our hosting provider, Cloudflare, processes technical data such as IP addresses to deliver pages and protect the site from abuse. We use Google Search Console and Bing Webmaster Tools, which report how the site appears in search results; they do not run on this site.
+To count visits, we use Cloudflare Web Analytics. It tells us which pages were viewed, which site a visitor came from, the country, the type of browser and device, and how fast the page loaded. It does not set cookies, and we do not use it to identify or follow individual visitors. It is not loaded on contractor account pages. Our hosting provider, Cloudflare, processes technical data such as IP addresses to deliver pages and protect the site from abuse. We use Google Search Console and Bing Webmaster Tools, which report how the site appears in search results; they do not run on this site.
 
 ## When you send a message to a contractor
 
