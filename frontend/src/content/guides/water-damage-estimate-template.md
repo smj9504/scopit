@@ -52,7 +52,7 @@ Look at paint. You replaced 98 square feet of drywall, but you paint 383. A patc
 
 ### 1. Drying and emergency work
 
-If another company dried the house, delete this part. If you did it, count equipment by the day: 4 air movers for 3 days is 12 air mover days. Copy the days from your drying log, not from memory. The two have to match, because they will be read side by side.
+If another company dried the house, delete this part. If you did it, count equipment by the day: 4 air movers for 3 days is 12 air mover days. Copy the days from your [drying log](/guides/water-damage-drying-log-template), not from memory. The two have to match, because they will be read side by side.
 
 ### 2. Protection and tear-out
 

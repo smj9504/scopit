@@ -8,8 +8,6 @@ The weekly guide task ("Scopit weekly guides") takes open topics from the top. M
 
 ## Open
 
-- [ ] **template** Drying log for water damage: a sheet for daily moisture, temperature and humidity readings. Searched as: drying logs for water damage pdf, moisture water damage drying log template
-- [ ] **template** Kitchen cabinet estimate, with a worked example. Searched as: kitchen cabinet estimate template, kitchen cabinet estimate example
 - [ ] Certificate of completion and satisfaction for a restoration job: what it should say, and when to get it signed. Searched as: certificate of satisfaction of work completed, home repair certificate of completion
 - [ ] How many boxes per room: a way to count, with sourced averages. Searched as: average moving boxes per room, how many moving boxes per room
 - [ ] Scope of work for a water damage repair, with an example. Searched as: insurance scope of work example, scope of work for insurance company
@@ -26,6 +24,8 @@ The weekly guide task ("Scopit weekly guides") takes open topics from the top. M
 
 ## Written
 
+- [x] **template** Drying log for water damage (Excel and PDF) → /guides/water-damage-drying-log-template (2026-12-28)
+- [x] **template** Kitchen cabinet estimate → /guides/kitchen-cabinet-estimate-template (2026-12-28)
 - [x] **template** Water damage estimate → /guides/water-damage-estimate-template (2026-12-28)
 - [x] **template** Bathroom remodel estimate → /guides/bathroom-remodel-estimate-template (2026-12-29)
 - [x] **template** Contents inventory worksheet, added to → /guides/contents-inventory-pack-out (2026-12-28)

@@ -214,6 +214,18 @@ function renderGuide(file, src, publicDir) {
   return { meta, html };
 }
 
+/**
+ * A link to a guide that isn't out yet would be a "not found" page. Until that
+ * guide's day the link is plain text, and the rebuild that morning turns it on.
+ * status: slug -> true when the guide is live. An unknown slug stops the build.
+ */
+export function unlinkPending(html, status, file) {
+  return html.replace(/<a href="\/guides\/([^"#?]+)[^"]*"[^>]*>([\s\S]*?)<\/a>/g, (link, slug, inner) => {
+    if (!status.has(slug)) throw new Error(`[guides] ${file}: links to /guides/${slug}, and there is no such guide`);
+    return status.get(slug) ? link : inner;
+  });
+}
+
 export default function guidesPlugin(options = {}) {
   let root = process.cwd();
   let dir;
@@ -227,10 +239,26 @@ export default function guidesPlugin(options = {}) {
       .filter((f) => f.endsWith('.md') && !f.startsWith('_'))
       .sort();
 
+  const isLive = (draft, date) => preview || (!draft && date <= todayEastern());
+
+  const guideStatus = () =>
+    new Map(
+      files().map((f) => {
+        const { data } = parseFrontMatter(readFileSync(join(dir, f), 'utf-8'), f);
+        return [f.replace(/\.md$/, ''), isLive(data.draft === 'true', data.published)];
+      }),
+    );
+
   const published = () => {
     const today = todayEastern();
     const all = files().map((f) => ({ file: f, ...renderGuide(f, readFileSync(join(dir, f), 'utf-8'), publicDir) }));
-    const live = preview ? all : all.filter((g) => !g.meta.draft && g.meta.published <= today);
+    const live = all.filter((g) => isLive(g.meta.draft, g.meta.published));
+    // Same rule for the second button as for links in the text.
+    const status = guideStatus();
+    for (const { meta } of live) {
+      const slug = /^\/guides\/([^#?]+)/.exec(meta.secondaryCta?.to ?? '')?.[1];
+      if (slug && !status.get(slug)) meta.secondaryCta = undefined;
+    }
     if (!preview && !reported) {
       // Both virtual modules load this in each build; report once per build.
       reported = true;
@@ -285,7 +313,7 @@ export default function guidesPlugin(options = {}) {
       if (!isGuideFile(id)) return null;
       const file = norm(id.split('?')[0]).split('/').pop();
       const { html } = renderGuide(file, code, publicDir);
-      return { code: `export default ${JSON.stringify(html)};\n`, map: null };
+      return { code: `export default ${JSON.stringify(unlinkPending(html, guideStatus(), file))};\n`, map: null };
     },
     configureServer(server) {
       // A guide added, removed or edited in dev updates the index without a restart.
