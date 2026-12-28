@@ -1,6 +1,6 @@
 ---
 /**
- * "Before the plumber leaves" checklist, styled like a clipboard form.
+ * "Before the plumber leaves" checklist. The page around it gives the title.
  * The boxes are real checkboxes so people can tick them on their phone;
  * nothing is saved or sent anywhere.
  */
@@ -12,29 +12,22 @@ interface Item {
 }
 
 interface Props {
-  id?: string;
-  formCode?: string;
-  title: string;
+  id: string;
+  /** Read out as the name of the list. */
+  label: string;
   items: Item[];
   footLink?: { label: string; path: string };
 }
 
-const { id = 'checklist', formCode = 'CL-01', title, items, footLink } = Astro.props;
+const { id, label, items, footLink } = Astro.props;
 ---
 
-<section class="clipboard" id={id} aria-labelledby={`${id}-title`}>
-  <div class="clipboard__head">
-    <h2 id={`${id}-title`}>{title}</h2>
-    <span class="label">Form {formCode} · {items.length} items</span>
-  </div>
-  <ol class="checklist">
+<div class="clipboard">
+  <ol class="checklist" aria-label={label}>
     {
       items.map((item, i) => (
         <li class="checklist__item">
           <label class="checklist__label" for={`${id}-${i}`}>
-            <span class="checklist__num" aria-hidden="true">
-              {String(i + 1).padStart(2, '0')}
-            </span>
             <input class="check" type="checkbox" id={`${id}-${i}`} />
             <span class="checklist__text">
               <strong>{item.title}</strong>
@@ -54,4 +47,4 @@ const { id = 'checklist', formCode = 'CL-01', title, items, footLink } = Astro.p
       </div>
     )
   }
-</section>
+</div>

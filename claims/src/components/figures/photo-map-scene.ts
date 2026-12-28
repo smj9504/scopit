@@ -36,8 +36,10 @@ const corners = ({ x, y, w, h }: (typeof PHOTO_SHOTS)[number]) => {
 
 const ticks = Array.from({ length: 11 }, (_, i) => `M662 ${388 - i * 9}h${i % 2 ? 6 : 10}`).join('');
 
-/** What goes inside <svg viewBox="0 0 960 520">. */
-export const PHOTO_MAP_SCENE = `<g fill="none" stroke-linejoin="round" stroke-linecap="round">
+export const KITCHEN_ALT = 'A kitchen with a burst pipe under the sink and water across the floor.';
+
+/** The kitchen on its own, for the home page. Goes inside <svg viewBox="0 0 960 520">. */
+export const KITCHEN_SCENE = `<g fill="none" stroke-linejoin="round" stroke-linecap="round">
 <!-- Room -->
 <rect width="${PHOTO_MAP_W}" height="400" fill="#ffffff"/>
 <rect y="400" width="${PHOTO_MAP_W}" height="120" fill="#e6e0d8"/>
@@ -118,7 +120,8 @@ ${[752, 820, 888].map((x) => `<rect x="${x}" y="260" width="14" height="126" ${t
 <path d="M138 416q10-7 20 0t20 0 20 0v22h-60z" fill="#8fa9dc"/>
 <path d="M160 376v18h16v-18z" ${thin} fill="#f5f3f1"/>
 <rect x="138" y="376" width="60" height="62" ${line}/>
-
-<!-- Camera frames -->
-${PHOTO_SHOTS.map((s) => `<path d="${corners(s)}" ${frame}/>`).join('')}
 </g>`;
+
+/** The kitchen with its camera frames. Same viewBox. */
+export const PHOTO_MAP_SCENE = `${KITCHEN_SCENE}
+<g fill="none">${PHOTO_SHOTS.map((s) => `<path d="${corners(s)}" ${frame}/>`).join('')}</g>`;
