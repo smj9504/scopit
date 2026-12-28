@@ -17,6 +17,8 @@ ctaBody: Scopit's Bathroom Estimator prices a bathroom in phases, with substrate
 
 ## The layers behind the tile
 
+![A cutaway of a shower wall showing each layer: studs, insulation, vapor barrier, board, waterproofing, thinset and tile.](/images/guides/shower-wall-layers.jpg "Each layer you remove is a line, and each layer you put back is a line. The board alone isn't waterproof.")
+
 A shower wall is more than tile. From the room side to the framing, you may find:
 
 1. **Tile**, set in thinset or mastic
@@ -40,6 +42,14 @@ You can't price the substrate from the room side. You can price the tile. Once t
 
 Take photos with a tape or a marked scale in frame. A wide shot first, then close-ups of each problem. See [site photos for a kitchen or bathroom claim](/guides/site-photos-kitchen-bathroom-claim-estimate) for the shots to take.
 
+## Cement board isn't waterproofing
+
+This is the mistake that brings the leak back. Ordinary cement board isn't hurt by water, but water goes through it. The wall also needs a waterproof layer: a membrane on the face of the board, a waterproof board with sealed seams, or a barrier behind the board.
+
+Use one of these, not two. A plastic sheet behind the board plus a membrane on the front can trap water between them. Follow the instructions for the product you're using, and name the system on the estimate. "Waterproofing, 60 SF" is weaker than "liquid membrane, two coats, 60 SF, with fabric at the corners."
+
+If the old wall had no waterproof layer at all, photograph that. Then put the new layer on its own line with a note that says it wasn't there. Whether it's covered is a separate question, and the insurer can only answer it if they can see it.
+
 ## Measure each layer from the wall
 
 Measure the real wall, not the room's square footage.
@@ -50,6 +60,20 @@ Measure the real wall, not the room's square footage.
 - **Niches and benches:** each is its own area.
 
 Round up where the board comes in sheets, and say so in the notes. Measure again when the tile is off. The area you can see from outside is often smaller than the area that needs to come out.
+
+### Example: one wall, or three
+
+A made-up alcove, 5 feet wide and 2 ft 6 in deep, with tile 6 feet high. The valve on the short end wall leaked.
+
+| Layer | Valve wall only | All three walls |
+| --- | --- | --- |
+| Remove tile | 15 SF | 60 SF |
+| Remove backer board | 15 SF | 60 SF |
+| Backer board to buy, in 3 × 5 ft sheets | 1 sheet, plus cuts | 4 sheets, plus cuts |
+| Waterproofing | 15 SF and one corner | 60 SF and two corners |
+| Insulation, if it's an outside wall | About 15 SF | As found |
+
+Open the valve wall first and read the other two. The tile on them may still have to go because it can't be matched, but that's a matching question, not a wet-wall question. Keep the two reasons on separate lines.
 
 ## Write the lines
 
@@ -82,6 +106,8 @@ A reviewer who sees the layers can check each one against your photos. They can 
 - **Adjoining rooms.** Water can travel along the wall into the next room. Check before you cap the scope.
 - **The tub or pan.** If it is coming out, the wall work changes. See [tub or shower replacement line items](/guides/tub-shower-replacement-insurance-estimate).
 - **Code and product rules.** Some work needs a specific board, membrane or inspection. Check your local rules.
+
+- **The pan.** If the shower floor is rebuilt, plan for a water test. Many local codes based on the International Residential Code call for the liner to hold about 2 inches of water for at least 15 minutes. Put the test, the inspection and the waiting day on the schedule, and photograph the water line at the start and the end.
 
 Whether a layer is covered is the insurer's decision under the policy. Your job is the scope and the record.
 

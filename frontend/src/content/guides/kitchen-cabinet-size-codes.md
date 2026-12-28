@@ -8,7 +8,7 @@ cardSummary: Reading base, wall, tall and corner codes, what they leave out, and
 breadcrumbName: Kitchen cabinet size codes
 topic: cabinets
 published: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-28
 cta: See the Cabinet Estimator -> /kitchen-cabinet-estimate
 cta2: Read the cabinet claim guide -> /guides/kitchen-cabinet-water-damage-claim-estimate
 ctaHeading: Turn the cabinet list into an estimate
@@ -20,6 +20,8 @@ ctaBody: Sketch the kitchen with coded cabinets, price them with the work around
 Most codes have two parts: letters for the type of cabinet, and numbers for its size in inches. Widths usually go up in 3-inch steps, such as 12, 15 and 18 inches.
 
 There isn’t one set of letters that every brand uses. The examples below are common, not universal, so the manufacturer’s catalog has the final say.
+
+![A straight kitchen wall with each cabinet labeled by its code: a T2484 pantry, W1830, W2430 and W3030 wall cabinets, and DB18, SB36 and B24 bases.](/images/guides/kitchen-cabinet-codes.jpg "One wall, read from left to right. The dishwasher and the refrigerator don’t have codes, because they aren’t cabinets.")
 
 ## Base cabinet codes
 
@@ -98,6 +100,14 @@ Here is a made-up 8-foot sink wall. A wall is at one end, and the other end is o
 The pieces add up to 96 inches, or 8 feet. If yours don’t match the wall, look for a missing filler, panel, opening or cabinet.
 
 The three cabinets add up to 69 inches, or 5.75 linear feet (LF). That is the quantity for a price that covers cabinets only. Using all 8 feet would charge for cabinets where the filler and dishwasher are. The countertop does cross the dishwasher, so measure it separately and include any overhang.
+
+## Check the uppers against the lowers
+
+A quick way to catch a missed or misread cabinet is to compare the two rows. In the kitchen pictured above, the dishwasher and the two B24 bases take up 24 + 24 + 24 = 72 inches. The wall cabinets above them are W2430, W3030 and W1830: 24 + 30 + 18 = 72 inches. The rows line up, so the count is probably right.
+
+They won’t always match. A window, a hood or a filler can break the row. When they don’t match, find out why before you send the list.
+
+The second number matters as much. If you write W3030 and the wall needs W3036, the new cabinet stops 6 inches short of the crown and the ones beside it. Measure the height of one wall cabinet, not just the ceiling.
 
 ## How to list cabinets on an estimate
 

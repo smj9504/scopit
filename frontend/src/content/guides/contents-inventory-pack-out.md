@@ -8,7 +8,7 @@ cardSummary: The fields to record for every item and carton, how to number carto
 breadcrumbName: Contents inventory
 topic: packing
 published: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-28
 cta: Try the live demo -> /demo/packing
 cta2: Pack-out and pack-back estimates -> /pack-out-estimate
 ctaHeading: Start the inventory from room photos
@@ -41,6 +41,17 @@ A thin inventory, such as "kitchen: 12 boxes," helps with none of these.
 
 Don't try to value items yourself. Describe them. Valuing the contents is a separate step for the homeowner and the insurer.
 
+### What good rows look like
+
+| No. | Room | Contents | Condition before packing | Photo | Status |
+| --- | --- | --- | --- | --- | --- |
+| K-07 | Kitchen | 8 white dinner plates, 6 bowls, 2 glass pitchers | 1 plate chipped at the rim | 41, 42 | Stored |
+| K-08 | Kitchen | Stand mixer, 3 attachments, cord | Works. Scratch on the base | 43 | Stored |
+| L-loose-2 | Living room | Oak side table, 1 drawer | Water ring on top, left leg loose | 51, 52 | Stored |
+| B1-03 | Bedroom 1 | Packed by owner, sealed, not opened | Not inspected | 60 | Stored |
+
+The last row matters. If the homeowner packed a box, you don't know what's in it or whether it was broken. Movers mark these "packed by owner." Do the same, photograph it sealed, and have the homeowner initial the row.
+
 ## How to build the list
 
 ### 1. Photograph before you touch anything
@@ -55,9 +66,15 @@ Finish a room's list before moving on. Mixing rooms in one carton is the main re
 
 Write the number on the carton and on the list at the same moment. Writing numbers later is how two boxes end up with one number. Many crews put the room name on the side and the number on the top.
 
+Put the number on **two sides**, not only the top. In a stack, the top is the one place you can't see.
+
+![An open carton with a numbered label, a matching tag on a loose item and an inventory sheet beside it.](/images/guides/contents-inventory-carton.jpg "Same number on the box and on the sheet, and a photo of what's inside before the lid closes.")
+
 ### 4. Describe the contents of each carton
 
 Write what is inside, not just the category. "Plates, bowls, glasses" beats "kitchen." For anything fragile, note how it was wrapped.
+
+Then take one photo straight down into the full carton before you close it, with the label in the frame. It takes ten seconds. Months later, when someone asks about a silver tray, that photo is worth more than anything you wrote. Homeowners who feel brushed off with "we have no picture, so it wasn't there" don't forget it, and they tell people.
 
 ### 5. Note existing damage honestly
 
@@ -75,6 +92,10 @@ List what you did not pack and why: left in place, already removed by the homeow
 
 Have the homeowner review and sign it before the truck leaves. Give them a copy.
 
+## How long it takes
+
+Inventory time is real, so plan for it. Trade advice is [two to three minutes to tag and list a finished group of boxes](https://cleanfax.com/packouts-for-production-and-profitability/), with one inventory person keeping up with three or four packers. If nobody has that job, everyone does it a little, and the numbers go wrong. Put the time on the estimate as its own line; see [pack-out labor hours](/guides/pack-out-labor-hours-boxes-per-hour).
+
 ## Where the inventory goes next
 
 Once the list is done, use it to:
@@ -90,6 +111,7 @@ Once the list is done, use it to:
 - Numbering cartons after they are sealed.
 - Mixing rooms in one carton.
 - Skipping photos of condition.
+- Not marking the boxes the homeowner packed.
 - Not recording what was left behind.
 - Putting a dollar value on items.
 - Letting the list live only on one person's phone.

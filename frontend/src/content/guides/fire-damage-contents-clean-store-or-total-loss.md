@@ -8,7 +8,7 @@ cardSummary: How to sort fire and smoke damaged contents into clean, store or to
 breadcrumbName: Fire damage contents
 topic: packing
 published: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-28
 cta: Try the live demo -> /demo/packing
 cta2: Fire damage contents estimates -> /fire-damage-contents-estimate
 ctaHeading: Turn room photos into an itemized contents list
@@ -30,6 +30,8 @@ If you write all of that as one "contents" line, nobody can check it. A reviewer
 | Total loss | The item can't be restored to a usable state, or isn't worth the cost of trying | Document, list, remove or hold as instructed |
 
 Some items move between groups once you test them. A hard, non-porous item with light soot is a different case from an upholstered chair soaked in smoke. Use your cleaning procedures and your judgment for each item. Write down what you decided and why.
+
+![Three taped areas on a floor: sooty items to clean and return, wrapped and boxed items to store, and burned furniture listed as a loss.](/images/guides/fire-contents-three-piles.jpg "Three piles, three kinds of work. Each item goes in one pile only.")
 
 ## Step 1: Document before you touch anything
 
@@ -53,6 +55,15 @@ Material usually drives the decision.
 - **Food, medicine and cleaning chemicals** are usually disposed of. Chemicals, aerosols and fuels are not packed into a truck.
 
 Then work room by room. A room's group totals are what you will price.
+
+### When you aren't sure
+
+Most of the arguments are about the items in the middle. Work through these in order:
+
+1. **Test a small spot.** Clean one corner of one chair or one shirt from the closet. Photograph it before and after. If it doesn't come clean, you have your answer for the rest.
+2. **Compare the costs.** If cleaning and handling an item would cost more than a similar one costs new, tell the insurer and the homeowner before you clean it. Don't decide alone, because some things can't be bought again.
+3. **Ask the owner about the items that matter.** A $20 picture frame can be worth hours of work to them. It's their call, and it's good to have it in writing.
+4. **Leave a "decide later" group** if you have to, with a date. Every item in it gets moved into one of the three piles by then.
 
 ## Step 3: Total loss items need paperwork too
 
@@ -78,6 +89,19 @@ The insurer decides what is covered. Your job is to list what you found and what
 | Total-loss handling | Hour or each | Listing, removal, disposal if you do it |
 
 Count each piece of work once. An item that is cleaned should not also appear as a replacement. For how to price the storage lines, read [how to price storage on a pack-out estimate](/guides/pack-out-storage-estimate).
+
+## The piles have to add up
+
+This check takes two minutes and catches a lot of double billing. It's a made-up living room:
+
+| Group | Items | What gets priced |
+| --- | --- | --- |
+| Clean and return | 22 | Pack, clean, store, bring back |
+| Store only | 9 | Pack, store, bring back |
+| Total loss | 6 | List, photograph, hold, dispose |
+| **Total** | **37** | |
+
+You photographed 37 items, so the groups have to add up to 37. If they come to 41, four things are in two piles, and somebody will find them on the cleaning bill and on the loss list. Then look at storage: 22 + 9 = 31 items go out, so 31 items come back.
 
 ## Common mistakes
 

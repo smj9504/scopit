@@ -8,7 +8,7 @@ cardSummary: Seven phases from demo to punch list, detach-and-reset lines, and h
 breadcrumbName: Itemized bathroom estimate
 topic: bathrooms
 published: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-28
 cta: See the Bathroom Estimator -> /bathroom-estimate
 ctaHeading: Price a bathroom phase by phase
 ctaBody: Draw the bathroom on a floor plan, mark the damage, and get the restoration and the upgrade options priced side by side.
@@ -44,6 +44,31 @@ Lay the estimate out in the order the work happens. It reads like a schedule, an
 | 6. Paint and trim | Drywall finish, prime and paint walls and ceiling, baseboard and door casing, door detach and reset | SF, LF, EA |
 | 7. Punch list | Caulking, adjustments, final cleaning | EA, hour |
 
+![A full bathroom with labels naming the estimate line and unit for each part, such as surround tile in square feet, the tub as each and base trim in linear feet.](/images/guides/bathroom-line-item-map.jpg "One small bathroom, ten lines before you open a wall. Stand in the doorway with this list and check each one off.")
+
+## Example: the quantities for a 5 × 8 bathroom
+
+Here is a made-up bathroom you have probably been in a hundred times: 5 feet by 8 feet, 8-foot ceiling, a tub across the short wall, one door 2 ft 6 in wide. The tile goes 6 feet up from the tub.
+
+| Quantity | How you get it | Result |
+| --- | --- | --- |
+| Floor tile | 5 × 8 = 40, less the tub at 5 × 2.5 | 27.5 SF, or about 31 SF with 10% waste |
+| Surround tile, backer and waterproofing | 5 + 2.5 + 2.5 = 10 LF, × 6 ft high | 60 SF |
+| Walls to paint, outside the tub | 16 LF × 8 ft, less the door | About 111 SF |
+| Ceiling | 5 × 8 | 40 SF |
+| Baseboard | 16 LF, less the door and a 30-inch vanity | 11 LF |
+
+Notice what the floor area doesn’t tell you. The room is 40 square feet, but it has 60 square feet of wall tile and 111 square feet of wall paint. A price “per square foot of bathroom” misses most of the job.
+
+Write the arithmetic in the line’s note. “10 LF × 6 ft = 60 SF” gives a reviewer nothing to ask about.
+
+## Four quantities that cause most of the questions
+
+- **Floor under the vanity.** If the vanity comes out, the floor under it gets tiled. If it stays, it doesn’t. Say which.
+- **Paint.** Price whole walls, corner to corner. A painted patch shows.
+- **Waste.** Put it on its own or in the note, with the percentage. A quantity that is 10 percent high with no reason looks like a measuring error.
+- **Small quantities.** One GFCI or 6 square feet of drywall can cost less at a unit price than the trip to do it. If you use a minimum charge, say what it covers and don’t add the unit price on top.
+
 ## Detach and reset versus replace
 
 Many bathroom items aren’t damaged. They only have to come off so the work behind them can be done: the toilet pulled to replace the floor, the mirror and towel bars taken down for the wall repair, the vanity top lifted to replace a swollen cabinet. Show those as detach and reset, and write replace only on items that are damaged themselves. Whether the two are kept apart is one of the first things a reviewer checks.
@@ -57,6 +82,7 @@ Homeowners often want a better bathroom than the one they lost. That is a sale, 
 - Pricing tear-out only to the visible stain line, not to where the moisture readings stop.
 - No waste allowance on tile.
 - One line for “plumbing” with no breakdown.
+- Using the room’s floor area for the floor tile when the tub sits on part of it.
 - Forgetting to detach and reset the accessories, the mirror and the light.
 - Leaving out the permit and the final cleaning.
 - Mixing upgrade items into the restoration.
@@ -64,6 +90,10 @@ Homeowners often want a better bathroom than the one they lost. That is a sale, 
 ## Writing it in Scopit
 
 Scopit’s Bathroom Estimator is built around this layout. Draw the bathroom on a floor plan with its walls, fixtures and tile areas, and mark the damage. Scopit prices the job in the same seven phases, demo to punch list, including detach and reset. Add upgrade options next to the restoration, then send a PDF or a customer proposal that shows every option. Any option can become a Scopit estimate.
+
+![Part of a bathroom estimate in Scopit, with demo, rough trades and substrate lines, each with a quantity, unit, rate and amount.](/images/guides/scopit-bathroom-phases.jpg "The first three phases of a bathroom priced in Scopit, including 18 square feet of subfloor repair. The prices are sample data.")
+
+If you need a line the drawing doesn’t cover, add it on the Result tab. Do that last: calculating again rebuilds every line, and the ones you added by hand are lost.
 
 [See how the Bathroom Estimator works](/bathroom-estimate).
 

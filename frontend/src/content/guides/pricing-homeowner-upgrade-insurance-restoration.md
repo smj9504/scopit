@@ -8,7 +8,7 @@ cardSummary: Keep the restoration and the upgrade apart, price each option on it
 breadcrumbName: Homeowner upgrade pricing
 topic: estimates
 published: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-28
 cta: See the Kitchen Cabinet Estimator -> /kitchen-cabinet-estimate
 cta2: See the Bathroom Estimator -> /bathroom-estimate
 ctaHeading: Price the restoration and the upgrade side by side
@@ -27,6 +27,8 @@ So write two things:
 2. **The upgrade options.** Each one priced separately, shown next to the restoration.
 
 Which costs the insurer covers is the insurer's call under the policy. Your job is to make the numbers clear enough that the question is easy to answer.
+
+![The same kitchen twice: white cabinets with a laminate top for the restoration, and two-tone cabinets with a quartz top for the homeowner's option.](/images/guides/restoration-vs-upgrade-kitchen.jpg "One loss, two documents. The restoration on the left goes to the insurer. The difference on the right belongs to the homeowner.")
 
 ## Start with the restoration
 
@@ -64,6 +66,26 @@ There are two clear ways to show it:
 
 Pick one method and use it on every job. Whichever you choose, the restoration lines being replaced should be named, not described as "the standard version."
 
+### Example: the difference on one kitchen
+
+These are made-up prices for the base cabinets and the top. Everything else stays the same.
+
+| | Restoration | Upgrade | Homeowner pays the difference |
+| --- | --- | --- | --- |
+| Base cabinets, 14 LF | $6,000 | $8,400 | $2,400 |
+| Countertop | $1,800 | $4,200 | $2,400 |
+| Demo, plumbing, appliance reset | $1,500 | $1,500 | $0 |
+| **Total** | **$9,300** | **$14,100** | **$4,800** |
+
+The homeowner's upgrade costs $4,800. It isn't $14,100, and it isn't $12,600. Say that number out loud, because it's the one they decide on.
+
+Two things sit on top of it, and people forget both:
+
+- **The deductible.** The homeowner owes it with or without the upgrade.
+- **A lower approval.** If the insurer approves $8,500 for the restoration instead of $9,300, who covers the $800? Settle that in the contract, before you order cabinets.
+
+Collect the upgrade money before you place the special order. The insurance payment may come in parts, weeks apart, and the supplier won't wait for it.
+
 ## Be careful with shared work
 
 Some work serves both scopes. Demo, drywall, subfloor repair and paint may be needed whether the homeowner upgrades or not. Ask for each shared line: is it needed for the restoration anyway?
@@ -93,12 +115,15 @@ If the homeowner picks an upgrade, write it into the contract as its own scope, 
 - Using one allowance line instead of the new item's actual lines.
 - Quoting a special-order item without noting the lead time.
 - Changing the restoration estimate after the homeowner chooses an upgrade.
+- Ordering the upgraded cabinets before the homeowner has paid the difference.
 
 ## Writing it in Scopit
 
 Scopit's [Kitchen Cabinet Estimator](/kitchen-cabinet-estimate) and [Bathroom Estimator](/bathroom-estimate) are built for this. On an insurance job, each tool prices the restoration, and you add upgrade options next to it, built from your company's product library. The options are compared side by side, and the customer proposal shows every option in one document.
 
 Each option is priced as line items, so a reviewer or homeowner can see what the upgrade changes instead of one lump. You can set your company's own prices in both tools, and any estimate or option can become a Scopit estimate, which you can edit before you send the PDF. The estimate can then become an invoice.
+
+![Scopit's Compare estimates window showing the restoration beside an option, with a price for each section and the difference.](/images/guides/scopit-compare-bases-uppers.jpg "Compare shows the restoration next to an option, section by section, with the difference. The prices are sample data.")
 
 Scopit runs in a web browser on Windows or Mac, so you can build the options at the desk and show the proposal on a tablet at the kitchen table.
 

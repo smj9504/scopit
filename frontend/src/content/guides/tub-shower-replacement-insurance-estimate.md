@@ -8,7 +8,7 @@ cardSummary: What has to come out, measuring the wet walls, and the lines for a 
 breadcrumbName: Tub or shower replacement
 topic: bathrooms
 published: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-28
 cta: See the Bathroom Estimator -> /bathroom-estimate
 cta2: Read the bathroom estimate guide -> /guides/itemized-bathroom-estimate-insurance-claim
 ctaHeading: Price the tub or shower with the walls around it
@@ -25,6 +25,8 @@ Where the water came from tells you what has to be opened.
 | Tub drain or overflow | An access panel, or the ceiling below | The tub and surround, if the drain can be reached |
 | Shower pan, curb or drain | The shower floor, and usually the lower part of the walls that tie into it | Possibly the upper walls, if the new waterproofing can tie into what stays |
 | Failed waterproofing behind the tile | The wet walls, as far as the damage goes | Walls you have checked and found sound |
+
+In an alcove, the shower head, valve and spout normally sit in one line on a **short end wall**, above the drain. So a valve leak starts on that end wall, not on the long wall behind the tub. Before you price the tile on it, go look at the other side. If it backs onto a closet or a bedroom, opening the drywall there can be a small repair instead of a new surround.
 
 Make sure the leak has been fixed, and note who fixed it and what they found. If you find sewage or suspect mold, follow the mitigation or remediation professional’s assessment before the tear-out.
 
@@ -51,6 +53,10 @@ Here is a made-up example. An alcove tub is 5 feet long and 2½ feet deep. Its t
 - **Walls:** 5 + 2½ + 2½ = 10 linear feet
 - **Wall area:** 10 LF × 6 ft high = 60 square feet
 - **Exposed tile edges:** two 6-foot sides, plus 10 feet across the top = 22 linear feet
+
+![A tub alcove with its measurements: a long wall of 30 square feet, an end wall of 15 square feet, and the valve, spout and shower head on the end wall above the drain.](/images/guides/tub-alcove-dimensions.jpg "The alcove from the example: 30 square feet on the long wall and 15 on each end wall. The valve, spout and shower head share the end wall over the drain.")
+
+The split matters when only part of the surround is wet. If the readings show that only the valve wall is damaged, the measured scope is 15 square feet, and it stops at the inside corner. Now there are two numbers to discuss: 15 square feet for the damage, and 45 more if the tile can’t be matched. See [matching tile on a bathroom claim](/guides/matching-tile-bathroom-insurance-claim).
 
 Show the tile waste separately from the 60 square feet. If the new board or waterproofing goes past the tile, measure that area too. If only one wall is damaged, don’t use all three by default. If the tile can’t be matched, document your search and put any extra area on its own line.
 
@@ -102,6 +108,7 @@ Replacing a one-piece unit with a tiled shower is an upgrade. Keep it out of the
 
 - Putting the leak repair, the tear-out and the water damage in one price.
 - Charging for all three walls when the records support only one.
+- Tearing out the tiled valve wall without checking for access from the room behind it.
 - Pricing the backer board but leaving out the waterproofing.
 - Counting the drain or valve trim twice, once with the fixture and once on its own line.
 - Adding a tiled-shower upgrade to the restoration.

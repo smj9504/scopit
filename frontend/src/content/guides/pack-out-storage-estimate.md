@@ -8,7 +8,7 @@ cardSummary: Sizing the unit, the months, setup and climate control, and writing
 breadcrumbName: Pack-out storage
 topic: packing
 published: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-28
 cta: Try the live demo -> /demo/packing
 cta2: How to write a pack-out estimate -> /guides/how-to-write-a-pack-out-estimate
 ctaHeading: Let the storage size come from the contents
@@ -57,11 +57,25 @@ Then round up to a size the facility rents. Common self-storage sizes in the US 
 
 Check what the local facility stocks. If the contents need more than its largest unit, price a second unit rather than squeezing the contents into one. Larger units usually cost less per square foot than small ones, so price each unit at its own rate.
 
+### The math, with an example
+
+You can size a unit in three steps. This is a made-up house with 86 cartons and 28 pieces of furniture.
+
+1. **Add up the volume.** Common carton sizes are 1.5 cubic feet for a small, 3 for a medium and 4.5 for a large. Thirty small, 36 medium, 14 large and 6 wardrobe boxes (about 13 each) come to roughly 294 cubic feet. For furniture, multiply length × width × height for each wrapped piece. Say that comes to 600. The total is about **894 cubic feet**.
+2. **Divide by the height you’ll really stack to.** Six feet is safe for mixed contents. 894 ÷ 6 = **149 square feet** of floor.
+3. **Leave room to walk.** With an aisle, plan to use about 80 percent of the floor. 149 ÷ 0.8 = **186 square feet**, so rent a 10×20.
+
+Put those three numbers in the note on the storage line. It’s hard to argue with a 10×20 when the page shows how you got there.
+
+![A 10 by 10 storage unit seen from above, with cartons stacked by room, wrapped furniture, pallets under the boxes and a clear aisle.](/images/guides/pack-out-storage-unit.jpg "Leave an aisle, stack by room and face the labels out. The homeowner will ask for one box before the job is done.")
+
 ## How many months?
 
 Base the months on the repair schedule: drying, demolition, rebuild and final cleaning, until the rooms are ready for the contents to come back. Write the number on the estimate as an assumption, for example “Storage: 3 months, based on the repair schedule as of today.” If the facility bills by the full month, round up.
 
 Repairs run long. When they do, the storage line grows, and a written assumption turns that into a simple update instead of an argument about the original number.
+
+Watch the calendar, too. If the facility bills by the month and the repair ends three days into month four, you’ve bought four months. So write down three dates: when the rent starts, when each month renews, and how much notice the facility needs. Send the homeowner and the insurer a short note **two weeks before** each renewal: “Storage renews on the 12th. The kitchen isn’t ready. Next month is $__.” Nobody is surprised, and you have a record that you asked.
 
 ## Climate control
 
@@ -91,6 +105,7 @@ Climate-controlled storage costs more, so say why the contents need it. It is ea
 - Squeezing everything into one unit when it needs two.
 - Pricing climate control with no reason given.
 - Storing items that are a total loss.
+- Letting a unit renew for another month because nobody was watching the date.
 - Folding the move to storage into the storage rent.
 
 ## Writing it in Scopit

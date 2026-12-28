@@ -8,7 +8,7 @@ cardSummary: What D&R means, when to use it instead of replace, and the items it
 breadcrumbName: Detach and reset
 topic: estimates
 published: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-28
 cta: See the Cabinet Estimator -> /kitchen-cabinet-estimate
 cta2: See the Bathroom Estimator -> /bathroom-estimate
 ctaHeading: Price detach and reset with the job around it
@@ -47,6 +47,32 @@ On a kitchen job, the appliances are the ones most often missed. Name each one: 
 
 ![A kitchen floor plan drawn in Scopit’s Cabinet Estimator, with the dishwasher, oven, refrigerator and cooktop each marked D&R.](/images/guides/kitchen-cabinet-sketch.png "A kitchen sketched in Scopit’s Cabinet Estimator. Every appliance that comes out for the cabinet work is marked D&R, so none is left off the estimate.")
 
+![A kitchen with the dishwasher and range pulled out from the cabinets, and labels on the drain and supply, the gas connector, the refrigerator line, the sink and the microwave.](/images/guides/kitchen-detach-reset-appliances.jpg "What has to move before one base cabinet can come out. Each one has a connection behind it.")
+
+## The parts that don’t go back
+
+Detach and reset is labor, but it almost always uses a few new parts. They’re cheap, and they’re easy to defend when they’re listed:
+
+| Item | New part to list | Why |
+| --- | --- | --- |
+| Toilet | Wax ring, closet bolts, supply line | The old seal is crushed once the bowl lifts |
+| Dishwasher | Supply line or fitting, drain clamp | Old fittings often leak when they’re moved |
+| Gas range | Flexible connector | Many makers say not to reuse one. Check the tag and the local code |
+| Refrigerator with ice maker | Water line | Old plastic line gets brittle and kinks |
+| Sink | Sealant, basket strainer if corroded | The old bead doesn’t reseal |
+| Mirror | Adhesive or clips | Glued mirrors may not come off whole. Say so |
+
+## Test it before you touch it
+
+The fastest way to buy someone a refrigerator is to unplug one that was already failing. Before you detach anything with a cord, a valve or a flame:
+
+1. Turn it on and watch it run, unless it’s been wet.
+2. Take a photo or a short video, with the model plate in one shot.
+3. Note scratches, dents and missing parts.
+4. Test it again after the reset, with the homeowner there.
+
+It takes five minutes per item. If something doesn’t work at the start, write it down and show the homeowner before it moves.
+
 ## What a detach and reset line should include
 
 - **The item, by name and location**, such as “Dishwasher, kitchen” rather than “appliance”.
@@ -62,6 +88,7 @@ On a kitchen job, the appliances are the ones most often missed. Name each one: 
 - Detach and reset on an item that is clearly damaged in the photos.
 - Replace on an undamaged item, with no note saying why it can’t come off intact.
 - Forgetting the reconnection, especially on gas and water lines.
+- Moving an appliance without checking that it worked.
 - Putting the same item on both the repair estimate and the pack-out estimate.
 
 ## Where detach and reset fits in the rest of the estimate

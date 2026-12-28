@@ -33,6 +33,28 @@ A detach and reset is a good fit when:
 
 Laminate with a particleboard core is often the exception. If water has reached the core, it swells. Wood and stone tops are different cases, and each has its own risks. Don't assume. Check each top.
 
+## Where stone tops break
+
+Ask around online and you'll hear both stories: the slab that came off in ten minutes, and the one that snapped at the sink. Homeowners who [ask about lifting and reusing a stone top](https://www.houzz.com/discussions/4665017/marble-countertops-can-they-be-taken-off-successfully-advice) are often told that nobody will guarantee it.
+
+![A granite countertop lifted off its base cabinets, with labels on the narrow rails around the sink cutout, the old adhesive and the tile above.](/images/guides/countertop-detach.jpg "The weak points are the narrow strips in front of and behind the sink. The rest of the slab may be fine and still break there.")
+
+Look at these before you promise anything:
+
+- **The rails at the sink and cooktop.** Often only 2 or 3 inches of stone hold the two sides together.
+- **Seams.** An epoxied seam is a likely place to let go. Ask a fabricator about cutting it on purpose.
+- **What holds it down.** A few dabs of silicone can be cut. A full bed of construction adhesive usually can't.
+- **The backsplash.** Tile that sits on top of the slab has to come off first, or it comes off with it.
+- **The weight.** Granite 1¼ inches thick is about 19 pounds a square foot, and ¾-inch is about 13. Quartz is in the same range.
+
+Do the weight math before you plan the crew. A made-up run 8 feet long and 25½ inches deep is 17 square feet. At 19 pounds, that's about 320 pounds before the sink cutout. It's a job for four people, a carrying frame and a clear path, with the slab carried on its edge.
+
+[Contractors who do this](https://www.contractortalk.com/threads/reusing-granite-countertops.17913/) give the same advice: put the risk in writing first. Here is wording to adapt with your lawyer:
+
+> The existing granite top will be removed and reset. Stone can crack when it's moved, even with care, especially at the sink cutout. This price doesn't include a new top. If it breaks, a new top of the same kind is $__, and work on the cabinets will wait for it.
+
+Get it signed by the homeowner, and put the same note on the estimate so the reviewer knows what comes next if it breaks.
+
 ## When to replace
 
 Replace, rather than reset, when:
@@ -44,6 +66,18 @@ Replace, rather than reset, when:
 - The top is **unavailable** in matching form if a section breaks.
 
 When you replace, say why, with a photo for each reason. Customer upgrades, such as a new material or edge, are not part of the restoration. Write them as a separate option. See [pricing a homeowner upgrade on top of an insurance restoration](/guides/pricing-homeowner-upgrade-insurance-restoration).
+
+## Reset or replace, by material
+
+| Material | Usual answer | Check |
+| --- | --- | --- |
+| Laminate on particleboard | Reset if dry and screwed on from below. Replace if swollen | The edge at the dishwasher and the sink cutout |
+| Solid surface | Often resets | Seams and old repairs |
+| Granite, marble, quartz | Depends on the cutouts and the glue | Rails, seams, adhesive |
+| Tile on plywood or cement board | Usually replace | It rarely comes off whole |
+| Butcher block | Often resets | Cupping, black stains at the sink |
+
+This is a starting point. The top in front of you decides.
 
 ## Write the lines for a reset
 
@@ -99,6 +133,7 @@ Photos before you move anything are the proof for either choice. See [site photo
 - Using the cabinet length for a replacement top instead of measuring it.
 - Mixing a customer's upgraded material into the restoration line.
 - Taking the top off before taking photos.
+- Lifting stone without a signed note about breakage.
 
 ## Writing it in Scopit
 

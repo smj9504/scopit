@@ -25,6 +25,8 @@ The plumbing is real work with real parts. It is also easy to forget, or to hide
 
 Look under the sink first and photograph it. Note:
 
+![The inside of an open sink base with the faucet, shut-off valves, supply lines, P-trap, disposal and dishwasher drain labeled above a water-stained cabinet bottom.](/images/guides/under-sink-plumbing.jpg "Take this photo before you touch anything. Every labeled part is either reused, replaced or reconnected, and the estimate should say which.")
+
 - The **sink type**: single or double bowl, drop-in, undermount or farmhouse
 - The **faucet** and whether it has a sprayer or soap dispenser
 - A **garbage disposal**, if there is one
@@ -34,6 +36,13 @@ Look under the sink first and photograph it. Note:
 - The **source of the leak**, if you can see it, and where the water went
 
 A photo of the source is worth more than a paragraph. See [site photos for a kitchen or bathroom claim](/guides/site-photos-kitchen-bathroom-claim-estimate).
+
+### Two tests before you price
+
+- **Turn both shut-offs, gently.** Old valves often won't close all the way, or start to drip once they've been turned. If you find out during the estimate, it's two lines. If you find out on demo day, it's an emergency.
+- **Fill the bowl and let it go.** A small stream may not show a drain leak. A full bowl will. Run the disposal and a short dishwasher cycle too, and watch from inside the cabinet with a flashlight.
+
+Do this only if the water can be turned back on safely, and tell the homeowner first.
 
 ## The order of the work
 
@@ -63,6 +72,22 @@ Each of those steps either takes time, uses a part, or both. That is what the li
 | Disposal and dishwasher connection | Each | When they are in the sink base |
 
 Say in the notes why a part is replaced. "Corroded", "cracked" and "leaking at joint" each tell a reviewer why it is on the estimate.
+
+### Example: one double sink with a disposal
+
+A made-up sink base with a double-bowl sink, a disposal and a dishwasher drain. The shut-offs are corroded, the trap is sound, and the sink goes back in.
+
+| Line | Quantity | Note |
+| --- | --- | --- |
+| Plumbing disconnect | 1 EA | Sink, faucet, disposal and dishwasher drain |
+| Sink and faucet, detach and reset | 1 EA | No damage, photo 4 |
+| Shut-off valves | 2 EA | Corroded, hot side won't close |
+| Supply lines | 2 EA | New with the valves |
+| Disposal, detach and reset | 1 EA | Works, tested before shut-off |
+| Dishwasher drain and supply, reconnect | 1 EA | New clamp |
+| Plumbing reconnect and leak test | 1 EA | Full-bowl test, photo of the dry cabinet |
+
+The trap isn't on the list, because it's being reused. If it leaks when it goes back together, you have a photo that shows it was sound before.
 
 ## Size the sink to the cabinet
 
@@ -98,6 +123,7 @@ Whether any of it is covered is the insurer's decision under the policy.
 - Forgetting the disposal and dishwasher connections.
 - Buying a sink the base cabinet can't take.
 - Not photographing the leak source before disconnecting.
+- Finding out on demo day that the shut-offs don't shut off.
 
 ## Writing it in Scopit
 

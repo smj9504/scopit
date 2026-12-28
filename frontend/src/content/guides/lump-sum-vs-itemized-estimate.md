@@ -8,7 +8,7 @@ cardSummary: What each format costs you, which one fits each kind of job, and ho
 breadcrumbName: Lump-sum vs itemized
 topic: estimates
 published: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-28
 cta: See the Cabinet Estimator -> /kitchen-cabinet-estimate
 cta2: See the Bathroom Estimator -> /bathroom-estimate
 ctaHeading: Get the detail without typing every line
@@ -52,6 +52,8 @@ On an insurance job, the person reviewing the price often isn’t the one who hi
 
 Changes are harder, too. Say you open a wall and find wet framing. Unless the lump sum clearly says what was included, it is hard to show that the framing is new work. With line items, you can point to the original scope and price the framing as an addition, with photos of what you found.
 
+![A kitchen wall opened behind the sink base, showing rot in the studs and bottom plate that couldn’t be seen before demo.](/images/guides/hidden-damage-after-demo.jpg "Was this in the price? With a lump sum, nobody can say. With line items, you can show that it wasn’t.")
+
 For what the reviewer checks on each line and an example of one job written both ways, see [why insurance adjusters ask for an itemized estimate](/guides/why-insurance-adjusters-want-itemized-estimates).
 
 ## The real costs of itemizing
@@ -64,6 +66,30 @@ Itemizing has costs, too:
 - **Too much detail is hard to read.** Dozens of tiny lines without room headings can be as hard to review as one price.
 
 Keep the measurement or photo behind each line. Itemizing makes your work easier to check, but it doesn’t guarantee that anyone will agree with every line.
+
+## One way to charge for each hour
+
+There is a mistake that turns customers against itemized bills: charging by the hour and by the task for the same work. In one [homeowner thread](https://www.bogleheads.org/forum/viewtopic.php?t=415812), a homeowner describes a restoration bill that looked this way. The customer saw labor hours at the top and a price for each task below, and concluded they were paying twice.
+
+They may have been right, or the bill may just have been unclear. Either way, pick one method for each piece of work:
+
+- If the unit price includes labor, say “labor and materials included” on the line, and don’t list those hours anywhere else.
+- If you bill hours, list materials at cost plus your markup, and keep the labor out of them.
+- If you use both on one job, split them by phase. For example, emergency work by the hour, and repairs by the line.
+
+## The same bathroom as a lump sum and as lines
+
+A made-up vanity wall repair, to show what changes:
+
+| | Lump sum | Itemized |
+| --- | --- | --- |
+| What the customer sees | “Repair vanity wall and replace vanity” | 9 lines, from protection to paint |
+| The homeowner keeps the old mirror | You guess what to take off | Remove the mirror line |
+| The reviewer thinks 6 feet of base is too much | They cut the whole price | They ask about one line |
+| You find a wet stud | You argue about what was included | You add a line, with a photo |
+| Time to write | 10 minutes | 30 to 40 minutes the first time, less with saved lines |
+
+Half an hour is the price of not having the other three conversations.
 
 ## Which one should you use?
 
@@ -94,6 +120,7 @@ Don’t keep one price for the homeowner and a different one for the insurer for
 ## Common mistakes
 
 - Sending a lump sum with no written scope.
+- Charging hours and unit prices for the same work.
 - Thinking an itemized estimate can’t be used for a fixed-price contract.
 - Itemizing the materials but leaving all the labor in one unexplained number.
 - Sending a summary that doesn’t match the total of the line items.

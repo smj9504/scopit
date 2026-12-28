@@ -8,7 +8,7 @@ cardSummary: What a reviewer checks on each line, and how to break one price int
 breadcrumbName: Why adjusters want itemized estimates
 topic: estimates
 published: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-28
 cta: See the Bathroom Estimator -> /bathroom-estimate
 cta2: Try the packing demo -> /demo/packing
 ctaHeading: Start with the line items, not one number
@@ -42,6 +42,8 @@ Here is a made-up example. A supply line leaks in a powder room that is 5 feet b
 
 As a lump sum, the estimate has one line: **Repair water damage in powder room, 1 LS.**
 
+![A powder room with the drywall on two walls cut out 2 feet high, wet insulation showing, the toilet pulled and the baseboard stacked on the floor.](/images/guides/water-damage-flood-cut.jpg "The room from the example after demo. Two walls, cut 2 feet high. If you find wet insulation, it gets its own line.")
+
 Itemized, the same job looks like this. Your unit prices would go beside the quantities:
 
 | Line | Quantity | Where the quantity comes from |
@@ -69,6 +71,20 @@ If a reviewer asks for a breakdown, don’t start from the total and divide it u
 4. **Price each line** at your own rates. If your company charges overhead and profit, apply it the way you normally do. Don’t count it both in the unit prices and again at the bottom.
 5. **Compare the new total with your lump sum.** If they differ, find out why. You may have missed some work the first time, or priced something twice. Correct the estimate and say what changed.
 6. **Add a short note to any line that isn’t obvious**, such as why an undamaged item has to be replaced.
+
+## How to answer a cut line
+
+When a line comes back lower, don’t defend the total. Find out which of three things they disagree with, and answer only that:
+
+| They changed | Ask | Send |
+| --- | --- | --- |
+| The scope | “Which part of the work do you see as not needed?” | The photo or the reading for that spot |
+| The quantity | “What did you measure for this wall?” | The sketch and the arithmetic |
+| The price | “What does your unit price include?” | Your note on what yours includes, or the supplier’s quote |
+
+In the example above, say they come back with 12 square feet of drywall instead of 22. You reply: “We have two walls, 5 LF and 6 LF, cut 2 feet high. Your 12 looks like the 6-foot wall only. The reading on the 5-foot wall is in photo 9.” That’s one line, one photo and no argument about your prices.
+
+Reply in the same email thread, and keep a short list of what’s agreed and what’s open. Most of the estimate is usually in the first group, and it helps everyone to see that.
 
 ## When one price on a line is fine
 
