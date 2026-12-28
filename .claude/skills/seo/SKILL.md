@@ -219,6 +219,11 @@ and nothing else is edited by hand:
   ChatGPT search) with `frontend/scripts/indexnow.mjs`; running the workflow by
   hand submits every page. To schedule weekly posts, write them ahead with dates a few days
   apart, commit and push; nothing else is needed.
+- Links to a guide that isn't out yet (`/guides/<slug>`) render as plain text and
+  turn into links on its publish day. A link to a guide that doesn't exist stops
+  the build.
+- Topics to write next are in `frontend/src/content/guides/_TOPICS.md`. Free
+  downloads (`/templates/*`) come from `marketing/templates/make_templates.py`.
 - Images: `frontend/public/images/guides/` (PNG/JPEG), written as
   `![alt](/images/guides/x.png "caption")`. Sample estimates in images must not
   show tax rows.

@@ -99,6 +99,8 @@ A reviewer is looking for three answers:
 
 If the log answers those, the bill explains itself. If it doesn't, a phone call three weeks later has to, and by then nobody remembers.
 
+If you need a blank sheet, Scopit has a free [drying log template in Excel and PDF](https://www.scopit.work/guides/water-damage-drying-log-template).
+
 ## Before the equipment goes on
 
 Do these on the first visit:
