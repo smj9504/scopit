@@ -22,6 +22,8 @@ node compose.mjs ~/guide-renders
 
 A full-size render takes one to three minutes on four CPU cores.
 
+`cut_line_reply` shows `flood_cut.png` as a printed photo, so render `flood_cut` into the same folder first.
+
 | File | What it does |
 | --- | --- |
 | `kit.py` | Shared parts: materials, cabinets, fixtures, framing, cartons, lights, camera. Units are inches |

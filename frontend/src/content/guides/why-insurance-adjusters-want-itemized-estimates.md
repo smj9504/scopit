@@ -84,6 +84,8 @@ When a line comes back lower, don’t defend the total. Find out which of three 
 
 In the example above, say they come back with 12 square feet of drywall instead of 22. You reply: “We have two walls, 5 LF and 6 LF, cut 2 feet high. Your 12 looks like the 6-foot wall only. The reading on the 5-foot wall is in photo 9.” That’s one line, one photo and no argument about your prices.
 
+![An estimate with one quantity crossed out and changed from 22 to 12 square feet, next to a sketch of two walls that shows the arithmetic and a printed photo.](/images/guides/answer-a-cut-line.jpg "Everything you need for the reply: the line they changed, the sketch with the arithmetic, and the photo of the wall they left out.")
+
 Reply in the same email thread, and keep a short list of what’s agreed and what’s open. Most of the estimate is usually in the first group, and it helps everyone to see that.
 
 ## When one price on a line is fine

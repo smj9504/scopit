@@ -19,6 +19,8 @@ ctaBody: Scopit’s Packing & Moving Estimator prices the pack-back on its own l
 
 Contents that come back too early get moved twice, or get dust and paint on them. Check each room that is getting contents, not just the house as a whole:
 
+![An empty finished bedroom with dry walls, new trim, a shelf unit, a closet with its rod and shelf in place, and a runner on the floor.](/images/guides/pack-back-room-ready.jpg "A room that is ready. If one of these is missing, hold that room and book the others.")
+
 | Check | What to confirm |
 | --- | --- |
 | Drying and repairs | Whoever is handling the drying has signed off, and the repairs in the room are finished |

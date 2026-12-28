@@ -69,6 +69,8 @@ When you replace, say why, with a photo for each reason. Customer upgrades, such
 
 ## Reset or replace, by material
 
+![Five cut countertop samples side by side: laminate with a swollen particleboard edge, solid surface, granite, tile on plywood and butcher block.](/images/guides/countertop-materials.jpg "Look at the cut edge at the sink or the dishwasher. It shows what the top is made of and whether water got in.")
+
 | Material | Usual answer | Check |
 | --- | --- | --- |
 | Laminate on particleboard | Reset if dry and screwed on from below. Replace if swollen | The edge at the dishwasher and the sink cutout |

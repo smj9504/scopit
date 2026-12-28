@@ -43,6 +43,8 @@ Take moisture readings where your meter and the material allow, and record where
 
 ## What the cabinet is made of matters
 
+![Four water-damaged cabinet panels: swollen particleboard with crumbs under it, plywood with its layers opening, a cupped and split wood panel, and laminate lifting off its board.](/images/guides/vanity-materials-water.jpg "What each material does at the bottom edge. Photograph that edge with the toe kick off.")
+
 | Material | What to look for | What it may mean |
 | --- | --- | --- |
 | Particleboard or MDF | Swollen edges, crumbling, loose screws | Swelling usually doesn’t go back down when the board dries, so a swollen structural panel often means replacing the cabinet |

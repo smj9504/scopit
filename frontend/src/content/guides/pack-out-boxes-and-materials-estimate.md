@@ -92,6 +92,8 @@ Boxes are not the only material. Each packed carton uses other supplies, and the
 - **Mattress and furniture covers**
 - **Markers and labels** for carton numbers
 
+![Packing supplies on a table: a bundle of paper, tape, bubble wrap, stretch wrap, a box of corner protectors with ten taken out, moving pads, a mattress cover and labels.](/images/guides/packing-supplies-units.jpg "Each item is bought in its own unit. Ten corner protectors came out of a box of 100, so the line is either 10 pieces or a tenth of a box.")
+
 Pay attention to the unit. A box of 100 corner protectors is one unit, but the job may use ten of them. If you write the quantity in pieces and price it per box, the line is wrong. Write the quantity in the same unit as the price, or convert it first and note the conversion.
 
 ## Half-empty boxes and other things reviewers look for
