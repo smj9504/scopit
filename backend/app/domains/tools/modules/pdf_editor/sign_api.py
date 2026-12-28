@@ -16,6 +16,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
+from pypdf.errors import PdfStreamError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -534,6 +535,10 @@ async def get_page_image(
     # so what the signer sees is exactly what gets signed.
     try:
         pdf_data = service.get_source_bytes(sign_req)
+    except PdfStreamError:
+        raise HTTPException(
+            status_code=400, detail="This PDF is damaged and can't be read"
+        )
     except ValueError:
         raise HTTPException(
             status_code=404, detail="Document file not found"

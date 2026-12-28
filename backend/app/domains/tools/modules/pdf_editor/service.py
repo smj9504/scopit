@@ -59,6 +59,7 @@ from app.domains.tools.modules.pdf_editor.pdf_security import (
 )
 from app.domains.tools.modules.pdf_editor.pdf_text_edit import (
     TEXT_COVER_SUFFIX,
+    UNREADABLE_STREAM,
     _Region,
     append_content,
     base14_font,
@@ -2208,6 +2209,12 @@ class PdfEditorService:
             )
         except IndexError as exc:
             raise HTTPException(status_code=400, detail=f"Page {exc} doesn't exist")
+        except UNREADABLE_STREAM as exc:
+            logger.warning("Couldn't redact document %s", doc.id, exc_info=True)
+            raise HTTPException(
+                status_code=400,
+                detail="Part of this PDF is damaged and can't be read, so it can't be redacted safely.",
+            ) from exc
         return redacted, removed_images, marks, areas
 
     def _thumbnail_of(self, pdf_data: bytes) -> Optional[bytes]:

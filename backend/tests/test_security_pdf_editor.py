@@ -26,6 +26,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 from pydantic import ValidationError
 from pypdf import PdfReader, PdfWriter
+from pypdf.errors import PdfStreamError
 from pypdf.generic import (
     ArrayObject,
     ContentStream,
@@ -1026,3 +1027,27 @@ def test_page_rendering_errors_are_generic(monkeypatch):
         run(sign_api.get_page_image("tok", 1, request=None, db=None))
     assert exc.value.status_code == 503
     assert "secret" not in exc.value.detail
+
+
+@pytest.mark.parametrize("error,status", [
+    (PdfStreamError("Invalid Ascii85 encoded data"), 400),
+    (ValueError("Source document not found"), 404),
+])
+def test_a_signing_page_that_cannot_be_read_is_a_client_error(monkeypatch, error, status):
+    class FakeSignService:
+        def __init__(self, db):
+            pass
+
+        def get_by_token(self, token):
+            return response_request()
+
+        def get_page_count(self, req):
+            return 1
+
+        def get_source_bytes(self, req):
+            raise error
+
+    monkeypatch.setattr(sign_api, "SignService", FakeSignService)
+    with pytest.raises(HTTPException) as exc:
+        run(sign_api.get_page_image("tok", 1, request=None, db=None))
+    assert exc.value.status_code == status

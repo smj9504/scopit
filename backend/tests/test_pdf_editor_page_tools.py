@@ -10,6 +10,7 @@ from unittest.mock import MagicMock
 from uuid import uuid4
 
 import pytest
+from fastapi import HTTPException
 from PIL import Image
 from pypdf import PdfReader, PdfWriter
 from pypdf.constants import UserAccessPermissions as Perm
@@ -474,6 +475,27 @@ def test_a_page_with_a_damaged_form_isnt_redacted_by_halves(area):
     page = PdfReader(BytesIO(pdf)).pages[0]
     with pytest.raises(PdfReadError):
         redact(pdf, [view_box(page, *area)])
+
+
+def with_damaged_content(pdf):
+    writer = PdfWriter(clone_from=PdfReader(BytesIO(pdf)))
+    writer.pages[0][NameObject("/Contents")] = writer._add_object(damaged_stream())
+    out = BytesIO()
+    writer.write(out)
+    return out.getvalue()
+
+
+@pytest.mark.parametrize("damage", [with_damaged_form, with_damaged_content])
+def test_refusing_to_redact_a_damaged_page_is_a_client_error(damage):
+    pdf = damage(make_pdf(letter))
+    service = PdfEditorService.__new__(PdfEditorService)
+    service.storage = SimpleNamespace(read=lambda path: pdf)
+    mark = view_box(PdfReader(BytesIO(pdf)).pages[0], 20, 345, 200, 365)
+    doc = SimpleNamespace(id="doc", file_path="x.pdf", annotations=[mark])
+    with pytest.raises(HTTPException) as refused:
+        service._redacted(doc, None, "#000000", False)
+    assert refused.value.status_code == 400
+    assert "can't be redacted" in refused.value.detail
 
 
 def test_text_in_a_font_with_a_damaged_encoding_is_redacted_and_the_rest_kept():

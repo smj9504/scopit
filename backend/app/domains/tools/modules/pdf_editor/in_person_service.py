@@ -33,6 +33,7 @@ from uuid import UUID
 
 from fastapi import HTTPException
 from jose import JWTError, jwt
+from pypdf.errors import PdfStreamError
 from sqlalchemy import or_, text
 from sqlalchemy.orm import Session
 
@@ -366,6 +367,8 @@ class InPersonSignService:
         )
         try:
             return self.esign.render_filled_document(doc, fields, prefill, by_role)
+        except PdfStreamError as exc:
+            raise HTTPException(status_code=400, detail="This PDF is damaged and can't be read") from exc
         except ValueError as exc:
             raise HTTPException(status_code=404, detail="Document file not found") from exc
 
