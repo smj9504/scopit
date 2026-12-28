@@ -13,8 +13,17 @@ import pytest
 from PIL import Image
 from pypdf import PdfReader, PdfWriter
 from pypdf.constants import UserAccessPermissions as Perm
+from pypdf.errors import PdfReadError, PyPdfError
 from pypdf.filters import ASCII85Decode
-from pypdf.generic import ArrayObject, ContentStream, DictionaryObject, IndirectObject
+from pypdf.generic import (
+    ArrayObject,
+    ContentStream,
+    DictionaryObject,
+    EncodedStreamObject,
+    IndirectObject,
+    NameObject,
+    NumberObject,
+)
 from reportlab.lib.rl_accel import asciiBase85Encode
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
@@ -410,8 +419,87 @@ def test_fast_ascii85_decodes_like_pypdf(raw):
 @pytest.mark.parametrize("bad", [b"uuuuu~>", b"9jqoz^~>", b"9jqo{~>", b"<\n~9jqo~>"])
 def test_fast_ascii85_leaves_bad_data_to_pypdf(bad):
     assert a85decode(bad) is None
-    with pytest.raises(ValueError):
+    # pypdf 7.4 wraps the standard library's ValueError in its own error
+    with pytest.raises((ValueError, PyPdfError)):
         ASCII85Decode.decode(bad)
+
+
+def damaged_stream(**entries):
+    stream = EncodedStreamObject()
+    stream._data = b"9jqo{~>"  # "{" isn't an ASCII85 digit
+    stream[NameObject("/Filter")] = NameObject("/ASCII85Decode")
+    for key, value in entries.items():
+        stream[NameObject(f"/{key}")] = value
+    return stream
+
+
+def with_damaged_form(pdf):
+    """The PDF with page 1 drawing a form XObject that doesn't decode, first."""
+    writer = PdfWriter(clone_from=PdfReader(BytesIO(pdf)))
+    page = writer.pages[0]
+    form = damaged_stream(
+        Type=NameObject("/XObject"), Subtype=NameObject("/Form"),
+        BBox=ArrayObject(NumberObject(v) for v in (0, 0, 10, 10)),
+    )
+    resources = page["/Resources"].get_object()
+    xobjects = resources.setdefault(NameObject("/XObject"), DictionaryObject()).get_object()
+    xobjects[NameObject("/Damaged")] = writer._add_object(form)
+    content = page.get_contents()
+    content.operations = [([NameObject("/Damaged")], b"Do")] + content.operations
+    page.replace_contents(content)
+    out = BytesIO()
+    writer.write(out)
+    return out.getvalue()
+
+
+def test_a_damaged_form_doesnt_hide_the_rest_of_the_page():
+    images = page_images(with_damaged_form(make_pdf(logo_page)), 1)
+    assert len(images) == len(page_images(make_pdf(logo_page), 1)) > 0
+
+    pdf = with_damaged_form(make_pdf(letter))
+    matches, _ = find_text(pdf, search_regex("jane doe"))
+    assert [m["text"] for m in matches] == ["Jane Doe"]
+    cover = {"id": "a:cover", **matches[0]["boxes"][0]}
+    erased, ids = erased_page_pdf(pdf, 1, [cover])
+    assert ids == ["a:cover"]
+    assert b"/Damaged" in erased  # kept as it was
+    assert find_text(erased, search_regex("jane doe")) == ([], False)
+
+
+@pytest.mark.parametrize("area", [(0, 0, 10, 10), (20, 345, 200, 365)])
+def test_a_page_with_a_damaged_form_isnt_redacted_by_halves(area):
+    # Whether or not anything else is under the area: what the form draws
+    # can't be checked, so there's no "redacted" copy that may still show it
+    pdf = with_damaged_form(make_pdf(letter))
+    page = PdfReader(BytesIO(pdf)).pages[0]
+    with pytest.raises(PdfReadError):
+        redact(pdf, [view_box(page, *area)])
+
+
+def test_text_in_a_font_with_a_damaged_encoding_is_redacted_and_the_rest_kept():
+    writer = PdfWriter(clone_from=PdfReader(BytesIO(make_pdf(letter))))
+    page = writer.pages[0]
+    fonts = page["/Resources"].get_object()["/Font"].get_object()
+    fonts[NameObject("/Damaged")] = DictionaryObject({
+        NameObject("/Type"): NameObject("/Font"),
+        NameObject("/Subtype"): NameObject("/Type0"),
+        NameObject("/Encoding"): writer._add_object(damaged_stream()),
+        NameObject("/DescendantFonts"): ArrayObject([DictionaryObject()]),
+    })
+    content = ContentStream(None, None)
+    content.set_data(b"BT /Damaged 12 Tf 50 50 Td <00410042> Tj ET\n" + page.get_contents().get_data())
+    page.replace_contents(content)
+    out = BytesIO()
+    writer.write(out)
+
+    pdf = out.getvalue()
+    assert len(find_text(pdf, search_regex("jane doe"))[0]) == 1
+    redacted, _ = redact(pdf, [view_box(PdfReader(BytesIO(pdf)).pages[0], 45, 45, 100, 70)])
+    contents = ContentStream(PdfReader(BytesIO(redacted)).pages[0].get_contents(), None)
+    shown = [operands[0] for operands, op in contents.operations if op in (b"Tj", b"TJ")]
+    assert len(shown) == 4
+    assert all(isinstance(item, (int, float)) for item in shown[0])  # only the pen move is left
+    assert len(find_text(redacted, search_regex("jane doe"))[0]) == 1
 
 
 def test_image_entirely_inside_is_removed():
@@ -837,6 +925,44 @@ def test_a_redacted_copy_leaves_the_original_and_its_marks_alone():
     # Page 1 was redacted and can't be redrawn here: no thumbnail of it as it was
     assert copy.thumbnail_path is None
     assert service.storage.read("thumbnail.png") == b"page 1 as it was"
+
+
+def with_damaged_content(pdf):
+    """The PDF with a content stream on page 1 that doesn't decode."""
+    writer = PdfWriter(clone_from=PdfReader(BytesIO(pdf)))
+    writer.pages[0][NameObject("/Contents")] = writer._add_object(damaged_stream())
+    out = BytesIO()
+    writer.write(out)
+    return out.getvalue()
+
+
+@pytest.mark.parametrize("damage", [with_damaged_form, with_damaged_content])
+@pytest.mark.parametrize("keep_original", [True, False])
+def test_redacting_a_damaged_page_says_why_it_cant_and_changes_nothing(damage, keep_original):
+    from fastapi import HTTPException
+
+    pdf = damage(make_pdf(numbered, pages=2))
+    marks = [
+        {"id": f"m{page}", "type": "redact", "page": page, "x": 100, "y": 95,
+         "width": 120, "height": 30, "rotation": 0, "content": "", "style": {}}
+        for page in (1, 2)
+    ]
+    doc, service = _redactable(pdf, marks)
+    files = dict(service.storage.files)
+
+    with pytest.raises(HTTPException) as failed:
+        if keep_original:
+            service.redacted_copy(doc.company_id, doc.id, uuid4())
+        else:
+            service.apply_redactions(doc.company_id, doc.id)
+
+    assert failed.value.status_code == 400
+    assert failed.value.detail.startswith("Page 1 of this PDF is damaged")
+    assert service.storage.files == files
+    assert [a["id"] for a in doc.annotations] == ["m1", "m2"]
+    # The other page can still be redacted
+    service.apply_redactions(doc.company_id, doc.id, ["m2"])
+    assert [a["id"] for a in doc.annotations] == ["m1"]
 
 
 def test_a_redacted_copy_keeps_the_thumbnail_when_page_one_is_untouched():

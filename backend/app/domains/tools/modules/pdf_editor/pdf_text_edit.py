@@ -36,6 +36,7 @@ from io import BytesIO
 from typing import Callable, NamedTuple, Optional
 
 from pypdf import PdfReader, PdfWriter
+from pypdf.errors import PyPdfError
 from pypdf.generic import (
     ArrayObject,
     ByteStringObject,
@@ -57,6 +58,10 @@ logger = logging.getLogger(__name__)
 
 # Must match TEXT_COVER_SUFFIX in the editor's AnnotationLayer
 TEXT_COVER_SUFFIX = ":cover"
+
+# What pypdf raises for stream data it can't decode or parse: its own errors,
+# or (bad ASCII85 before pypdf 7.4) the standard library's ValueError
+UNREADABLE_STREAM = (PyPdfError, ValueError)
 
 # Where a glyph counts as "inside" a cover: the middle of its advance, this
 # far (in font sizes) above the baseline -- inside the letters' x-height, so
@@ -410,7 +415,12 @@ class PdfFont:
 
         enc = _resolve(font.get("/Encoding"))
         if isinstance(enc, StreamObject):
-            self._cmap = _CMap(enc.get_data())
+            try:
+                self._cmap = _CMap(enc.get_data())
+            except UNREADABLE_STREAM:
+                # Damaged: which glyph a code stands for isn't known
+                self.supported = False
+                return
             self.vertical = self._cmap.vertical or _num(enc.get("/WMode"), 0) == 1
             if not self._cmap.code_ranges:
                 self._cmap.code_ranges = [(b"\x00\x00", b"\xff\xff")]
@@ -770,6 +780,11 @@ class ContentWalker:
         write instead, or None to keep them."""
         return None
 
+    def unreadable_form(self, exc: Exception) -> None:
+        """A form XObject is damaged, so what it draws isn't known. It's kept
+        as it is and the walk goes on, unless a subclass raises (something
+        other than what rewrite() takes for a malformed operator)."""
+
     def _anchor(self, index: int, ctm) -> None:
         """A text object (or an edited form) ended at `index` of the page's
         new operations."""
@@ -1017,9 +1032,14 @@ class ContentWalker:
         own_resources = _resolve(form.get("/Resources"))
         form_resources = own_resources or resources
 
-        self._forms_in_progress.add(id(form))
         try:
             ops = ContentStream(form, self.writer).operations
+        except UNREADABLE_STREAM as exc:
+            self.unreadable_form(exc)
+            return None
+
+        self._forms_in_progress.add(id(form))
+        try:
             new_ops, added = self.rewrite(ops, form_resources, form_ctm, ts.copy(), depth + 1)
         finally:
             self._forms_in_progress.discard(id(form))

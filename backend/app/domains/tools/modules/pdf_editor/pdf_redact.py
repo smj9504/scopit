@@ -31,6 +31,7 @@ from io import BytesIO
 from typing import Optional
 
 from pypdf import PdfReader, PdfWriter
+from pypdf.errors import PdfReadError
 from pypdf.generic import (
     ArrayObject,
     ContentStream,
@@ -46,6 +47,7 @@ from app.domains.tools.modules.pdf_editor.pdf_geometry import invert, page_view
 from app.domains.tools.modules.pdf_editor.pdf_page_content import image_pixels
 from app.domains.tools.modules.pdf_editor.pdf_text_edit import (
     DROP,
+    UNREADABLE_STREAM,
     ContentWalker,
     _apply,
     _name,
@@ -57,6 +59,15 @@ from app.domains.tools.modules.pdf_editor.pdf_text_edit import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+class DamagedPageError(PdfReadError):
+    """A page to redact has content that can't be read, so what it shows
+    can't be checked. `page` is its one-based number."""
+
+    def __init__(self, page: int):
+        super().__init__(f"Page {page} is damaged and can't be redacted")
+        self.page = page
 
 # Marked-content / structure-element entries that hold text standing in
 # for what's printed
@@ -153,6 +164,11 @@ class _Redactor(ContentWalker):
         # its points, so the part under the paint is no secret, and dropping
         # it would cut tables and page backgrounds apart.
         return any(a.contains(px, py, slack=0.01) for a in self.areas for px, py in points)
+
+    def unreadable_form(self, exc):
+        # What it draws can't be checked, and a viewer may be able to show
+        # it: better no redacted copy than one that may still hold the words
+        raise PdfReadError("Can't redact a page with a damaged form XObject") from exc
 
     def marked_content(self, operands, resources):
         # Replacement text in marked content goes on the whole page (a
@@ -495,7 +511,8 @@ def apply_redactions(
 ) -> tuple[bytes, int]:
     """Redact the areas (annotation-like boxes, by one-based page number)
     out of the PDF. Returns the new PDF and how many images had to be
-    removed whole because their pixels couldn't be edited."""
+    removed whole because their pixels couldn't be edited. DamagedPageError
+    if a page's content can't be read: no copy is made."""
     reader = PdfReader(BytesIO(pdf_data))
     writer = PdfWriter(clone_from=reader)
     fill = _rgb(fill_color)
@@ -513,7 +530,10 @@ def apply_redactions(
         view = page_view(page)
         to_view = invert(view.to_user)
         redactor = _Redactor(areas, to_view, writer, fill)
-        new_ops = rewrite_page(page, redactor)
+        try:
+            new_ops = rewrite_page(page, redactor)
+        except UNREADABLE_STREAM as exc:
+            raise DamagedPageError(page_number) from exc
         if new_ops is not None:
             _prune_xobjects(page, new_ops, writer)
         removed_images += redactor.removed_images
