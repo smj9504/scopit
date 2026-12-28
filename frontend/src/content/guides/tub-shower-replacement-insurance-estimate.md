@@ -85,6 +85,8 @@ Put framing, insulation, drywall, paint and floor repairs on their own lines. Fo
 
 Use the same list, adjusted for how the shower is built:
 
+![Two shower alcoves side by side: a prefab unit with smooth panels and a molded base, and a tiled shower with a curb, a tiled floor and a niche.](/images/guides/shower-prefab-and-tiled.jpg "Same size, different line items. The tiled one has board, waterproofing, a pan, a curb and a niche to measure. The glass is left off here because it is its own line.")
+
 | | Prefab shower | Tiled shower |
 | --- | --- | --- |
 | Floor | A base, or part of a one-piece unit | A sloped, waterproofed pan with a drain and tile, or a prefab base |

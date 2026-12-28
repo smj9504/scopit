@@ -48,6 +48,8 @@ Keep the notes factual. Don't guess at value or at the cause of the fire. See [w
 
 Material usually drives the decision.
 
+![Smoke-marked contents in four groups: vases and a tea set, an armchair and pillows, a television with a laptop and radio, and books with loose photographs.](/images/guides/fire-contents-by-material.jpg "The same smoke, four different decisions. Sort like this before you count, and each group gets its own line.")
+
 - **Hard, non-porous items** such as glass, metal, ceramic and sealed wood are often the best candidates for cleaning.
 - **Soft, porous items** such as mattresses, upholstered furniture, clothing and stuffed toys hold smoke. Whether they can be cleaned depends on your process and the level of damage.
 - **Electronics and appliances** can be harmed by soot and by water from firefighting. Don't switch them on. Note them for testing or for a specialist.

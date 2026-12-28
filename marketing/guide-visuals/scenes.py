@@ -156,8 +156,8 @@ def tub_alcove_dimensions():
         "bl": (0, -1, 90), "br": (60, -1, 90), "sl": (1, -30, 90), "tb": (60, -1, 18), "wall": (32, 0, 58), "side": (0, -15, 66), "end": (62, -18, 20), "tub": (32, -29, 12), "valve": (3, -15, 44)})
 
 
-@scene
-def bathroom_scope():
+def bathroom():
+    """The 98 x 62 in bathroom: tub on the left, toilet, vanity on the right."""
     k.studio()
     W, D = 98, 62
     box(-4, -D, -3, W + 4, D + 4, 3, k.ply(), .05)
@@ -188,6 +188,11 @@ def bathroom_scope():
         cyl(vx + 8 + i * 7, -3.4, 82, 2, 4.4, plain("#fff3df", .4, emit=1.6), r2=2.4)
     box(94, -.4, 46, 2.8, .4, 4.6, k.white_paint(), .1)
     pipe([(57, -.4, 60), (57, -3, 60), (77, -3, 60)], .01, k.chrome())
+
+
+@scene
+def bathroom_scope():
+    bathroom()
     light(center=(48, -25, 38), span=100)
     render("bathroom_scope", (132, -196, 142), (46, -24, 36), lens=45, res=(1500, 1150), anchors={
         "tub": (22, -40, 18), "tile": (0, -34, 62), "valve": (15, -1, 46), "floor": (52, -52, .4), "toilet": (47, -20, 17), "vanity": (79, -24, 18), "mirror": (74, -1, 66), "light": (72, -4, 85), "paint": (46, 0, 72), "gfci": (95.4, -.5, 49), "base": (96, -.8, 3)})
@@ -1053,6 +1058,547 @@ def signing_documents():
     ph("measuring_tape_01", 33, 0, 0, rz=40, scale=1)
     light(center=(10, -10, 0), span=45)
     render("signing_documents", (10, -43, 39), (10.6, -8.6, 0), lens=35, res=(1500, 850), anchors={"tablet": (-8.4, -3, .5), "auth": (4.6, -12.6, .5), "co": (17.6, -12.2, .3), "coc": (28, -15.2, .2)})
+
+
+# ------------------------------------------------------------- second pictures
+
+def paper(w=8.5, h=11, z=.02):
+    box(0, 0, z, w, h, .04, plain("#fdfdfb", .7), 0)
+
+
+def write(s, x, y, size=.3, color="#1b1d22", align="LEFT", z=.08):
+    k.text(s, x, y, z, size, plain(color, .6), rot=(0, 0, 0), align=align)
+
+
+def rule(x, y, w, color="#cbd2da", t=.03, z=.065):
+    box(x, y, z, w, t, .008, plain(color, .7), 0)
+
+
+@scene
+def storage_map():
+    """A 10 x 10 unit from above, one bay per room."""
+    k.studio()
+    W = 120
+    box(-4, -W - 4, -3, W + 8, W + 8, 3, tex("smooth_concrete_floor", 90, tint="#c4c7c9", tint_f=.8, bump=.05), .1)
+    wall = plain("#dfe5ea", .5, .1)
+    for a in ((-4, 0, W + 8, 4), (-4, -W, 4, W), (W, -W, 4, W)):
+        box(a[0], a[1], 0, a[2], a[3], 40, wall, .1)
+    for i, (c, x, y, w, d) in enumerate((("#2563eb", 2, -40, 38, 38), ("#2f9e6e", 42, -40, 38, 38), ("#b45309", 82, -40, 36, 38), ("#2563eb", 2, -114, 34, 68), ("#c0392b", 84, -114, 34, 68))):
+        for a in ((x, y, w, 1.3), (x, y + d - 1.3, w, 1.3), (x, y, 1.3, d), (x + w - 1.3, y, 1.3, d)):
+            box(a[0], a[1], .02, a[2], a[3], .06, plain(c, .6), 0)
+    for bx in (3, 43):
+        for ix in (0, 1):
+            for iy in (0, 1):
+                for z in ((0, 16.05) if (bx, ix, iy) != (43, 1, 0) else (0,)):
+                    carton(bx + 9 + ix * 18.2, -12 - iy * 18.2, *MD, z=z)
+    for ix in (0, 1):
+        carton(92 + ix * 17, -12, *SM, z=0)
+        carton(92 + ix * 17, -12, *SM, z=12.7)
+        carton(92 + ix * 17, -28, *SM, z=0)
+    blanket(18, -62, 0, 26, 22, 30)
+    ph("dining_chair_02", 14, -92, 0, rz=70)
+    ph("dining_chair_02", 25, -103, 0, rz=100)
+    blanket(101, -64, 0, 26, 24, 26, "#5d4a7a")
+    ph("steel_frame_shelves_01", 104, -100, 0, rz=-90, h=44)
+    light(center=(60, -60, 10), span=130)
+    render("storage_map", (60, -165, 315), (60, -56, 6), lens=56, res=(1500, 1150), anchors={
+        "kit": (21, -21, 32), "bed": (56, -16, 32), "off": (101, -12, 25), "din": (18, -62, 31), "liv": (101, -64, 27), "aisle": (60, -86, .3)})
+
+
+@scene
+def countertop_materials():
+    """Five 14 in cut samples at real thickness, front edge toward the camera."""
+    k.studio(z=0)
+    W, D, G, Z = 14, 12, 15.8, 4
+    chips = tex("oriented_strand_board", 5, tint="#c9a878", tint_f=.5, val=1.1)
+    # laminate on particleboard, its front left corner swollen by water
+    vs, nx = [], 30
+    for i in range(nx + 1):
+        up = .85 * max(0, 1 - i / nx * 1.8) ** 1.6
+        vs += [(i / nx * W, -D, Z), (i / nx * W, 0, Z), (i / nx * W, 0, Z + 1.4), (i / nx * W, -D, Z + 1.4 + up)]
+
+    def prism(name, vs, mat):
+        fs = [(i * 4 + j, i * 4 + (j + 1) % 4, i * 4 + 4 + (j + 1) % 4, i * 4 + 4 + j) for i in range(nx) for j in range(4)] + [(0, 1, 2, 3), tuple(nx * 4 + j for j in range(4))]
+        k.mesh(name, vs, fs, mat)
+
+    prism("board", vs, k.stained(chips, center=(1, -D, Z + .6), radius=2.6, color="#4a3018", strength=.75, noise=40))
+    prism("laminate", [p for i in range(nx + 1) for a, b in ((vs[i * 4 + 3], vs[i * 4 + 2]),) for p in ((a[0], a[1], a[2] + .01), (b[0], b[1], b[2] + .01), (b[0], b[1], b[2] + .08), (a[0], a[1], a[2] + .08))], tex("plastered_wall", 14, tint="#6f7d86", tint_f=.6, rough=.35, bump=0))
+    box(G, -D, Z + .5, W, D, .5, plain("#e4e0d6", .35, coat=.2), .1)
+    box(G, -D, Z, W, 1.2, .52, plain("#e4e0d6", .35, coat=.2), .08)
+    box(2 * G, -D, Z, W, D, 1.25, GRANITE(), .1)
+    x = 3 * G
+    box(x, -D, Z, W, D, .75, tex("plywood", 24, val=1.05), .01)
+    box(x, -D, Z + .76, W, D, .5, tex("plastered_wall_04", 60, val=.95), .01)
+    tiles("z", (x + 1, 0, Z + 1.27), W - 1, D - 1.4, 4, 4, plain("#d9c9a6", .15, coat=.5, vary=.06), grout="#8f8a7e")
+    x = 4 * G
+    for i in range(10):
+        box(x + i * 1.4, -D, Z, 1.4, D, 1.5, tex("oak_wood_planks", 40 + i % 3 * 9, rot=(0, 0, 90), val=(.95, 1.15, 1.05)[i % 3]), .02)
+    for i in range(5):
+        box(i * G + 2, -D + 2.5, 0, W - 4, D - 4, Z, k.white_paint(), .15)
+    light(center=(43, -6, 5), span=60)
+    render("countertop_materials", (38.6, -108, 56), (38.6, -6, 3), lens=46, res=(1600, 560), anchors={f"p{i}": (i * G + W / 2, -D, 0) for i in range(5)})
+
+
+@scene
+def fire_materials():
+    k.studio()
+    fl = tex("smooth_concrete_floor", 90, tint="#b9bcbe", tint_f=.85, bump=.05)
+    for i in range(4):
+        box(i * 74, -58, -3, 66, 58, 3, fl, .3)
+    # hard, non-porous
+    ph("round_wooden_table_01", 33, -28, 0, h=22)
+    k.char(ph("brass_vase_01", 27, -24, 22, h=15), .2)
+    k.char(ph("tea_set_01", 37, -34, 22, w=20), .25)
+    k.char(ph("ceramic_vase_02", 11, -42, 0, h=12), .3)
+    k.char(ph("ceramic_vase_01", 56, -44, 0, h=13), .2)
+    # soft, porous
+    k.char(ph("ArmChair_01", 103, -28, 0, rz=12), .35)
+    k.char(ph("throw_pillows_01", 128, -46, 0, w=24), .3)
+    # electronics
+    k.char(ph("television_02", 172, -26, 0, rz=8, w=26), .5)
+    k.char(ph("boombox", 200, -32, 0, w=20, rz=-10), .35)
+    k.char(ph("classic_laptop", 184, -48, 0, w=15, rz=6), .35)
+    # paper and photographs
+    k.char(ph("decorative_book_set_01", 244, -22, 0, w=36), .2)
+    k.char(ph("standing_picture_frame_01", 277, -24, 0, h=20, rz=-14), .1)
+    for i in range(9):
+        with Group() as g:
+            box(-3, -2, .02 + i * .03, 6, 4, .03, plain("#efeadf" if i % 2 else "#e4dccb", .6), 0)
+            box(-2.7, -1.7, .055 + i * .03, 5.4, 3.4, .006, plain(("#7d8b93", "#a08d70", "#5f6e5c")[i % 3], .5), 0)
+        move(g.objs, dx=238 + (i * 13) % 34, dy=-46 + (i * 7) % 12, rz=(i * 41) % 60 - 30)
+    light(center=(144, -30, 20), span=190)
+    render("fire_materials", (144, -400, 150), (144, -28, 14), lens=45, res=(1600, 640), anchors={f"p{i}": (i * 74 + 33, -58, 0) for i in range(4)})
+
+
+@scene
+def sink_base_fit():
+    """Two sink bases cut open at the front: a double bowl in a 36, a single in a 24."""
+    k.studio()
+    m = plain("#e9ecea", .4)
+    room(92, 50, 58, planks(), "#d5dede", base_h=0)
+    for x, w, n in ((8, 36, 2), (58, 24, 1)):
+        base(x, w, "sink", m, fronts=False, end=True)
+        k.counter(x - .5, w + 1, QUARTZ(), sink=(x + w / 2, w - 6))
+        sw = (w - 6 - (1.4 if n == 2 else 0)) / n
+        for i in range(n):
+            k.sinkbowl(x + 3 + sw / 2 + i * (sw + 1.4), sw, depth=8 if n == 2 else 7.5)
+            cyl(x + 3 + sw / 2 + i * (sw + 1.4), -13, 20.5, .8, 6, k.chrome())
+        k.faucet(x + w / 2, -3.2, 36, 12, 7)
+    li = bpy.data.lights.new("in", "AREA")
+    li.size, li.energy = 40 * k.IN, 5
+    o = bpy.data.objects.new("in", li)
+    bpy.context.collection.objects.link(o)
+    o.location, o.rotation_euler = k.v(45, -52, 14), (1.35, 0, 0)
+    light(center=(46, -20, 26), span=90)
+    render("sink_base_fit", (46, -190, 37), (46, -10, 25), lens=62, res=(1500, 900), anchors={
+        "al": (8, -23.4, 4), "ar": (44, -23.4, 4), "bl": (58, -23.4, 4), "br": (82, -23.4, 4),
+        "sl": (11, -21, 33.5), "sr": (41, -21, 33.5), "tl": (61, -21, 33.5), "tr": (79, -21, 33.5),
+        "dbl": (18, -20, 29), "sgl": (70, -20, 29), "side": (44, -23.4, 18)})
+
+
+@scene
+def two_estimates():
+    k.studio()
+    box(-16, -14, -1.6, 54, 34, 1.6, tex("oak_wood_planks", 70), .3)
+    with Group() as g:
+        paper()
+        write("ESTIMATE", .8, 9.9, .5)
+        rule(.8, 9.4, 6.9, "#2563eb", .05)
+        write("Repair vanity wall and", .8, 8.7, .42)
+        write("replace vanity", .8, 8.1, .42)
+        write("1 LS", 7.7, 8.7, .42, align="RIGHT")
+        rule(.8, 7.6, 6.9)
+    move(g.objs, dx=0, dy=0, rz=3)
+    rows = (("Protect floor and path", "1 LS"), ("Remove vanity and top", "1 EA"), ("Remove wet drywall", "18 SF"), ("New drywall, finished", "18 SF"), ("Base trim", "6 LF"),
+            ("New vanity, 30 in", "1 EA"), ("Connect faucet, trap", "1 EA"), ("New mirror", "1 EA"), ("Prime and paint wall", "48 SF"))
+    with Group() as g:
+        paper()
+        write("ESTIMATE", .8, 9.9, .5)
+        rule(.8, 9.4, 6.9, "#2563eb", .05)
+        for i, (a, b) in enumerate(rows):
+            y = 8.75 - i * .92
+            write(a, .8, y, .42)
+            write(b, 7.7, y, .42, align="RIGHT")
+            rule(.8, y - .42, 6.9)
+    move(g.objs, dx=12.5, dy=0, rz=-2)
+    pipe([(23.6, 2, .25), (24.9, 7.6, .25)], .19, plain("#1b2a4a", .25, coat=.6))
+    ph("measuring_tape_01", -5.5, 7.5, 0, rz=30)
+    light(center=(11, 5, 0), span=42)
+    render("two_estimates", (10.6, -10, 32), (10.6, 5.1, 0), lens=48, res=(1500, 900), anchors={
+        "lump": (5.4, 8.5, .1), "mirror": (17.3, 1.85, .1), "base": (17.0, 4.6, .1), "dry": (17.8, 6.5, .1)})
+
+
+@scene
+def house_ready():
+    k.studio()
+    room(170, 120, 96, planks("wood_floor", val=1.5), "#dbe2df")
+    # closet alcove with its rod and shelf
+    box(104, -26, 0, 3, 26, 90, k.wall_paint("#dbe2df"), .05)
+    box(107, -24, 70, 63, 24, 1, k.white_paint(), .1)
+    pipe([(107, -13, 66), (170, -13, 66)], .65, k.chrome(), .1)
+    box(166.5, -26, 0, 3.5, 26, 90, k.wall_paint("#dbe2df"), .05)
+    box(104, -26, 86, 66, 3, 6, k.wall_paint("#dbe2df"), .05)
+    # window and door casing
+    box(20, -.9, 38, 38, 1, 44, k.white_paint(), .1)
+    box(22.5, -1, 40.5, 33, .3, 39, plain("#eaf3fb", .3, emit=.9), 0)
+    box(38.3, -1.3, 40.5, 1.4, .5, 39, k.white_paint(), .05)
+    box(22.5, -1.3, 59.5, 33, .5, 1.2, k.white_paint(), .05)
+    ph("wooden_display_shelves_01", 78, -10, 0)
+    box(8, -.5, 14, 2.8, .5, 4.6, plain("#c9ced1", .5), .1)
+    box(44, -120, .02, 32, 84, .16, plain("#c9b089", .8), 0)
+    light(center=(85, -45, 40), span=150)
+    render("house_ready", (112, -300, 128), (84, -36, 40), lens=46, res=(1500, 1000), anchors={
+        "paint": (80, 0, 82), "power": (9.4, -.5, 17), "floor": (118, -66, .2), "shelf": (88, -18, 40), "rod": (138, -13, 66), "path": (60, -92, .3), "trim": (12, -.7, 3)})
+
+
+@scene
+def packing_supplies():
+    k.studio()
+    box(-8, -58, -1.6, 156, 62, 1.6, tex("oak_wood_planks", 70), .3)
+    kraft, white = tex("Cardboard004", 30, val=1.05, sat=.7, bump=.03), plain("#fbfbf8", .6)
+    # bundle of packing paper
+    for i in range(26):
+        box(2 + (i * 7 % 5) * .08, -28 + (i * 3 % 4) * .08, i * .26, 26, 20, .26, plain("#ece7da" if i % 2 else "#e2dccd", .9), .02)
+    box(13.5, -28.2, 0, 2, 20.6, 6.85, plain("#2563eb", .5), 0)
+
+    def roll(x, y, r, h, core, mat, z=0):
+        k.loft([(x, y, z, r, r, 2), (x, y, z + h, r, r, 2), (x, y, z + h, core, core, 2), (x, y, z, core, core, 2)], mat, cap0=False, cap1=False, subsurf=0)
+        k.loft([(x, y, z + .02, core, core, 2), (x, y, z + h - .02, core, core, 2), (x, y, z + h - .02, core - .25, core - .25, 2), (x, y, z + .02, core - .25, core - .25, 2)], kraft, cap0=False, cap1=False, subsurf=0)
+
+    tape = plain("#c08e4c", .22, coat=.4)
+    for x, y, z in ((38, -40, 0), (38, -40, 2.1), (38.2, -39.8, 4.2), (45, -43, 0)):
+        roll(x, y, 2.9, 2, 1.55, tape, z)
+    # bubble wrap: a clear roll with rows of bubbles
+    clear = plain("#e6f0f5", .12, alpha=.42, coat=.8)
+    roll(48, -14, 8.5, 24, 1.6, plain("#dfe9ee", .2, alpha=.55, coat=.6))
+    vs, fs = [], []
+    n, seg = 34, 6
+    for r in range(17):
+        for i in range(n):
+            a = 2 * k.math.pi * (i + r % 2 / 2) / n
+            c, s = k.math.cos(a), k.math.sin(a)
+            if s > .3:
+                continue
+            b = len(vs)
+            zc = 1.1 + r * 1.36
+            for q in range(seg):
+                t = 2 * k.math.pi * q / seg
+                du, dz = .62 * k.math.cos(t), .62 * k.math.sin(t)
+                vs.append((48 + 8.5 * c - s * du, -14 + 8.5 * s + c * du, zc + dz))
+            vs.append((48 + 9.0 * c, -14 + 9.0 * s, zc))
+            fs += [(b + q, b + (q + 1) % seg, b + seg) for q in range(seg)]
+    k.mesh("bubbles", vs, fs, clear, smooth=True, subsurf=1)
+    roll(68, -16, 2.6, 20, 1.5, plain("#cfe0ea", .06, alpha=.75, coat=1))      # stretch wrap
+    # a box of corner protectors, ten of them out on the table
+    carton(92, -16, 20, 16, 12, label="CORNERS", sub="BOX OF 100")
+    for i in range(10):
+        x, y = 80 + (i % 5) * 5.6, -36 - (i // 5) * 6
+        with Group() as g:
+            for a in ((0, 0, 0, 4, 4, .25), (0, 0, 0, 4, .25, 2.2), (0, 0, 0, .25, 4, 2.2)):
+                box(*a, kraft, .03)
+        move(g.objs, dx=x, dy=y, rz=(i * 37) % 40 - 20)
+    # folded moving pads and a folded mattress cover
+    for i, c in enumerate(("#4f6f9f", "#3f5c88", "#5b7bab", "#4f6f9f")):
+        k.loft([(120, -18, i * 2.6, 11.5, 9, 10), (120, -18, i * 2.6 + 1.3, 12, 9.5, 8), (120, -18, i * 2.6 + 2.6, 11.5, 9, 10)], tex("poly_wool_herringbone", 14, tint=c, tint_f=.72, bump=.9))
+    box(112, -48, 0, 20, 14, 1.4, plain("#eef3f6", .1, alpha=.7, coat=.8), .4)
+    box(117, -44, 1.42, 10, 6, .03, white, 0)
+    k.text("MATTRESS", 122, -40.3, 1.48, 1.15, plain("#1b1d22", .6), rot=(0, 0, 0))
+    k.text("COVER, QUEEN", 122, -42.3, 1.48, .8, plain("#1b1d22", .6), rot=(0, 0, 0))
+    # labels and markers
+    roll(14, -44, 2.4, 3, 1.1, white)
+    box(16.4, -46.2, .02, 9, 3, .03, white, 0)
+    k.text("KITCHEN 01", 20.8, -44.7, .08, .95, plain("#1b1d22", .6), rot=(0, 0, 0))
+    for i in range(2):
+        pipe([(4, -40 - i * 2.4, .45), (9.6, -39.4 - i * 2.4, .45)], .42, k.black())
+        pipe([(9.6, -39.4 - i * 2.4, .45), (11.2, -39.2 - i * 2.4, .45)], .44, plain("#c0392b" if i else "#2563eb", .4))
+    light(center=(70, -26, 8), span=120)
+    render("packing_supplies", (70, -205, 118), (70, -26, 3), lens=50, res=(1600, 900), anchors={
+        "paper": (8, -26, 7), "labels": (21, -46, .3), "tape": (38, -40, 6.4), "bubble": (48, -14, 24.5), "wrap": (68, -16, 20.4), "corner": (92, -42, 1), "cbox": (94, -16, 12.3), "pads": (120, -20, 10.6), "cover": (128, -46, 1.6)})
+
+
+@scene
+def picture_layers():
+    """The layers of a packed picture, pulled apart from the wall side to the front."""
+    k.studio()
+    box(-16, -44, -1.6, 190, 60, 1.6, tex("oak_wood_planks", 70), .3)
+    ph("fancy_picture_frame_02", 12, 0, 0, h=30, rz=28)
+    kraft = tex("Cardboard004", 30, val=1.05, sat=.7, bump=.03)
+
+    def pane(x, w, h, t, mat, rz=28, z=0, d=0):
+        with Group() as g:
+            box(-w / 2, -t / 2 + d, z, w, t, h, mat, .05)
+        move(g.objs, dx=x, dy=0, rz=rz)
+
+    pane(47, 32, 34, .12, plain("#eef2f1", .3, alpha=.62, coat=.4))
+    with Group() as g:
+        for sx in (-1, 1):
+            for z in (0, 26):
+                fo = plain("#2f343a", .85)
+                box(sx * 16.4 - 3.5 + (-sx * 3.0), -2.4, z if z == 0 else z - .0, 7, 4.8, 7, fo, .4)
+    move(g.objs, dx=80, rz=28)
+    fo = tex("polystyrene", 30)
+    pane(112, 36, 37, 2, fo)
+    with Group() as g:
+        carton(0, 0, 40, 6, 40, label="ART 02", sub="THIS SIDE UP", fragile=True)
+    move(g.objs, dx=148, rz=28)
+    light(center=(80, -8, 18), span=130)
+    render("picture_layers", (70, -250, 74), (79, -4, 17), lens=52, res=(1600, 800), anchors={
+        "art": (12, -4, 28), "sheet": (47, -2, 28), "corner": (92, 4, 30), "foam": (112, -2, 34), "box": (150, -5, 5)})
+
+
+@scene
+def shower_pan_layers():
+    k.studio(z=-13)
+    W, D = 60, 42
+    jm = k.lumber()
+    for x in (0, 14.6, 29.2, 43.8, 58.5):
+        box(x, -D - 8, -12.6, 1.5, D + 8, 9.25, jm, .08)
+    box(0, -D - 9.5, -12.6, W, 1.5, 9.25, jm, .08)
+    box(0, -D - 9.5, -3.3, W, D + 9.5, .75, k.ply(), .03)
+    wall = tex("plastered_wall_04", 60, val=1.15)
+    box(0, 0, -2.5, W, .5, 38, wall, .03)
+    box(0, .5, -2.5, W, 3.5, 38, jm, .05)
+    # sloped bed: high at the edges, low at the drain
+    cx, cy = 34, -20
+    mortar = tex("plastered_wall", 24, tint="#a9a6a0", tint_f=.6, bump=.7)
+
+    def slope(x0, x1, lift, mat, t=None):
+        n, vs, fs = 26, [], []
+        for j in range(n + 1):
+            for i in range(n + 1):
+                x, y = x0 + (x1 - x0) * i / n, -D + D * j / n
+                d = max(abs(x - cx) / 34, abs(y - cy) / 22)
+                vs.append((x, y, -2.5 + 1.0 + 1.5 * min(1, d) + lift))
+        q = n + 1
+        fs = [(j * q + i, j * q + i + 1, (j + 1) * q + i + 1, (j + 1) * q + i) for j in range(n) for i in range(n)]
+        b = len(vs)
+        edge = [i for i in range(q)] + [j * q + n for j in range(1, q)] + [n * q + i for i in range(n - 1, -1, -1)] + [j * q for j in range(n - 1, 0, -1)]
+        vs += [(vs[e][0], vs[e][1], -2.5 if t is None else vs[e][2] - t) for e in edge]
+        m = len(edge)
+        fs += [(edge[i], edge[(i + 1) % m], b + (i + 1) % m, b + i) for i in range(m)]
+        return k.mesh("slope", vs, fs, mat, smooth=False)
+
+    slope(10, W, 0, mortar)
+    mem = plain("#d9742f", .5, coat=.2)
+    slope(22, W, .08, mem, .06)
+    box(22, -.12, -.5, W - 22, .12, 26, mem, 0)
+    # floor tile: 2 in squares that follow the slope
+    tm = plain("#b9c3c4", .15, coat=.4, vary=.12)
+    for i in range(13):
+        for j in range(20):
+            x, y = 35 + i * 2.1, -1.6 - j * 2.1
+            if x + 2 > W or y < -D + .5 or (abs(x + 1 - cx) < 2.6 and abs(y - 1 - cy) < 2.6):
+                continue
+            d = max(abs(x + 1 - cx) / 34, abs(y - 1 - cy) / 22)
+            box(x, y - 2, -2.5 + 1.12 + 1.5 * min(1, d), 2, 2, .3, tm, .04)
+    tiles("y", (40, -.12, 1.2), W - 40, 34, 12, 6, plain("#eef0ee", .12, coat=.5, vary=.04), "half", grout="#a9b2b3")
+    box(cx - 2.2, cy - 2.2, -1.42, 4.4, 4.4, .34, k.steel(), .1)
+    for i in range(4):
+        for j in range(4):
+            cyl(cx - 1.35 + i * .9, cy - 1.35 + j * .9, -1.09, .25, .03, k.black(), seg=12, bevel=0)
+    cyl(cx, cy, -12, 1.5, 9, plain("#f1f1ee", .35))
+    # curb: framed, membrane over it, then tile
+    box(0, -D - 5, -2.5, W, 4.6, 4.6, jm, .08)
+    box(22, -D - 5.15, -2.5, W - 22, 4.95, 4.75, mem, .05)
+    for i in range(2):
+        box(40 + i * 10.1, -D - 5.5, 2.3, 10, 5.5, .4, tm, .05)
+        box(40 + i * 10.1, -D - 5.6, -2.5, 10, .4, 4.75, tm, .05)
+    light(center=(32, -24, 4), span=80)
+    render("shower_pan_layers", (-34, -158, 74), (31, -22, 6), lens=50, res=(1500, 1100), anchors={
+        "sub": (5, -24, -2.5), "bed": (16, -26, -.4), "mem": (28, -34, -.2), "up": (30, -.2, 18), "tile": (48, -30, .2), "drain": (cx, cy, -1), "curb": (50, -D - 3, 2.6), "wall": (52, -.6, 30)})
+
+
+@scene
+def bathroom_shots():
+    """The bathroom from above, with the field of view of each photo on the floor."""
+    bathroom()
+    for x, y, z, a, r, half, c in ((92, -58, .5, 146, 52, 24, "#2563eb"), (40, -50, 19, 158, 38, 26, "#15803d"), (56, -44, .56, 118, 20, 22, "#b45309"), (82, -45, .62, 90, 20, 26, "#b91c1c")):
+        pts = [(x, y)] + [(x + r * k.math.cos(k.math.radians(a + half * t / 5)), y + r * k.math.sin(k.math.radians(a + half * t / 5))) for t in range(-5, 6)]
+        k.poly(pts, z, .05, plain(c, .6, alpha=.38, emit=.25), 0)
+        cyl(x, y, .5, .35, z, k.black())
+        cyl(x, y, z, 1.7, 2.2, plain(c, .4))
+    light(center=(48, -25, 38), span=100)
+    render("bathroom_shots", (76, -170, 236), (48, -26, 22), lens=46, res=(1500, 1150), anchors={
+        "door": (92, -58, 2.8), "wet": (40, -50, 21), "toilet": (56, -44, 2.8), "vanity": (82, -45, 2.8), "valve": (15, -1, 46), "tile": (0, -30, 60), "gfci": (95.4, -.5, 49)})
+
+
+@scene
+def shower_types():
+    """Prefab unit and tiled shower, each in its own alcove. Head and valve on the end wall."""
+    k.studio()
+    wp = k.wall_paint("#d5dcdc")
+    W, D, G = 48, 34, 78
+    box(-6, -58, -3, G + W + 12, 64, 3, planks("laminate_floor_03", val=1.05), .05)
+    for x in (0, G):
+        box(x - 4, 0, 0, W + 8, 4, 92, wp, .05)
+        box(x - 4, -D - 2, 0, 4, D + 2, 92, wp, .05)
+        box(x + W, -D - 2, 0, 4, D + 2, 30, wp, .05)
+    # prefab: base, three smooth panels with a moulded shelf
+    pf = plain("#f4f5f3", .16, coat=.5)
+    c = (W / 2, -D / 2)
+    k.loft([(c[0], c[1], 0, W / 2 - .1, D / 2 - .1, 40), (c[0], c[1], 4.6, W / 2 - .1, D / 2 - .1, 40), (c[0], c[1], 5, W / 2 - .4, D / 2 - .4, 40), (c[0], c[1], 5, W / 2 - 2.6, D / 2 - 2.6, 14),
+            (c[0], c[1], 2.4, W / 2 - 3.4, D / 2 - 3.4, 12), (c[0], c[1], 1.8, 3, 3, 3)], pf, n=96, subsurf=0)
+    cyl(c[0], c[1], 1.8, 2, .3, k.chrome())
+    box(.05, -.9, 5, W - .1, .9, 72, pf, .3)
+    box(.05, -D, 5, .9, D, 72, pf, .3)
+    box(W - .95, -D, 5, .9, D, 26, pf, .3)
+    for z in (36, 50):
+        box(W / 2 - 9, -4.4, z, 18, 3.6, 1.2, pf, .5)
+    box(W / 2 - .15, -.96, 5, .3, .08, 31, plain("#c9cecd", .4), 0)
+    # tiled: sloped pan, curb, niche
+    x = G
+    tw = plain("#dfe5e4", .1, coat=.5, vary=.05)
+    niche = lambda u, w_, i: 14 < u < 34 and 40 < w_ < 54  # noqa: E731
+    tiles("y", (x, 0, 2), W, 78, 12, 6, tw, "half", grout="#93a0a1", skip=niche)
+    tiles("x+", (x, 0, 2), D, 78, 12, 6, tw, "half", grout="#93a0a1")
+    box(x + 13, -.5, 39.6, 22, .3, 14.6, plain("#6f7f83", .4), 0)
+    for a in ((12.4, 39, 23, .7), (12.4, 53.6, 23, .7), (12.4, 39, .7, 15), (34.7, 39, .7, 15)):
+        box(x + a[0], -.9, a[1], a[2], .6, a[3], k.steel(), .03)
+    tiles("z", (x, 0, 1.4), W, D, 2, 2, plain("#7d8b8e", .3, vary=.12), grout="#c2c7c6")
+    cyl(x + 24, -D / 2, 1.75, 2.1, .15, k.chrome())
+    box(x, -D - 4.6, 0, W, 4.6, 5, tw, .1)
+    box(x + W - .4, -D, 5, .4, D, 25, tw, .02)
+    for px in (0, G):
+        with Group() as g:
+            k.shower_trim(-17, -1 if px == 0 else -.5, 42, 76)
+        move(g.objs, rz=90, dx=px)
+    light(center=(64, -20, 42), span=125)
+    render("shower_types", (128, -290, 96), (60, -14, 40), lens=54, res=(1500, 1000), anchors={
+        "base": (30, -30, 5), "panel": (32, -1, 60), "seam": (24, -1, 24), "pan": (G + 32, -20, 1.8), "wall": (G + 38, -.6, 66), "curb": (G + 28, -D - 3, 5), "niche": (G + 28, -1, 46)})
+
+
+@scene
+def move_order():
+    """One room from above: what goes first, what goes next and what stays."""
+    k.studio()
+    carpet = tex("Carpet012", 26, tint="#c3b9a8", tint_f=.8)
+    wetc = k.stained(carpet, center=(32, -52, 0), radius=52, color="#221c15", strength=.78, noise=1.6, edge=.12)
+    room(200, 130, 60, wetc, "#d3dcdc")
+    # wet: boxes, rug, books on the floor, chair
+    cartons([(24, -58, *MD, dict(rz=12)), (26, -57, *SM, dict(z=16.05, rz=-8)), (44, -74, *SM, dict(rz=-20))])
+    ph("ArmChair_01", 22, -92, 0, rz=140)
+    ph("decorative_book_set_01", 56, -48, 0, w=24, rz=14)
+    ph("throw_pillows_01", 60, -92, 0, w=22, rz=30)
+    # next: against the wet wall, in the way of the work
+    ph("wooden_display_shelves_01", 26, -10, 0)
+    ph("ClassicNightstand_01", 62, -12, 0)
+    ph("hanging_picture_frame_01", 92, -1.2, 32, h=20)
+    # stays
+    ph("sofa_03", 154, -30, 0, w=84)
+    ph("modern_coffee_table_01", 152, -76, 0)
+    ph("potted_plant_01", 188, -108, 0, h=34)
+    for i, (c, x, y, w, d) in enumerate((("#b91c1c", 6, -112, 72, 78), ("#b45309", 6, -26, 100, 22), ("#15803d", 110, -120, 86, 116))):
+        for a in ((x, y, w, 1.6), (x, y + d - 1.6, w, 1.6), (x, y, 1.6, d), (x + w - 1.6, y, 1.6, d)):
+            box(a[0], a[1], .05, a[2], a[3], .08, plain(c, .6), 0)
+    light(center=(100, -60, 20), span=180)
+    render("move_order", (108, -262, 300), (100, -52, 4), lens=50, res=(1500, 1050), anchors={
+        "first": (30, -64, 20), "next": (30, -14, 40), "stay": (152, -50, 18), "path": (92, -84, .2)})
+
+
+@scene
+def vanity_materials():
+    """Four 12 in cabinet panels, each showing what water does at the bottom edge."""
+    k.studio(z=0)
+    W, L, G, Z = 12, 12, 14.2, 4
+    chips = tex("oriented_strand_board", 4, tint="#c9a878", tint_f=.5, val=1.1)
+    skin = plain("#eceae4", .4)
+
+    def strip(x, z0, t, lift, swell, mat, n=40, wob=0):
+        """A panel along y; toward its front end it rises by `lift` and thickens by `swell`."""
+        vs, m = [], 12
+        for i in range(n + 1):
+            f = max(0, (i / n - .4) / .6) ** 2
+            for c in range(m + 1):
+                q = 1 + wob * k.math.sin(c * 1.9)
+                vs += [(x + W * c / m, -L * i / n, z0 + lift * f), (x + W * c / m, -L * i / n, z0 + t + (lift + swell * q) * f)]
+        at = lambda i, c, top: (i * (m + 1) + c) * 2 + top  # noqa: E731
+        fs = [(at(i, c, top), at(i, c + 1, top), at(i + 1, c + 1, top), at(i + 1, c, top)) for i in range(n) for c in range(m) for top in (0, 1)]
+        fs += [(at(i, c, 0), at(i + 1, c, 0), at(i + 1, c, 1), at(i, c, 1)) for i in range(n) for c in (0, m)]
+        fs += [(at(i, c, 0), at(i, c + 1, 0), at(i, c + 1, 1), at(i, c, 1)) for i in (0, n) for c in range(m)]
+        return k.mesh("strip", vs, fs, mat)
+
+    wet = lambda m, x: k.stained(m, center=(x + W / 2, -L - 2.5, Z), radius=3.6, color="#5a3d22", strength=.5, noise=26)  # noqa: E731
+    # particleboard: swollen edge, crumbs under it
+    strip(0, Z, .75, 0, .95, wet(chips, 0), wob=.12)
+    strip(0, Z + .76, .04, 1.1, 0, skin)
+    rng = k.random.Random(4)
+    for _ in range(60):
+        q = rng.uniform(.08, .3)
+        box(rng.uniform(.5, W - .5), -L - rng.uniform(.1, 2.4), .01, q, q * .8, q * .5, chips, .02)
+    # plywood: layers opening like a book
+    x = G
+    for i in range(7):
+        strip(x, Z + i * .125, .115, max(0, i - 2) * .33, 0, wet(tex("plywood", 24 + i, rot=(0, 0, 90 * (i % 2)), val=(1.25, .85)[i % 2]), x))
+    # solid wood: a split board that has cupped
+    x = 2 * G
+    wood = wet(tex("oak_wood_planks", 34, rot=(0, 0, 90)), x)
+    for a, b, d in ((0, 6.6, -1), (6.6, 5.4, 1)):
+        vs, n, m = [], 16, 12
+        for j in range(n + 1):
+            for i in range(m + 1):
+                cx = a + b * i / m
+                vs.append((x + cx + d * .26 * (j / n) ** 2, -L * j / n, Z + .8 + .02 * abs(cx - 6) ** 2 * (.3 + .7 * j / n)))
+        q = m + 1
+        o = k.mesh("solid", vs, [(j * q + i, j * q + i + 1, (j + 1) * q + i + 1, (j + 1) * q + i) for j in range(n) for i in range(m)], wood)
+        so = o.modifiers.new("t", "SOLIDIFY")
+        so.thickness, so.offset = .8 * k.IN, -1 if o.data.polygons[0].normal.z > 0 else 1
+    # laminate skin lifting off its board
+    x = 3 * G
+    box(x, -L, Z, W, L, .75, wet(chips, x), .01)
+    strip(x, Z + .77, .05, 1.9, 0, plain("#5f7484", .35, coat=.2))
+    for i in range(4):
+        box(i * G + 2, -L + 3, 0, W - 4, L - 4, Z, k.white_paint(), .15)
+    light(center=(31, -6, 5), span=52)
+    render("vanity_materials", (27.3, -86, 38), (27.3, -6, 3.2), lens=48, res=(1600, 620), anchors={f"p{i}": (i * G + W / 2, -L, 0) for i in range(4)})
+
+
+@scene
+def cut_line_reply():
+    """The changed line, the sketch and the photo. The print shows flood_cut.png from the render folder."""
+    k.studio()
+    box(-16, -14, -1.6, 54, 34, 1.6, tex("oak_wood_planks", 70), .3)
+    with Group() as g:
+        paper()
+        write("ESTIMATE, REVIEWED", .7, 9.9, .44)
+        rule(.7, 9.4, 7.1, "#2563eb", .05)
+        for i, (a, b) in enumerate((("Baseboard", "11 LF"), ("Remove wet drywall", "22 SF"), ("New drywall", "22 SF"), ("Paint two walls", "88 SF"), ("Paint baseboard", "11 LF"))):
+            y = 8.6 - i * 1.15
+            write(a, .7, y, .42)
+            write(b, 6.4 if i == 2 else 7.8, y, .42, align="RIGHT")
+            rule(.7, y - .5, 7.1)
+            if i == 2:
+                box(4.55, y - .04, .085, 2.0, .09, .01, plain("#b91c1c", .5), 0)
+                write("12 SF", 7.95, y + .02, .44, "#b91c1c", "RIGHT")
+    move(g.objs, dx=-1, dy=0, rz=2)
+    with Group() as g:
+        paper(9, 7.4)
+        blue = "#1d3f9e"
+        for a in ((1.2, 5.2, 6, .09), (1.2, 1.2, .09, 4.09)):
+            box(a[0], a[1], .065, a[2], a[3], .01, plain("#1b1d22", .6), 0)
+        for a in ((1.2, 4.6, 6, .5), (1.4, 1.2, .5, 3.9)):
+            box(a[0], a[1], .062, a[2], a[3], .006, plain("#f3b0a8", .7), 0)
+        write("6 LF", 4.2, 5.75, .5, blue, "CENTER")
+        write("5 LF", .15, 3.2, .4, blue)
+        write("(5 + 6) x 2 ft", 5.0, 3.2, .52, blue, "CENTER")
+        write("= 22 SF", 5.0, 2.3, .56, blue, "CENTER")
+    move(g.objs, dx=9.8, dy=4.6, rz=-3)
+    with Group() as g:
+        box(0, 0, .02, 6.6, 5.2, .04, plain("#fdfdfb", .5), 0)
+        im = bpy.data.materials.new("print")
+        im.use_nodes = True
+        t = im.node_tree.nodes.new("ShaderNodeTexImage")
+        t.image = bpy.data.images.load(str(k.OUT / "flood_cut.png"))
+        im.node_tree.links.new(t.outputs["Color"], im.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+        o = k.mesh("print", [(.25, .8, .075), (6.35, .8, .075), (6.35, 4.95, .075), (.25, 4.95, .075)], [(0, 1, 2, 3)], im)
+        uv = o.data.uv_layers.new()
+        for li, vi in zip(o.data.loops, range(4)):
+            uv.data[li.index].uv = [(0, 0), (1, 0), (1, 1), (0, 1)][li.vertex_index]
+        write("PHOTO 9", .3, .42, .36)
+    move(g.objs, dx=11.2, dy=-1.8, rz=4)
+    pipe([(21.4, 5.5, .25), (22.6, 11, .25)], .19, plain("#1b2a4a", .25, coat=.6))
+    light(center=(10, 5, 0), span=42)
+    render("cut_line_reply", (9.6, -9.5, 32), (9.6, 5, 0), lens=48, res=(1500, 900), anchors={
+        "line": (3.6, 6.35, .1), "sketch": (17.4, 7.2, .1), "photo": (16.6, 1.2, .1)})
 
 
 if __name__ == "__main__":

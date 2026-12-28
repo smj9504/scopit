@@ -177,5 +177,80 @@
     ["tablet", "On paper or on a phone", 30, 30],
     ["auth", "1. Before work starts", 420, 650],
     ["co", "2. When the scope changes", 760, 730],
-    ["coc", "3. When it is done", 1130, 640]]}
+    ["coc", "3. When it is done", 1130, 640]]},
+  "storage-map-by-room": {"from": "storage_map", "labels": [
+    ["kit", "Bay 1: kitchen, 01 to 08", 40, 30],
+    ["bed", "Bay 2: bedroom", 560, 30, "green"],
+    ["off", "Bay 3: office", 1090, 30, "amber"],
+    ["din", "Bay 4: dining", 40, 640],
+    ["liv", "Bay 5: living", 1190, 640, "red"],
+    ["aisle", "Aisle: every bay\ncan be reached", 600, 1010]]},
+  "countertop-materials": {"from": "countertop_materials", "crop": [0.12, 0.9], "at": ["p0", "p1", "p2", "p3", "p4"], "captions": ["Laminate:\nreset if dry", "Solid surface:\noften resets", "Stone: check\nrails and glue", "Tile: usually\nreplace", "Butcher block:\noften resets"]},
+  "fire-contents-by-material": {"from": "fire_materials", "crop": [0.12, 0.92], "at": ["p0", "p1", "p2", "p3"], "captions": ["Hard: often\ncleans", "Soft: test\none spot", "Electronics:\nleave off", "Paper, photos:\nset apart"]},
+  "sink-size-by-cabinet": {"from": "sink_base_fit", "labels": [
+    ["dbl", "Two bowls", 150, 60],
+    ["sgl", "One bowl", 1180, 60]], "dims": [
+    ["al", "ar", "36 in base", 0, 40],
+    ["bl", "br", "24 in base", 0, 40],
+    ["sl", "sr", "30 in opening", 0, 180],
+    ["tl", "tr", "18 in opening", 0, 180]]},
+  "lump-sum-and-itemized-pages": {"from": "two_estimates", "labels": [
+    ["lump", "One price to accept or cut", 60, 40, "red"],
+    ["mirror", "Owner keeps the mirror?\nRemove one line", 560, 790],
+    ["base", "Too much base?\nTalk about 6 LF", 560, 420]]},
+  "pack-back-room-ready": {"from": "house_ready", "labels": [
+    ["paint", "Paint dry", 560, 40, "green"],
+    ["power", "Power on", 40, 560],
+    ["shelf", "Shelves back in", 380, 200],
+    ["rod", "Closet rod up", 1180, 400],
+    ["trim", "Trim done,\ndrying signed off", 40, 760, "green"],
+    ["floor", "Floor finish cured", 1070, 690, "amber"],
+    ["path", "Clear path", 690, 900]]},
+  "packing-supplies-units": {"from": "packing_supplies", "labels": [
+    ["paper", "Paper: bundle", 60, 120],
+    ["bubble", "Bubble: roll", 440, 40],
+    ["wrap", "Stretch wrap: roll", 580, 130],
+    ["cbox", "Box of 100", 960, 40, "amber"],
+    ["corner", "The job used 10", 760, 720, "amber"],
+    ["pads", "Pads: each", 1200, 130],
+    ["cover", "Mattress cover: each", 1090, 660],
+    ["tape", "Tape: roll", 420, 720],
+    ["labels", "Labels: roll", 130, 690]]},
+  "picture-packing-layers": {"from": "picture_layers", "labels": [
+    ["art", "1. Photograph it", 30, 120],
+    ["sheet", "2. Wrap that won't stick", 230, 30],
+    ["corner", "3. Corner protection", 640, 120],
+    ["foam", "4. Foam sheet", 910, 30],
+    ["box", "5. Rigid carton, upright", 1050, 660]]},
+  "shower-pan-layers": {"from": "shower_pan_layers", "labels": [
+    ["wall", "Wall tile", 1130, 60],
+    ["up", "Waterproofing turns\nup the wall", 40, 110, "amber"],
+    ["sub", "Subfloor", 40, 640],
+    ["bed", "Sloped bed", 40, 470],
+    ["drain", "Drain", 1230, 350],
+    ["tile", "Floor tile", 1230, 480],
+    ["mem", "Waterproofing", 330, 980, "amber"],
+    ["curb", "Curb: its own area", 1090, 880]]},
+  "bathroom-photo-positions": {"from": "bathroom_shots", "labels": [
+    ["door", "1. From the door", 1130, 960],
+    ["wet", "2. Each wet wall,\nwith a tape", 60, 960, "green"],
+    ["toilet", "3. Toilet base\nand flange", 560, 1010, "amber"],
+    ["vanity", "4. Vanity, doors open", 1090, 780, "red"],
+    ["valve", "5. Valve and shut-offs", 60, 60]]},
+  "shower-prefab-and-tiled": {"from": "shower_types", "labels": [
+    ["panel", "Panels, or one unit", 420, 40],
+    ["base", "Base with its curb", 60, 880],
+    ["niche", "Niche: its own area", 1130, 320, "amber"],
+    ["wall", "Tile, waterproofing, board", 1020, 40],
+    ["pan", "Sloped pan, drain, tile", 1080, 700],
+    ["curb", "Curb: built and tiled", 1000, 900]]},
+  "pack-out-move-order": {"from": "move_order", "labels": [
+    ["first", "First: wet, or on wet carpet", 40, 940, "red"],
+    ["next", "Next: on the wall to be cut", 420, 30, "amber"],
+    ["stay", "Can stay: dry and out of the way", 860, 950, "green"]]},
+  "vanity-materials-water": {"from": "vanity_materials", "crop": [0.12, 0.92], "at": ["p0", "p1", "p2", "p3"], "captions": ["Particleboard:\nswells, crumbles", "Plywood:\nlayers open", "Solid wood:\ncups, splits", "Laminate skin:\nlifts off"]},
+  "answer-a-cut-line": {"from": "cut_line_reply", "labels": [
+    ["line", "The one line they changed", 130, 770, "red"],
+    ["sketch", "The arithmetic", 1160, 40],
+    ["photo", "The photo of that wall", 1060, 800]]}
 }

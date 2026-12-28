@@ -91,6 +91,8 @@ The trap isn't on the list, because it's being reused. If it leaks when it goes 
 
 ## Size the sink to the cabinet
 
+![Two sink bases with the fronts off: a 36 inch base with a double-bowl sink and a 24 inch base with a single bowl.](/images/guides/sink-size-by-cabinet.jpg "Example sizes. Measure the inside of your base and check them against the spec sheet for the sink before you write the line.")
+
 If you are replacing the sink, it has to fit the base under it. Sinks are made in set widths, and the base cabinet limits the size. Measure the cabinet and the opening before you write the line. A sink that is too big for the base is a change order.
 
 Count bowls too. A double bowl needs width to be usable, so a narrow base may only take a single.

@@ -59,6 +59,8 @@ Measure the real wall, not the room's square footage.
 - **Ceiling:** if the leak reached it.
 - **Niches and benches:** each is its own area.
 
+![A cutaway of a tiled shower floor: subfloor, sloped bed, orange waterproofing that turns up the wall and over the curb, a drain and tile.](/images/guides/shower-pan-layers.jpg "The shower floor has layers too. Measure the floor, the turn-up on the walls and the curb separately, because each layer covers a different area.")
+
 Round up where the board comes in sheets, and say so in the notes. Measure again when the tile is off. The area you can see from outside is often smaller than the area that needs to come out.
 
 ### Example: one wall, or three

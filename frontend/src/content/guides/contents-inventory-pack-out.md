@@ -113,6 +113,8 @@ Once the list is done, use it to:
 - Build the storage map, so the crew doesn't search the unit.
 - Run the check-in at the house.
 
+![A 10 by 10 storage unit seen from above, with cartons and wrapped furniture grouped into five bays by room and an open aisle down the middle.](/images/guides/storage-map-by-room.jpg "One bay per room. Write the bay next to the carton number on the inventory, and anyone on the crew can find it.")
+
 ## Common mistakes
 
 - Using categories instead of descriptions.

@@ -58,6 +58,8 @@ For the cabinet side of the estimate, see [kitchen cabinet water damage claim es
 
 ## Bathroom shot list
 
+![A bathroom seen from above with camera positions marked: at the door, facing the tub walls, at the toilet base and in front of the vanity.](/images/guides/bathroom-photo-positions.jpg "Four places to stand cover most of the list. Shoot the valve, shut-offs, ceiling and small items as close-ups after that.")
+
 | Photo | What it supports |
 | --- | --- |
 | The room from the door and from the far corner | Layout and scope |

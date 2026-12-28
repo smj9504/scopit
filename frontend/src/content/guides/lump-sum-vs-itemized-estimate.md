@@ -81,6 +81,8 @@ They may have been right, or the bill may just have been unclear. Either way, pi
 
 A made-up vanity wall repair, to show what changes:
 
+![Two printed estimates on a table for the same repair: one with a single lump-sum line and one with nine lines, each with a quantity.](/images/guides/lump-sum-and-itemized-pages.jpg "The same made-up job on two pages. On the left, any question is about the whole price. On the right, it is about one line.")
+
 | | Lump sum | Itemized |
 | --- | --- | --- |
 | What the customer sees | “Repair vanity wall and replace vanity” | 9 lines, from protection to paint |

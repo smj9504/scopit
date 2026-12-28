@@ -66,6 +66,8 @@ Follow your own procedures and the manufacturer's advice. In general:
 - **Glass and china:** Wrap each piece, fill empty space, and don't over-fill the carton.
 - **Large or oddly shaped items:** Decide in advance whether they need disassembly, a crate or special equipment.
 
+![The layers of a packed picture in a row: the framed painting, a sheet of wrap, four corner protectors, a foam sheet and a flat carton.](/images/guides/picture-packing-layers.jpg "One framed picture uses four materials. Count them per picture, not per room.")
+
 Label every carton "fragile" and with its room, and mark the top. Heavy fragile items go in small cartons.
 
 ## Storage and transit

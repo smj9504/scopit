@@ -41,6 +41,8 @@ Blocks under wood legs aren't only for drying. Wet stain from a table leg can ma
 
 ## What to move first
 
+![A living room seen from above: boxes and a chair on wet carpet outlined in red, shelves against the wet wall outlined in amber, and a dry sofa and table outlined in green.](/images/guides/pack-out-move-order.jpg "Mark the room like this on your sketch before anyone lifts a box. The red group goes now, amber goes before the wall is opened, and green may not need to move at all.")
+
 Start with the items that are wet or about to be.
 
 1. **Items sitting in or on wet surfaces**, such as boxes on a wet floor, rugs, books on low shelves and furniture on wet carpet.
