@@ -13,7 +13,8 @@ from unittest.mock import MagicMock
 import pytest
 from fastapi import HTTPException
 from PIL import Image
-from pypdf import PdfReader
+from pypdf import PdfReader, PdfWriter
+from pypdf.generic import EncodedStreamObject, NameObject
 from reportlab.pdfgen import canvas
 
 # Every model, so the ORM rows built below can resolve their relationships
@@ -466,6 +467,25 @@ def test_the_preview_fills_the_document_without_signatures(visit):
     assert "77" in page.extract_text() and "Pat Doe" in page.extract_text()
     assert len(page.images) == 0
     assert visit.db.added == []
+
+
+def test_a_damaged_document_is_refused_by_the_preview(visit):
+    writer = PdfWriter(clone_from=PdfReader(BytesIO(blank_pdf())))
+    content = EncodedStreamObject()
+    content._data = b"9jqo{~>"  # not ASCII85
+    content[NameObject("/Filter")] = NameObject("/ASCII85Decode")
+    writer.pages[0][NameObject("/Contents")] = writer._add_object(content)
+    damaged = BytesIO()
+    writer.write(damaged)
+    visit.service._documents = lambda company_id, ids, customer_id: [visit.auth]
+    visit.storage.files[visit.auth.file_path] = damaged.getvalue()
+    with pytest.raises(HTTPException) as refused:
+        visit.service.preview(
+            uuid.uuid4(), visit.auth.id, {"field.text.amount": "77"}, "11/05/2026",
+            new_customer={"name": "Pat Doe"},
+        )
+    # 404 up to pypdf 7.3, whose error is a plain ValueError
+    assert refused.value.status_code in (400, 404)
 
 
 def test_the_form_lists_each_documents_lines_and_the_signers(visit):

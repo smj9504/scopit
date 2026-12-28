@@ -10,11 +10,21 @@ from unittest.mock import MagicMock
 from uuid import uuid4
 
 import pytest
+from fastapi import HTTPException
 from PIL import Image
 from pypdf import PdfReader, PdfWriter
 from pypdf.constants import UserAccessPermissions as Perm
+from pypdf.errors import PdfStreamError
 from pypdf.filters import ASCII85Decode
-from pypdf.generic import ArrayObject, ContentStream, DictionaryObject, IndirectObject
+from pypdf.generic import (
+    ArrayObject,
+    ContentStream,
+    DecodedStreamObject,
+    DictionaryObject,
+    EncodedStreamObject,
+    IndirectObject,
+    NameObject,
+)
 from reportlab.lib.rl_accel import asciiBase85Encode
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
@@ -410,8 +420,71 @@ def test_fast_ascii85_decodes_like_pypdf(raw):
 @pytest.mark.parametrize("bad", [b"uuuuu~>", b"9jqoz^~>", b"9jqo{~>", b"<\n~9jqo~>"])
 def test_fast_ascii85_leaves_bad_data_to_pypdf(bad):
     assert a85decode(bad) is None
-    with pytest.raises(ValueError):
+    # base64's ValueError up to pypdf 7.3, pypdf's own error since 7.4
+    with pytest.raises((ValueError, PdfStreamError)):
         ASCII85Decode.decode(bad)
+
+
+def damaged_pdf(part):
+    """A page with a word, an image and something whose ASCII85 data is bad:
+    a form it draws, a font it uses, or its own content."""
+    def draw(c):
+        c.setFont("Helvetica", 12)
+        c.drawString(20, 300, "SECRET")
+        c.drawImage(ImageReader(photo()), 100, 100, 80, 60)
+
+    writer = PdfWriter(clone_from=PdfReader(BytesIO(make_pdf(draw))))
+    page = writer.pages[0]
+    bad = EncodedStreamObject()
+    bad._data = b"9jqo{~>"
+    bad[NameObject("/Filter")] = NameObject("/ASCII85Decode")
+    ref = writer._add_object(bad)
+    drawn = b""
+    if part == "form":
+        bad[NameObject("/Subtype")] = NameObject("/Form")
+        page["/Resources"]["/XObject"][NameObject("/Bad")] = ref
+        drawn = b"/Bad Do\n"
+    elif part == "font":
+        cid_font = DictionaryObject({NameObject("/Subtype"): NameObject("/CIDFontType2")})
+        page["/Resources"]["/Font"][NameObject("/Bad")] = DictionaryObject({
+            NameObject("/Type"): NameObject("/Font"),
+            NameObject("/Subtype"): NameObject("/Type0"),
+            NameObject("/Encoding"): ref,
+            NameObject("/DescendantFonts"): ArrayObject([cid_font]),
+        })
+        drawn = b"BT /Bad 12 Tf 20 200 Td <00410042> Tj ET\n"
+    if part == "content":
+        page[NameObject("/Contents")] = ref
+    else:
+        content = DecodedStreamObject()
+        content.set_data(drawn + page.get_contents().get_data())
+        page[NameObject("/Contents")] = writer._add_object(content)
+    out = BytesIO()
+    writer.write(out)
+    return out.getvalue()
+
+
+@pytest.mark.parametrize("part", ["form", "font"])
+def test_a_damaged_form_or_font_leaves_the_rest_of_the_page_usable(part):
+    pdf = damaged_pdf(part)
+    assert len(page_images(pdf, 1)) == 1
+    [match], _ = find_text(pdf, search_regex("SECRET"))
+    cover = {"id": "t:cover", "type": "rect", "page": 1, **match["boxes"][0]}
+    _, erased = erased_page_pdf(pdf, 1, [cover])
+    assert erased == ["t:cover"]
+
+
+@pytest.mark.parametrize("part", ["form", "font", "content"])
+def test_redaction_refuses_a_page_it_cannot_fully_read(part):
+    pdf = damaged_pdf(part)
+    service = PdfEditorService.__new__(PdfEditorService)
+    service.storage = SimpleNamespace(read=lambda path: pdf)
+    mark = {"id": "m", "type": "redact", "page": 1, "x": 45, "y": 96, "width": 90, "height": 24, "rotation": 0}
+    doc = SimpleNamespace(file_path="x.pdf", annotations=[mark])
+    with pytest.raises(HTTPException) as refused:
+        service._redacted(doc, None, "#000000", False)
+    assert refused.value.status_code == 400
+    assert "can't be redacted" in refused.value.detail
 
 
 def test_image_entirely_inside_is_removed():
