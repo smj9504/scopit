@@ -34,6 +34,8 @@ related: [no-heat-what-to-check-before-you-call-for-repair, frozen-pipes-prevent
 
 Carbon monoxide (CO) is a colorless, odorless gas. You can't see it or smell it, so treat every real alarm as an emergency. CPSC says to never ignore a sounding CO alarm.
 
+![Four steps when a carbon monoxide alarm sounds: get everyone outside, call 911, count heads, and stay out until responders say it is safe.](/figures/carbon-monoxide-alarm-what-to-do.webp "Get out first. You can’t see or smell carbon monoxide.")
+
 Do this, in order:
 
 1. **Get everyone outside now.** Include children, other adults, and pets. Go to fresh air outdoors.
@@ -77,6 +79,8 @@ If you are allowed back in and the alarm sounds again within 24 hours, CPSC says
 A CO alarm that sounded is a reason to have the heating system looked at, even if the responders found nothing. If the furnace is the suspect, see our guide on [what to check when you have no heat](/guides/no-heat-what-to-check-before-you-call-for-repair/).
 
 ## Where should carbon monoxide alarms go?
+
+![Cutaway of a house with smoke alarms in red in every bedroom, outside the bedrooms, and on every level, and carbon monoxide alarms in blue on every level and outside the bedrooms.](/figures/where-smoke-and-co-alarms-go.webp "Count your alarms against this picture, basement included.")
 
 CPSC and NFPA agree on the basics:
 

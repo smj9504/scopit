@@ -44,6 +44,8 @@ related: [frozen-pipes-prevent-and-thaw, water-leak-first-24-hours, main-water-s
 
 A burst pipe can run for hours before anyone notices. Stop it first.
 
+![Four first steps after a water leak: shut off the water, stay away from wet electrical equipment, take photos, and call a plumber and a water mitigation company.](/figures/first-steps-after-a-water-leak.webp "The first four steps, in order.")
+
 1. **Close the main shut-off valve.** WSSC Water says the main valve is what lets you turn off the water if a pipe breaks inside your home. If you don't know where yours is, see [our guide to the main water shut-off valve](/guides/main-water-shut-off-valve/).
 2. **Open a faucet on the top floor.** This lets pressure out of the pipes and shows whether the water has stopped.
 3. **If the valve won't turn,** or the water is coming in from outside, call a licensed plumber or your water utility right away.

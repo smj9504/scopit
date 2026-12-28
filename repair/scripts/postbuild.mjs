@@ -164,6 +164,12 @@ await writeFile(
 /og/*
   Cache-Control: public, max-age=86400
 
+/figures/*
+  Cache-Control: public, max-age=86400
+
+/images/*
+  Cache-Control: public, max-age=86400
+
 /shell/*
   X-Robots-Tag: noindex
 `,

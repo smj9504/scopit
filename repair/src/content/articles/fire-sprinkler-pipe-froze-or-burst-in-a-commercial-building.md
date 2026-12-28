@@ -39,6 +39,8 @@ related: [burst-pipe-what-to-do-in-the-first-hour, frozen-pipes-prevent-and-thaw
 
 A burst sprinkler pipe does two harmful things at once: it floods the building, and it leaves the building without the fire protection it is supposed to have. Deal with both.
 
+![Four first steps when a sprinkler pipe bursts: keep people clear, stay away from wet electrical equipment, call a sprinkler contractor and a plumber, and tell the fire department, insurer, and alarm company.](/figures/burst-sprinkler-pipe-first-steps.webp "The first four steps for a building owner.")
+
 1. **Get people out of danger.** If there is fire, smoke, an alarm for a real fire, or a sagging ceiling, leave and call 911.
 2. **Stay away from wet electrical equipment.** Ready.gov says not to touch electrical equipment if it is wet or you are standing in water. If the panel, outlets, or equipment are wet, don't go in. Call an electrician or your power company.
 3. **Call a licensed sprinkler contractor and a plumber** right away. Stopping the flow means closing the right control valve, and closing it takes the system out of service. Don't climb a ladder to a ceiling pipe or try to patch it yourself.

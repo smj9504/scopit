@@ -40,6 +40,8 @@ related: [frozen-pipes-prevent-and-thaw, main-water-shut-off-valve]
 
 Many no-heat calls start here.
 
+![Four checks when the heat is out: the thermostat, the air filter, the breaker and furnace switch, and then a call to a professional.](/figures/no-heat-checks.webp "Three quick checks, then a call.")
+
 1. **Set it to heat.** Make sure the mode is on heat, not cool or off.
 2. **Set the temperature above the room.** Raise it a few degrees so the system has a reason to start.
 3. **Check the display.** A blank screen can mean dead batteries. Replace them if your thermostat takes batteries.

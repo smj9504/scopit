@@ -34,6 +34,8 @@ related: [water-heater-leaking-what-to-do-right-now, breaker-keeps-tripping-what
 
 A storage water heater heats water in a tank. A gas model has a pilot light and a burner at the bottom. An electric model has an upper and a lower heating element. If you have cold water but no hot water, the problem is usually in the heater, not the plumbing.
 
+![What to check with no hot water: the breaker for an electric heater, the pilot light for a gas heater, leaving at once for a gas smell, and calling a plumber for a leak.](/figures/no-hot-water-electric-or-gas.webp "What to check depends on the kind of heater.")
+
 Before you check anything, run the cold tap in the kitchen. If you have no water at all, the cause is not your heater. Check whether your neighbors have the same problem, and call your water utility.
 
 Hot water that is lukewarm instead of hot, or runs out fast, can have other causes, such as a thermostat set too low or a failed lower element.
@@ -67,6 +69,8 @@ CPSC suggests hand-testing hot water before use, especially when bathing infants
 ## What if the water heater is also leaking?
 
 Stop using it. Turn off the power to the heater (the breaker for electric; the gas control for gas), then close the cold water supply valve to the tank and read [water heater leaking: what to do right now](/guides/water-heater-leaking-what-to-do-right-now/). Don't keep trying to get hot water out of a heater that is leaking.
+
+![A tank water heater with the heat source near the bottom, the cold water valve on the pipe above the tank, and the hot water pipe marked.](/figures/water-heater-shut-offs.webp "Heat source first, then the cold water valve.")
 
 Also stop and call a pro if the pressure relief valve is dripping or discharging. Maryland's Division of Labor and Industry says this valve protects the heater from over-pressurizing, and it should be tested once a year. Don't cap or plug it.
 

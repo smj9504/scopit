@@ -51,6 +51,8 @@ If you rent, report the problem right away. EPA says renters should report plumb
 
 ## What can I do about condensation in a closet?
 
+![Two closets. In the left one, boxes are pushed against a cold outside wall and mold grows behind them. In the right one, a gap lets air move and the wall stays dry.](/figures/why-a-closet-wall-gets-moldy.webp "A few inches of space keeps the wall warmer and drier.")
+
 If the cause looks like condensation, not a leak, EPA's tips help:
 
 - Open closet doors now and then. EPA says opening doors to closets, which may be colder than the rooms, increases circulation and carries heat to the cold surfaces.
@@ -64,6 +66,8 @@ These steps reduce moisture. They don't fix a leak. If the moisture keeps coming
 ## Can I clean mold off a wall or closet myself?
 
 EPA's rule of thumb is size. If the moldy area is less than about 10 square feet, roughly a 3 foot by 3 foot patch, you can in most cases handle the job yourself.
+
+![A patch of mold on a wall next to a door, measured at 3 feet by 3 feet, the size EPA uses to decide between cleaning it yourself and calling a professional.](/figures/ten-square-feet-of-mold.webp "About 3 feet by 3 feet, next to a door for scale.")
 
 1. **Fix the moisture problem first.** EPA says fix plumbing leaks and other water problems as soon as possible, or the mold will most likely return.
 2. **Photograph the mold** before you clean it.

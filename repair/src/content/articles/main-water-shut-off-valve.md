@@ -42,6 +42,8 @@ For a leak at one toilet, sink, or washing machine, its own small supply valve m
 
 ## Where to look in DC, Maryland and Virginia homes
 
+![Cutaway of the water line running from the street main, past the outside valve and meter, to the main shut-off valve inside the house, a pressure reducing valve, and a faucet.](/figures/water-line-into-the-house.webp "The path water takes from the street to your faucets.")
+
 DC Water says to look where the water supply enters the house, usually in the basement. WSSC Water describes the usual spots by type of house:
 
 - **Basement.** Typically near the front foundation wall. The pipe may come through the wall or up through the concrete floor, and the valve is typically within three to five feet of where it enters. In some homes it comes in elsewhere, such as a mechanical room or near the water heater or furnace.
@@ -67,6 +69,8 @@ For most emergencies and repairs, the inside valve is all you need. Utilities ha
 If you are on a different utility, call it and ask before you touch the outside valve.
 
 ## Wheel handle or lever: how to turn it off
+
+![Two kinds of main water valve. A lever is open when it points along the pipe and closed when it points across it. A wheel closes by turning clockwise until it stops.](/figures/shut-off-valve-open-closed.webp "A lever shows its position at a glance. A wheel has to be turned until it stops.")
 
 - **Gate valve, with a round wheel handle.** Common in older homes. Turn it clockwise until it stops. WSSC Water says it may take two or more full turns. Older ones can be stiff, may not close fully, and can drip at the handle after being turned. Don't force a stuck valve with a long wrench. You can break the valve or the pipe.
 - **Ball valve, with a lever handle.** Common in newer plumbing. Turn the lever slowly a quarter turn. It should stop when the handle sits across the pipe instead of along it.

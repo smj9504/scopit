@@ -56,6 +56,8 @@ NDSU Extension says water and ice on the inside of windows can damage the house 
 
 Look at where the water is and where it came from.
 
+![Two windows. The left one has beads of water across the inside of the glass, which is condensation. The right one has water at the frame and a stain below, which is a leak.](/figures/window-condensation-or-leak.webp "Where the water sits is the best clue.")
+
 - **Condensation:** moisture on the inner face of the glass, often beading across the whole pane, heaviest on the coldest windows, worse after showers or cooking. It wipes away.
 - **A leak:** water coming in around the frame or sash, drips from the top corner, a stain on the wall or ceiling below the window, or soft or discolored trim that stays wet after the window is dry.
 

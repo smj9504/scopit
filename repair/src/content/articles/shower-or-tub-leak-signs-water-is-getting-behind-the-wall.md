@@ -35,6 +35,8 @@ related: [ceiling-water-stain-how-to-find-where-the-water-is-coming-from, water-
 
 ## How do I know if my shower or tub is leaking?
 
+![Cutaway of a shower wall. Water passes through missing grout and cracked caulk, runs down behind the tile, and stains the ceiling below.](/figures/how-water-gets-behind-shower-tile.webp "A small gap in the grout or caulk lets water in every time you shower.")
+
 A shower leak is often slow and hidden. The water goes behind the tile or around the tub, not onto the floor, so you may not see it until something shows up elsewhere. Look for:
 
 - **A stain, bubbling paint, or dripping on the ceiling below the bathroom,** or on the wall next to it. Our guide to [ceiling water stains](/guides/ceiling-water-stain-how-to-find-where-the-water-is-coming-from/) explains how to trace one.

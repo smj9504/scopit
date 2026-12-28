@@ -49,7 +49,9 @@
 
 매일 아침 6시경(미 동부) 자동 빌드가 돌아서 그날 날짜 칼럼이 공개되고, Bing(IndexNow)에 알림이 갑니다. 미리 일주일치를 써서 날짜만 다르게 넣어두면 하루에 하나씩 나갑니다. Claude에게 "repair/docs/WRITING.md 보고 다음 주 칼럼 5개 써줘"처럼 요청해도 됩니다.
 
-**자동 작성 (2026-12-04부터):** 클라우드 예약 작업 "Scopit Repair daily guides"(https://claude.ai/code/routines/trig_01MoL4NnXRfP7SN5wzNdHV2U)가 매일 08:30 UTC(겨울 기준 미 동부 새벽 3:30)에 돌면서 앞으로 3일 동안 하루 2개씩 칼럼이 잡혀 있도록 모자란 만큼 써서 main에 푸시합니다. 주제는 [TOPICS.md](TOPICS.md) 순서대로(이번 계절 → 연중), 출처는 [SOURCES.md](SOURCES.md)에 기록. 글은 보통 공개 3일 전(밀린 날은 1~2일 전)에 올라오므로 `Repair guides: schedule …` 커밋에서 미리 읽어볼 수 있고, 빼고 싶으면 날짜 전에 파일을 지우거나 `status: draft`로 바꿔 푸시하면 됩니다(다음 실행이 빈자리를 채움). 주제를 바꾸려면 TOPICS.md를 고치세요.
+**자동 작성 (2026-12-04부터):** 클라우드 예약 작업 "Scopit Repair daily guides with pictures"(https://claude.ai/code/routines/trig_01T3P6fWTf96CmNetuPBqqrU)가 매일 미 동부 새벽 1:43에 돌면서 앞으로 3일 동안 하루 2개씩 칼럼이 잡혀 있도록 모자란 만큼 써서 main에 푸시합니다. 주제는 [TOPICS.md](TOPICS.md) 순서대로(이번 계절 → 연중), 출처는 [SOURCES.md](SOURCES.md)에 기록. 글은 보통 공개 3일 전(밀린 날은 1~2일 전)에 올라오므로 `Repair guides: schedule …` 커밋에서 미리 읽어볼 수 있고, 빼고 싶으면 날짜 전에 파일을 지우거나 `status: draft`로 바꿔 푸시하면 됩니다(다음 실행이 빈자리를 채움). 주제를 바꾸려면 TOPICS.md를 고치세요.
+
+**그림:** 모든 칼럼에 그림이 최소 1장 들어갑니다(없으면 `npm run verify` 실패). 그림은 Blender로 직접 만든 3D 그림이고, 재질·가구·조명은 상업적 사용이 무료이고 출처 표기도 필요 없는 CC0 자료(Poly Haven, ambientCG)라 저작권 문제가 없고, 목록은 `figures/library.json`, 만드는 법은 `figures/README.md`에 있습니다. 매일 자동 작성도 이 규칙을 따릅니다. 직접 찍은 현장 사진이 있으면 `public/images/guides/`에 넣고 본문에 `![사진 설명](/images/guides/파일이름.jpg "짧은 캡션")`처럼 한 줄로 넣으세요(가로 1200px 정도, 400KB 이하, 얼굴·집 번호·번호판·서류가 안 보이게). 스톡 사진과 AI 생성 이미지는 쓰지 않습니다.
 
 카테고리: 지붕(roofing), 사이딩(siding), 거터(gutters), 누수 피해(water-damage), 배관(plumbing), 전기(electrical), 냉난방(hvac), 곰팡이(mold), 화재(fire-smoke), 벽·페인트(drywall-paint), 바닥(flooring), 창문·문(windows-doors), 주방·욕실(kitchen-bath), 데크·펜스(deck-fence), 핸디맨(handyman), 종합(general), 보험청구(insurance-claims), 유지관리(maintenance). 분야 칼럼에는 자동으로 "그 분야 업체 찾기" 박스가 붙습니다.
 

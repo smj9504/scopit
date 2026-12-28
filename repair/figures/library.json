@@ -1,0 +1,214 @@
+{
+  "shut-off-valve-open-closed": {
+    "alt": "Two kinds of main water valve. A lever is open when it points along the pipe and closed when it points across it. A wheel closes by turning clockwise until it stops.",
+    "caption": "A lever shows its position at a glance. A wheel has to be turned until it stops."
+  },
+  "water-line-into-the-house": {
+    "alt": "Cutaway of the water line running from the street main, past the outside valve and meter, to the main shut-off valve inside the house, a pressure reducing valve, and a faucet.",
+    "caption": "The path water takes from the street to your faucets."
+  },
+  "where-pipes-freeze": {
+    "alt": "Cutaway of a house with four places pipes freeze first marked in blue: the attic, an outside wall, the outdoor faucet, and the crawl space or basement.",
+    "caption": "The four places to check and insulate first."
+  },
+  "how-an-ice-dam-forms": {
+    "alt": "Cutaway of a snowy roof edge. Warm air leaks into the attic and melts the snow, the water freezes into an ice dam at the edge, and trapped water drips inside.",
+    "caption": "Water trapped behind the ice has nowhere to go but under the shingles."
+  },
+  "why-frost-forms-in-an-attic": {
+    "alt": "Cutaway of an attic in winter. Warm, moist air leaks up around a light, the attic hatch, and a bath fan, then freezes on the nails and roof boards.",
+    "caption": "House air gets into the attic through small gaps and freezes on the cold roof."
+  },
+  "snow-load-warning-signs": {
+    "alt": "Cutaway of a room under a snow-covered roof with four warning signs marked: a sagging ceiling, dripping water, new cracks, and a door that sticks.",
+    "caption": "Any one of these under heavy snow means get out and call for help."
+  },
+  "why-a-roof-leak-shows-up-far-away": {
+    "alt": "Cutaway of a house. Water gets in beside the chimney, runs down along the wood, and drips from the ceiling several feet away.",
+    "caption": "The stain and the hole in the roof are often several feet apart."
+  },
+  "roof-check-from-the-ground": {
+    "alt": "A house seen from the ground with five things to look for: missing shingles, loose flashing, a loose gutter, a branch on the roof, and shingle pieces on the ground.",
+    "caption": "You can spot all five without a ladder."
+  },
+  "roof-flashing-at-a-chimney-and-vent": {
+    "alt": "Close-up of a roof with metal flashing pulled away from a brick chimney, rust streaks below it, and a cracked collar around a vent pipe.",
+    "caption": "Look from the ground, with binoculars or a phone camera. Leave the repair to a roofer."
+  },
+  "why-a-flat-roof-leak-travels": {
+    "alt": "Cutaway of a flat commercial roof. Water gets in at an open seam, travels under the covering, and drips through the ceiling several feet away.",
+    "caption": "The wet ceiling tile is a clue for the roofer, not the exact spot."
+  },
+  "what-leaks-above-a-ceiling-stain": {
+    "alt": "Cutaway of a bathroom above a stained ceiling with three possible sources marked: the tub or shower drain, the toilet, and a supply pipe in the floor.",
+    "caption": "Three common sources sit in the floor above the stain."
+  },
+  "how-water-gets-behind-shower-tile": {
+    "alt": "Cutaway of a shower wall. Water passes through missing grout and cracked caulk, runs down behind the tile, and stains the ceiling below.",
+    "caption": "A small gap in the grout or caulk lets water in every time you shower."
+  },
+  "toilet-parts-that-leak": {
+    "alt": "A toilet with the tank cut open and four parts marked: the flapper, the supply line, the shut-off valve on the wall, and the seal at the base.",
+    "caption": "For any leak or overflow, close the shut-off valve first."
+  },
+  "under-the-kitchen-sink": {
+    "alt": "Cutaway of the cabinet under a kitchen sink. Two blue supply hoses with small valves are the supply side. The white pipes under the sink are the drain side.",
+    "caption": "When it drips tells you which side is leaking."
+  },
+  "garbage-disposal-reset-and-hex-socket": {
+    "alt": "A garbage disposal seen from the side and from below, with the hex socket in the center of the underside and the red reset button near it.",
+    "caption": "Turn the power off at the switch and the breaker first. Never reach inside."
+  },
+  "where-a-dishwasher-leaks": {
+    "alt": "An open dishwasher next to a sink cabinet with four leak points marked: the door seal, the drain hose, the supply line and valve, and the parts underneath.",
+    "caption": "Four places to look, two of them inside the sink cabinet."
+  },
+  "washing-machine-valves-and-hoses": {
+    "alt": "A washing machine with a hot and a cold valve on the wall behind it, two supply hoses, and a separate drain hose.",
+    "caption": "The two supply hoses hold full water pressure all day, even when the washer is off."
+  },
+  "water-heater-shut-offs": {
+    "alt": "A tank water heater with the heat source near the bottom, the cold water valve on the pipe above the tank, and the hot water pipe marked.",
+    "caption": "Heat source first, then the cold water valve."
+  },
+  "how-water-spreads-inside-a-wall": {
+    "alt": "Cutaway of a wall after a leak. The stain on the surface is small, but the insulation, the baseboard, and the floor are wet too.",
+    "caption": "The stain is only the part you can see."
+  },
+  "hardwood-cupping-and-buckling": {
+    "alt": "Three sections of hardwood floor: flat boards, cupped boards with raised edges, and buckled boards lifting off the subfloor.",
+    "caption": "Cupping and buckling both mean water got into the floor."
+  },
+  "window-condensation-or-leak": {
+    "alt": "Two windows. The left one has beads of water across the inside of the glass, which is condensation. The right one has water at the frame and a stain below, which is a leak.",
+    "caption": "Where the water sits is the best clue."
+  },
+  "where-rain-gets-in-at-a-window": {
+    "alt": "Cutaway of a window in the rain with three places water gets in: the flashing above, the caulk at the frame, and the drain openings at the bottom.",
+    "caption": "Three places rain gets past a window."
+  },
+  "where-a-sticking-door-rubs": {
+    "alt": "A door in its frame with three places to check: loose hinges, a top corner that rubs the frame, and a swollen edge.",
+    "caption": "Check the hinges before you sand anything."
+  },
+  "harmless-cracks-and-warning-signs": {
+    "alt": "Two rooms side by side. The left has thin cracks at a seam, the ceiling line, and a door corner. The right has wide, jagged cracks, a tilted door, and a sloping floor.",
+    "caption": "Thin, still cracks are usually cosmetic. Wide or growing ones are not."
+  },
+  "how-a-tripped-breaker-looks": {
+    "alt": "Three breaker handles: fully at ON, resting in the middle after a trip, and pushed fully to OFF before going back to ON.",
+    "caption": "A tripped handle often sits between ON and OFF."
+  },
+  "how-to-test-a-gfci-outlet": {
+    "alt": "A GFCI outlet with its TEST and RESET buttons marked, next to three steps: plug in a lamp, press TEST so the light goes out, press RESET so it comes back on.",
+    "caption": "The lamp test takes about a minute."
+  },
+  "where-smoke-and-co-alarms-go": {
+    "alt": "Cutaway of a house with smoke alarms in red in every bedroom, outside the bedrooms, and on every level, and carbon monoxide alarms in blue on every level and outside the bedrooms.",
+    "caption": "Count your alarms against this picture, basement included."
+  },
+  "space-heater-three-foot-rule": {
+    "alt": "A space heater on the floor inside a marked circle, with the curtains and the bed outside it and the cord plugged straight into the wall.",
+    "caption": "Three feet clear on every side, and straight into the wall outlet."
+  },
+  "dryer-vent-from-dryer-to-outside": {
+    "alt": "A dryer with a metal duct running through the wall to an outdoor flap. Lint builds up at three places: the filter, the bends, and the flap.",
+    "caption": "Lint gets past the filter and settles in the duct."
+  },
+  "downspout-extension": {
+    "alt": "Two downspouts. The left one ends at the wall and water soaks down beside the foundation. The right one has an extension that carries water at least five feet away.",
+    "caption": "The same rain, sent to two different places."
+  },
+  "why-white-powder-forms-on-a-basement-wall": {
+    "alt": "Cutaway of a basement wall. Water in the soil moves through the blocks, evaporates on the inside, and leaves white salts behind.",
+    "caption": "The powder is harmless. The water that carried it is what to fix."
+  },
+  "sewer-lateral-and-street-main": {
+    "alt": "Cutaway of a house connected to the street sewer. A blockage in the owner’s line pushes sewage back up through the lowest drain in the basement.",
+    "caption": "The lowest drain in the house backs up first."
+  },
+  "ten-square-feet-of-mold": {
+    "alt": "A patch of mold on a wall next to a door, measured at 3 feet by 3 feet, the size EPA uses to decide between cleaning it yourself and calling a professional.",
+    "caption": "About 3 feet by 3 feet, next to a door for scale."
+  },
+  "why-a-closet-wall-gets-moldy": {
+    "alt": "Two closets. In the left one, boxes are pushed against a cold outside wall and mold grows behind them. In the right one, a gap lets air move and the wall stays dry.",
+    "caption": "A few inches of space keeps the wall warmer and drier."
+  },
+  "first-steps-after-a-water-leak": {
+    "alt": "Four first steps after a water leak: shut off the water, stay away from wet electrical equipment, take photos, and call a plumber and a water mitigation company.",
+    "caption": "The first four steps, in order."
+  },
+  "gas-smell-what-to-do": {
+    "alt": "Four steps if you smell gas: leave right away, touch no switches, flames, or phones inside, call 911 and the gas utility from outside, and stay out until crews say it is safe.",
+    "caption": "Leave first. Call from outside."
+  },
+  "carbon-monoxide-alarm-what-to-do": {
+    "alt": "Four steps when a carbon monoxide alarm sounds: get everyone outside, call 911, count heads, and stay out until responders say it is safe.",
+    "caption": "Get out first. You can’t see or smell carbon monoxide."
+  },
+  "after-a-house-fire-first-steps": {
+    "alt": "Four first steps after a house fire: stay out until the fire department clears it, photograph everything, keep every receipt, and check your deductible.",
+    "caption": "The first four steps, in order."
+  },
+  "burst-sprinkler-pipe-first-steps": {
+    "alt": "Four first steps when a sprinkler pipe bursts: keep people clear, stay away from wet electrical equipment, call a sprinkler contractor and a plumber, and tell the fire department, insurer, and alarm company.",
+    "caption": "The first four steps for a building owner."
+  },
+  "home-maintenance-by-season": {
+    "alt": "A year of home checks in four parts: alarms and filters every month, the roof and gutters in spring and fall, outdoor hoses before the first freeze, and ceilings in winter.",
+    "caption": "The whole year in four parts."
+  },
+  "photos-and-records-after-damage": {
+    "alt": "Four kinds of records to keep after damage: wide photos of each room, close-ups of the damage, dated notes and a list of items, and every receipt.",
+    "caption": "Four things to collect before any repair starts."
+  },
+  "no-heat-checks": {
+    "alt": "Four checks when the heat is out: the thermostat, the air filter, the breaker and furnace switch, and then a call to a professional.",
+    "caption": "Three quick checks, then a call."
+  },
+  "dead-outlet-checks": {
+    "alt": "Four checks for a dead outlet: try a lamp that works, press RESET on nearby GFCI outlets, look for a tripped breaker, then call an electrician.",
+    "caption": "Work through these in order."
+  },
+  "small-grease-fire-what-to-do": {
+    "alt": "Four steps for a small grease fire in a pan: slide a lid over it, turn off the burner, leave the lid on until it is cool, and get out and call 911 if in doubt.",
+    "caption": "Cover it, turn off the heat, and wait. Never use water."
+  },
+  "check-a-contractor-license-va-md-dc": {
+    "alt": "Where to check a contractor license: DPOR in Virginia, the Home Improvement Commission in Maryland, and DLCP in Washington, DC. Then compare the name with the contract.",
+    "caption": "One free lookup for each place."
+  },
+  "furnace-smells-what-they-mean": {
+    "alt": "Three kinds of furnace smell: faint dust on the first run should fade, an electrical or smoky smell means turn the heat off, and smoke, gas, or a CO alarm means get out and call 911.",
+    "caption": "Three smells, three different answers."
+  },
+  "no-hot-water-electric-or-gas": {
+    "alt": "What to check with no hot water: the breaker for an electric heater, the pilot light for a gas heater, leaving at once for a gas smell, and calling a plumber for a leak.",
+    "caption": "What to check depends on the kind of heater."
+  },
+  "water-damage-usually-covered-or-not": {
+    "alt": "How a standard policy usually treats water: a burst pipe or wind-driven rain is generally covered, sewer backup needs added coverage, and flood, wear, and neglect are generally not covered.",
+    "caption": "How a standard policy usually treats water damage."
+  },
+  "roof-leak-questions-that-decide-coverage": {
+    "alt": "Four questions that decide whether insurance covers a roof leak: was there a storm, what the policy lists, how worn the roof is, and how big the deductible is.",
+    "caption": "Four questions to answer before you call."
+  },
+  "contractor-deposit-limits-va-md-dc": {
+    "alt": "Deposit guidance for three places. Maryland law allows no more than one-third of the price. Virginia’s board advises 10 percent or 1,000 dollars, whichever is less. DC suggests a first deposit, then scheduled payments.",
+    "caption": "How much to pay up front, side by side."
+  },
+  "how-a-deductible-works": {
+    "alt": "A bar showing one covered loss split in two: the deductible, which the owner pays first, and the rest, which the insurer pays up to the policy limits.",
+    "caption": "You pay the first part of a covered loss. The insurer pays the rest, up to your limits."
+  },
+  "public-adjuster-or-company-adjuster": {
+    "alt": "Side by side: a company adjuster works for the insurer and costs the owner nothing, while a public adjuster works for the owner for a fee agreed to in writing.",
+    "caption": "Two adjusters, two different clients."
+  },
+  "smoke-and-soot-what-to-clean": {
+    "alt": "Three levels of smoke damage: only a smell means air out the house, a light layer of soot can be damp-wiped after photos, and heavy soot needs a restoration company.",
+    "caption": "How much soot there is decides who should clean it."
+  }
+}

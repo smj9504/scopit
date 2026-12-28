@@ -39,6 +39,8 @@ related: [frozen-pipes-prevent-and-thaw, burst-pipe-what-to-do-in-the-first-hour
 
 A pipe that freezes and splits in an occupied house is usually noticed fast. In an empty house nobody sees the water until it has run for days. That is the whole problem, and it is why a vacant house needs a plan before the cold arrives.
 
+![Cutaway of a house with four places pipes freeze first marked in blue: the attic, an outside wall, the outdoor faucet, and the crawl space or basement.](/figures/where-pipes-freeze.webp "The four places to check and insulate first.")
+
 You have two main choices. Keep the heat on, or shut off the water and drain the plumbing so there is nothing left to freeze. Both are described below. Whichever you pick, tell your insurance company first.
 
 ## Should I call my insurance company before I leave?

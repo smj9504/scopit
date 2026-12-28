@@ -52,6 +52,8 @@ Also look at the gutter above. If water pours over the edge instead of reaching 
 
 ## How far should the water go?
 
+![Two downspouts. The left one ends at the wall and water soaks down beside the foundation. The right one has an extension that carries water at least five feet away.](/figures/downspout-extension.webp "The same rain, sent to two different places.")
+
 The sources give a minimum, and more distance is better:
 
 - University of Minnesota Extension: extensions should discharge water at least 4 feet beyond the wall.

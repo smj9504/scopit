@@ -56,6 +56,8 @@ That also applies to staff, a maintenance person, or a handyman with a ladder. R
 
 Water on a flat roof can travel before it drips. It may run along the roof deck or insulation and show up in a ceiling several feet from where it got in. That is why the stain is a clue, not a map. Note where the stains are and how they change after rain, and give that to the roofer. Our guide on [finding where a ceiling stain's water comes from](/guides/ceiling-water-stain-how-to-find-where-the-water-is-coming-from/) explains the same idea inside the building.
 
+![Cutaway of a flat commercial roof. Water gets in at an open seam, travels under the covering, and drips through the ceiling several feet away.](/figures/why-a-flat-roof-leak-travels.webp "The wet ceiling tile is a clue for the roofer, not the exact spot.")
+
 ## Who do I call?
 
 1. **A professional roofing contractor** for the inspection and repair. [Find roofers](/contractors/roofing/).

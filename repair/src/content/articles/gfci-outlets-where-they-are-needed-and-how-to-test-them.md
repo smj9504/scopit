@@ -62,6 +62,8 @@ CPSC also suggests a portable GFCI when you:
 
 ## How do I test a GFCI outlet?
 
+![A GFCI outlet with its TEST and RESET buttons marked, next to three steps: plug in a lamp, press TEST so the light goes out, press RESET so it comes back on.](/figures/how-to-test-a-gfci-outlet.webp "The lamp test takes about a minute.")
+
 Follow the maker's instructions first. If you don't have them, CPSC gives these steps:
 
 1. Plug in a lamp or nightlight and turn it on.

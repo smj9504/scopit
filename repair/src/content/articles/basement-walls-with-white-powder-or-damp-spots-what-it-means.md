@@ -37,6 +37,8 @@ related: [gutter-downspout-dumping-water-at-the-foundation-how-to-redirect-it, m
 
 If the powder is on a concrete, block, or brick wall, it is most likely efflorescence. That is a crystalline deposit, usually white, left on the surface of masonry. It forms when water carries salts out of the wall and then evaporates, leaving the salts behind.
 
+![Cutaway of a basement wall. Water in the soil moves through the blocks, evaporates on the inside, and leaves white salts behind.](/figures/why-white-powder-forms-on-a-basement-wall.webp "The powder is harmless. The water that carried it is what to fix.")
+
 North Dakota State University Extension says that people searching their homes for mold often find mineral deposits instead. The deposits can look white, fluffy, or even "moldy," especially in cracks in a floor or wall.
 
 University of Minnesota Extension lists efflorescence among the symptoms of a basement moisture problem, next to damp air, a ring of dampness at the base of block walls, and staining or blistering of wall coverings. So the powder is not the problem by itself. It is a clue that water is getting in or passing through.
@@ -54,6 +56,8 @@ Two more clues. Look at the surface: white powder on bare concrete, block, or br
 If you are not sure, treat it as mold until you know. Our guide on [a musty smell or mold in a closet or on a wall](/guides/musty-smell-or-mold-in-a-closet-or-on-a-wall-what-to-check-first/) walks through what to check.
 
 ## Why is water getting through my basement wall?
+
+![Two downspouts. The left one ends at the wall and water soaks down beside the foundation. The right one has an extension that carries water at least five feet away.](/figures/downspout-extension.webp "The same rain, sent to two different places.")
 
 University of Minnesota Extension says there are three sources of basement moisture:
 

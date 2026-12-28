@@ -42,6 +42,8 @@ related: [main-water-shut-off-valve, water-leak-first-24-hours, burst-pipe-what-
 
 Work quickly, and stay out of any water that touches electrical equipment.
 
+![A toilet with the tank cut open and four parts marked: the flapper, the supply line, the shut-off valve on the wall, and the seal at the base.](/figures/toilet-parts-that-leak.webp "For any leak or overflow, close the shut-off valve first.")
+
 1. **Don't flush again.** Another flush adds more water to a bowl that is already full.
 2. **Stop the water entering the bowl.** Lift the lid off the tank and push the rubber flapper at the bottom down into its seat. That keeps tank water from refilling the bowl.
 3. **Close the toilet's shut-off valve.** It is the small oval or round handle on the pipe behind or beside the toilet, near the floor. Turn it clockwise until it stops. That stops the supply to the tank and the bowl.

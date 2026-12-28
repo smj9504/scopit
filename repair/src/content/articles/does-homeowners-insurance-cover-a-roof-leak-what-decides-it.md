@@ -48,6 +48,8 @@ The same source says a standard policy will not pay for damage caused by a flood
 
 Ask yourself these questions. They are the ones an insurer is likely to ask too.
 
+![Four questions that decide whether insurance covers a roof leak: was there a storm, what the policy lists, how worn the roof is, and how big the deductible is.](/figures/roof-leak-questions-that-decide-coverage.webp "Four questions to answer before you call.")
+
 1. **Was there a specific event?** A named storm, a hailstorm, a windstorm, or a tree limb coming down is a clear event. A leak that appeared slowly with no event is harder to tie to a covered cause.
 2. **What is your policy's wording?** The Virginia Bureau of Insurance explains that some policies are "named peril," which cover only the causes listed, and others are "open perils," which cover everything except what is excluded. Windstorm and hail are listed causes in the named-peril forms it describes.
 3. **Is the roof worn out?** Routine wear and tear is not paid by a standard policy. Age, missing maintenance, and a leak that has been going on a long time can all raise questions. Ask your insurer how it would treat yours.
@@ -69,6 +71,8 @@ A smaller repair can cost less than your deductible. If it does, a claim may not
 ## What should I do first when the roof is leaking?
 
 Safety first, then protect the house, then document.
+
+![Cutaway of a house. Water gets in beside the chimney, runs down along the wood, and drips from the ceiling several feet away.](/figures/why-a-roof-leak-shows-up-far-away.webp "The stain and the hole in the roof are often several feet apart.")
 
 1. **Stay off the roof.** NRCA, the national roofing contractors' association, strongly urges homeowners not to attempt roof repairs on their own and says damage assessment and repairs should be done by a professional roofing contractor. Check from the ground only.
 2. **Protect the inside.** Move belongings away from the drip and catch water in a bucket. Keep clear of any spot where water is near a light fixture, outlet, or wiring.
