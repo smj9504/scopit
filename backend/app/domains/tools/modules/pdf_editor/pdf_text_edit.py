@@ -32,12 +32,11 @@ from __future__ import annotations
 import logging
 import math
 import re
-from contextlib import contextmanager
 from io import BytesIO
 from typing import Callable, NamedTuple, Optional
 
 from pypdf import PdfReader, PdfWriter
-from pypdf.errors import PdfStreamError
+from pypdf.errors import PyPdfError
 from pypdf.generic import (
     ArrayObject,
     ByteStringObject,
@@ -57,24 +56,12 @@ from app.domains.tools.modules.pdf_editor.pdf_geometry import page_view
 
 logger = logging.getLogger(__name__)
 
-
-class UnreadableStream(Exception):
-    """A stream of the PDF (a page's or form's content, a font's CMap) that
-    can't be decoded, so what it draws isn't known."""
-
-
-@contextmanager
-def _decoding():
-    """Around reading a stream. Bad ASCII85 data is base64's ValueError up
-    to pypdf 7.3 and a PdfStreamError since 7.4; both are UnreadableStream."""
-    try:
-        yield
-    except (ValueError, PdfStreamError) as exc:
-        raise UnreadableStream(str(exc)) from exc
-
-
 # Must match TEXT_COVER_SUFFIX in the editor's AnnotationLayer
 TEXT_COVER_SUFFIX = ":cover"
+
+# What pypdf raises for stream data it can't decode or parse: its own errors,
+# or (bad ASCII85 before pypdf 7.4) the standard library's ValueError
+UNREADABLE_STREAM = (PyPdfError, ValueError)
 
 # Where a glyph counts as "inside" a cover: the middle of its advance, this
 # far (in font sizes) above the baseline -- inside the letters' x-height, so
@@ -428,9 +415,12 @@ class PdfFont:
 
         enc = _resolve(font.get("/Encoding"))
         if isinstance(enc, StreamObject):
-            with _decoding():
-                cmap_data = enc.get_data()
-            self._cmap = _CMap(cmap_data)
+            try:
+                self._cmap = _CMap(enc.get_data())
+            except UNREADABLE_STREAM:
+                # Damaged: which glyph a code stands for isn't known
+                self.supported = False
+                return
             self.vertical = self._cmap.vertical or _num(enc.get("/WMode"), 0) == 1
             if not self._cmap.code_ranges:
                 self._cmap.code_ranges = [(b"\x00\x00", b"\xff\xff")]
@@ -752,10 +742,6 @@ class ContentWalker:
 
     # Paths are only followed for a subclass that looks at them
     track_paths = False
-    # A form or font that can't be decoded is passed over, and the rest of
-    # the page still walked. False raises UnreadableStream instead, for a
-    # subclass that mustn't miss anything
-    skip_unreadable = True
 
     def __init__(self, to_view, pdf):
         self.to_view = to_view  # PDF user space -> viewport
@@ -793,6 +779,11 @@ class ContentWalker:
         """A marked-content operator's (BDC/DP) operands: new operands to
         write instead, or None to keep them."""
         return None
+
+    def unreadable_form(self, exc: Exception) -> None:
+        """A form XObject is damaged, so what it draws isn't known. It's kept
+        as it is and the walk goes on, unless a subclass raises (something
+        other than what rewrite() takes for a malformed operator)."""
 
     def _anchor(self, index: int, ctm) -> None:
         """A text object (or an edited form) ended at `index` of the page's
@@ -943,9 +934,6 @@ class ContentWalker:
                             continue
                     elif op == b"n":
                         subpaths = []
-            except UnreadableStream:
-                if not self.skip_unreadable:
-                    raise
             except (IndexError, TypeError, ValueError, ZeroDivisionError):
                 pass  # malformed operator: keep it, as viewers do
             out.append((operands, op))
@@ -1044,10 +1032,14 @@ class ContentWalker:
         own_resources = _resolve(form.get("/Resources"))
         form_resources = own_resources or resources
 
+        try:
+            ops = ContentStream(form, self.writer).operations
+        except UNREADABLE_STREAM as exc:
+            self.unreadable_form(exc)
+            return None
+
         self._forms_in_progress.add(id(form))
         try:
-            with _decoding():
-                ops = ContentStream(form, self.writer).operations
             new_ops, added = self.rewrite(ops, form_resources, form_ctm, ts.copy(), depth + 1)
         finally:
             self._forms_in_progress.discard(id(form))
@@ -1072,13 +1064,11 @@ def rewrite_page(page, walker: ContentWalker) -> Optional[list]:
     """Run `walker` over a page that belongs to its writer and keep what it
     changed. The page's new operations, or None when nothing changed (so
     a caller that needs them doesn't parse the page all over again)."""
-    with _decoding():
-        content = page.get_contents()
-        operations = content.operations if content is not None else None
-    if operations is None:
+    content = page.get_contents()
+    if content is None:
         return None
     resources = _resolve(page.get("/Resources"))
-    new_ops, added = walker.rewrite(operations, resources, _IDENTITY, _TextState(), 0)
+    new_ops, added = walker.rewrite(content.operations, resources, _IDENTITY, _TextState(), 0)
     if new_ops is None:
         return None
     if added:

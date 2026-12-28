@@ -31,6 +31,7 @@ from io import BytesIO
 from typing import Optional
 
 from pypdf import PdfReader, PdfWriter
+from pypdf.errors import PdfReadError
 from pypdf.generic import (
     ArrayObject,
     ContentStream,
@@ -95,9 +96,6 @@ def _rgb(hex_color: Optional[str]) -> tuple[float, float, float]:
 
 class _Redactor(ContentWalker):
     track_paths = True
-    # What can't be read can't be checked for text under an area, and a more
-    # lenient viewer might still show it: refuse rather than leave it in
-    skip_unreadable = False
 
     def __init__(self, areas: list[_Region], to_view, writer: PdfWriter, fill: tuple):
         super().__init__(to_view, writer)
@@ -156,6 +154,11 @@ class _Redactor(ContentWalker):
         # its points, so the part under the paint is no secret, and dropping
         # it would cut tables and page backgrounds apart.
         return any(a.contains(px, py, slack=0.01) for a in self.areas for px, py in points)
+
+    def unreadable_form(self, exc):
+        # What it draws can't be checked, and a viewer may be able to show
+        # it: better no redacted copy than one that may still hold the words
+        raise PdfReadError("Can't redact a page with a damaged form XObject") from exc
 
     def marked_content(self, operands, resources):
         # Replacement text in marked content goes on the whole page (a
@@ -498,8 +501,7 @@ def apply_redactions(
 ) -> tuple[bytes, int]:
     """Redact the areas (annotation-like boxes, by one-based page number)
     out of the PDF. Returns the new PDF and how many images had to be
-    removed whole because their pixels couldn't be edited. UnreadableStream
-    if a page to redact draws something that can't be decoded."""
+    removed whole because their pixels couldn't be edited."""
     reader = PdfReader(BytesIO(pdf_data))
     writer = PdfWriter(clone_from=reader)
     fill = _rgb(fill_color)
