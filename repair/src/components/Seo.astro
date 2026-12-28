@@ -37,7 +37,10 @@ const {
   tags = [],
 } = Astro.props;
 
-const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
+// Search results show the site name on its own line and cut titles at about 60
+// characters, so a long guide title goes without the site name.
+const longArticle = ogType === 'article' && title.length > 45;
+const fullTitle = title.includes(SITE.name) || longArticle ? title : `${title} | ${SITE.name}`;
 const canonical = absoluteUrl(path);
 const image = absoluteUrl(ogImage);
 ---

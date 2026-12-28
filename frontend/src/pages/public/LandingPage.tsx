@@ -20,7 +20,7 @@ const LandingPage: React.FC = () => {
   const rootRef = useRef<HTMLDivElement>(null);
 
   usePageSEO({
-    title: 'Scopit - Work Tools for Restoration Contractors',
+    title: 'Restoration Estimating Software for Contractors | Scopit',
     description:
       'Price pack-outs, kitchen cabinets and bathrooms. Read roof reports, find line items, get documents signed. Every tool feeds your estimates and invoices.',
     path: '/',
