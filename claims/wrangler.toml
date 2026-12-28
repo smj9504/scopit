@@ -55,7 +55,7 @@ EMAIL_PROVIDER = "resend"
 NEWSLETTER_PROVIDER = "buttondown"
 CLAIMS_DIRECTORY_SOURCE = "d1"
 PUBLIC_TURNSTILE_SITE_KEY = "0x4AAAAAAF8Ojs7q-_aVIlkt"   # Turnstile widget "scopit-claims" (public value)
-PUBLIC_CF_ANALYTICS_TOKEN = ""      # Cloudflare Web Analytics, site "scopit.work" (public value; free, no cookies)
+PUBLIC_CF_ANALYTICS_TOKEN = "53679b7930f14737b0f8efbf19829196"      # Cloudflare Web Analytics, site "scopit.work" (public value; free, no cookies)
 PUBLIC_PLAUSIBLE_DOMAIN = ""        # not used; set to "claims.scopit.work" to turn on Plausible (paid)
 PUBLIC_CONTACT_EMAIL = "claims@scopit.work"
 

@@ -8,7 +8,7 @@
  */
 
 /** Public by design (it is in the page source). Empty: analytics is off. */
-const TOKEN = '';
+const TOKEN = '53679b7930f14737b0f8efbf19829196';
 
 const PUBLIC_PATHS = new Set([
   '/',

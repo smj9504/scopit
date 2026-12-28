@@ -53,7 +53,7 @@ REPAIR_ENV = "production"
 REPAIR_SITE = "https://repair.scopit.work"
 EMAIL_PROVIDER = "resend"
 PUBLIC_TURNSTILE_SITE_KEY = "0x4AAAAAAGdFhVNcIq1g1kw0"   # Turnstile widget "scopit-repair" (public value)
-PUBLIC_CF_ANALYTICS_TOKEN = ""   # Cloudflare Web Analytics, site "scopit.work" (public value; free, no cookies)
+PUBLIC_CF_ANALYTICS_TOKEN = "53679b7930f14737b0f8efbf19829196"   # Cloudflare Web Analytics, site "scopit.work" (public value; free, no cookies)
 PUBLIC_CONTACT_EMAIL = "repair@scopit.work"
 
 [[env.production.d1_databases]]
