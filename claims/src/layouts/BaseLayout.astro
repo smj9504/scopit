@@ -50,6 +50,6 @@ const { section, path, turnstile = false, ...seo } = Astro.props;
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer />
+    <Footer invite={path !== '/'} />
   </body>
 </html>
