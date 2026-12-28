@@ -2,6 +2,7 @@
 The printed pages that lie on the desks: estimates, checks, letters, logs.
 Every name, number and company here is made up, and each page says SAMPLE.
 """
+import math
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -274,12 +275,12 @@ def box_label(code, room, items):
     return save(im, f"label-{code}")
 
 
-def photo_print(name, img_color, shapes):
-    im, d = page(700, 500, "#ffffff")
-    d.rectangle((24, 24, 676, 476), fill=img_color)
-    for kind, *a in shapes:
-        fill = a.pop()
-        getattr(d, kind)(tuple(a), fill=fill)
+def photo_print(name, scene, box):
+    """A small print with a white border: a part of a finished scene in public/scenes. `box` is in percent."""
+    im, _ = page(700, 500, "#ffffff")
+    src = Image.open(Path(__file__).resolve().parents[2] / "public/scenes" / f"{scene}.jpg")
+    x0, y0, x1, y1 = (v / 100 * src.size[i % 2] for i, v in enumerate(box))
+    im.paste(src.crop((int(x0), int(y0), int(x1), int(y1))).resize((652, 452), Image.LANCZOS), (24, 24))
     return save(im, name)
 
 
@@ -298,6 +299,17 @@ def receipt():
     for i in range(9):
         d.line((30, y + 140 + i * 40, 30 + [330, 280, 320, 200, 310, 260, 330, 240, 150][i], y + 140 + i * 40), fill="#cfcbc4", width=9)
     return save(im, "receipt")
+
+
+def landscape_print(name="print-hills", sky="#dfe4e2", hills=("#b9c4c4", "#93a5a4", "#6d8482", "#4b6260")):
+    """Layered hills in soft colours, for a picture on a wall."""
+    im, d = page(900, 660, sky)
+    d.ellipse((610, 110, 710, 210), fill="#f0e2c8")
+    for i, color in enumerate(hills):
+        base = 300 + i * 85
+        top = [(x, base + 46 * math.sin(x / (150 - i * 14) + i * 1.9) + 20 * math.sin(x / 61 + i * 4)) for x in range(0, 901, 6)]
+        d.polygon([(0, 660), *top, (900, 660)], fill=color)
+    return save(im, name)
 
 
 def tag(name, text):

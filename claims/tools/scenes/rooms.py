@@ -13,6 +13,19 @@ def trim():
     return plain("trim", (0.86, 0.85, 0.82), 0.35)
 
 
+def wall_picture(x, y, z, w=0.62, frame=None):
+    """A framed print hanging flat on a back wall whose face is at `y`. `z` is its lower edge."""
+    h = w * 0.76
+    wood = frame or plain("frame", (0.16, 0.1, 0.06), 0.4)
+    b = 0.028
+    for dz in (0, h - b):
+        box((w, 0.026, b), (x, y - 0.013, z + dz), wood, 0.002)
+    for dx in (-(w - b) / 2, (w - b) / 2):
+        box((b, 0.026, h), (x + dx, y - 0.013, z), wood, 0.002)
+    box((w - b, 0.008, h - b), (x, y - 0.005, z + b / 2), plain("mat-board", (0.82, 0.81, 0.77), 0.8))
+    decal((w * 0.7, w * 0.7 * 660 / 900), (x, y - 0.0105, z + h / 2), papers.landscape_print(), (PI2, 0, 0))
+
+
 def blue_tape():
     return plain("tape", (0.02, 0.12, 0.45), 0.5)
 
@@ -68,9 +81,9 @@ def drying_room():
         for y in (1.37, 3.03):
             box((0.12, 0.12, 0.05), (x, y, 0), foam)
     for i, x in enumerate((1.95, 2.75, 3.45)):
-        box((0.11, 0.002, 0.05), (x, 4.391, 0.86), tape, rot=(0, math.radians((-3, 2, -1)[i]), 0))
-        box((0.08, 0.002, 0.08), (x, 4.391, 0.93), plain("note", (0.9, 0.85, 0.6), 0.8))
-    model("hanging_picture_frame_02", (0.85, 4.375, 1.35), 0, height=0.5)
+        decal((0.13, 0.0975), (x, 4.389, 0.94), papers.tag(f"mark{i}", f"  {'ABC'[i]}"), (PI2, 0, 0))
+        box((0.11, 0.002, 0.03), (x, 4.387, 0.968), tape, rot=(0, math.radians((-3, 2, -1)[i]), 0))
+    wall_picture(0.85, 4.393, 1.35)
     camera((4.35, -0.75, 1.55), (2.45, 3.6, 0.72), 25)
     spot("dehumidifier", (2.3, 2.5, 0.72))
     spot("air-mover", (3.25, 3.1, 0.42))
@@ -189,7 +202,7 @@ def living_room():
     moving_box((0.46, 0.36, 0.34), (3.55, 2.35, 0), 0.35, wet=0.1)
     moving_box((0.4, 0.32, 0.3), (4.25, 2.2, 0), -0.25, open_top=True, wet=0.1)
     model("vintage_suitcase", (4.75, 2.9, 0), 0.4, height=0.5)
-    model("hanging_picture_frame_03", (2.25, 4.18, 1.55), 0, height=0.5)
+    wall_picture(2.25, 4.2, 1.55)
     camera((2.7, -1.3, 1.5), (2.95, 3.3, 1.12), 22)
     spot("tv", (4.35, 3.88, tv + 0.45))
     spot("sofa", (2.3, 3.1, 0.5))
@@ -242,7 +255,7 @@ def old_room():
     area((0.4, 0.3, 2.0), (2.6, 3.4, 0.8), 1.0, 60, (1, 0.95, 0.88))
     camera((2.15, -0.75, 1.25), (2.3, 3.4, 1.2), 26)
     spot("window-trim", (2.12, 3.58, 1.45))
-    spot("baseboard", (0.5, 3.58, 0.1))
+    spot("baseboard", (2.4, 3.58, 0.08))
     spot("pipe-wrap", (3.55, 3.42, 1.25))
     spot("ceiling", (2.7, 3.0, 2.45))
     spot("floor-tile", (1.7, 2.85, 0))
@@ -331,7 +344,7 @@ def hotel_room():
         o.location = (x, 3.5, 1.02)
         bpy.context.collection.objects.link(o)
     model("vintage_suitcase", (3.95, 2.2, 0), -0.5, height=0.62)
-    model("hanging_picture_frame_02", (2.35, 3.78, 1.4), 0, height=0.5)
+    wall_picture(2.35, 3.8, 1.4, 0.7)
     model("round_wooden_table_01", (0.78, 1.75, 0), 0, height=0.62)
     paper((0.09, 0.22), (0.86, 1.62, 0.622), papers.receipt(), 0.3)
     paper((0.09, 0.2), (0.70, 1.72, 0.6235), papers.receipt(), -0.35)
@@ -492,25 +505,25 @@ def moisture_check():
         decal((0.1, 0.075), (x, -0.009, z), lab, (PI2, 0.0, 0))
         box((0.075, 0.002, 0.024), (x, -0.0105, z + 0.028), tape, rot=(0, (-0.05, 0.03, -0.02)[i], 0))
     del note
-    m = moisture_meter((0.02, -0.104, 0.42), (0.0, 0, 0.0))
+    # Lying on the case. Held to the wall with nobody holding it, it looks as if it floats.
+    m = moisture_meter((-0.065, -0.70, 0.22), (0, 0, 0.16))
     m.scale = (1.35,) * 3
-    m.rotation_euler = (math.radians(38), 0, 0.12)
     dehumidifier((0.95, -0.42, 0), math.radians(-28))
     air_mover((-1.02, -0.30, 0), math.radians(120))
     # The log on a small case in front
-    box((0.52, 0.36, 0.22), (0.16, -0.68, 0), plain("case", (0.05, 0.052, 0.056), 0.5, bump=0.3, bump_scale=500), 0.02)
+    box((0.64, 0.38, 0.22), (0.13, -0.68, 0), plain("case", (0.05, 0.052, 0.056), 0.5, bump=0.3, bump_scale=500), 0.02)
     model("clipboard", (0.16, -0.66, 0.22), 0.08, width=0.235)
     paper((0.216, 0.279), (0.16, -0.69, 0.232), papers.drying_log(), 0.08)
     pen((0.335, -0.70, 0.22), 1.35)
     area((-1.3, -1.7, 1.7), (0, 0, 0.4), 0.7, 40, (0.97, 0.98, 1))
     camera((0.12, -2.25, 1.18), (0.05, -0.2, 0.40), 32, 14)
-    spot("meter", (0.02, -0.12, 0.47))
+    spot("meter", (-0.07, -0.66, 0.26))
     spot("reading-tag", (-0.42, -0.01, 0.40))
     spot("dry-reference", (0.62, -0.01, 0.76))
     spot("log", (0.10, -0.60, 0.235))
     spot("dehumidifier", (0.9, -0.6, 0.6))
     spot("air-mover", (-1.0, -0.4, 0.42))
-    return ("A technician's setup by a wet wall: a pin moisture meter held to the drywall, paper tags with readings taped to the wall, "
+    return ("A technician's setup by a wet wall: a pin moisture meter, paper tags with readings taped to the wall, "
             "a daily drying log on a clipboard, a dehumidifier, and an air mover.")
 
 
