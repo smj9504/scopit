@@ -95,8 +95,8 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [x] Window leaking in heavy rain: where the water comes in · windows-doors → /guides/window-leaking-in-heavy-rain-where-the-water-comes-in/ (2026-12-30)
 - [x] Basement walls with white powder or damp spots: what it means · water-damage → /guides/basement-walls-with-white-powder-or-damp-spots-what-it-means/ (2026-12-31)
 - [x] Washing machine or dryer vent: signs of trouble · maintenance → /guides/dryer-vent-clogged-signs-of-trouble-and-how-to-keep-it-safe/ (2026-12-31)
-- [ ] Water stain on the ceiling but no leak: what it can mean (searched as: water stain on ceiling but no leak, near ac vent) · water-damage
-- [ ] GFCI outlet won't reset: what to check safely (searched as: gfci won't reset, gfci outlet keeps tripping) · electrical
+- [x] Water stain on the ceiling but no leak: what it can mean (searched as: water stain on ceiling but no leak, near ac vent) · water-damage → /guides/water-stain-on-ceiling-but-no-leak-what-it-can-mean/ (2027-01-01)
+- [x] GFCI outlet won't reset: what to check safely (searched as: gfci won't reset, gfci outlet keeps tripping) · electrical → /guides/gfci-outlet-wont-reset-what-to-check-safely/ (2027-01-01)
 - [ ] Water mitigation, remediation, and restoration: what each word means and who does it (searched as: water mitigation vs remediation, water mitigation meaning) · water-damage · claimLoss water
 - [ ] Foundation cracks: when to worry and who to call (searched as: foundation cracks when to worry) · general
 - [ ] Water damage restoration cost: what drives the price (searched as: water damage restoration cost per square foot; use only the founder's own cost sentence) · water-damage · claimLoss water

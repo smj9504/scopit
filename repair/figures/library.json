@@ -43,6 +43,10 @@
     "alt": "Cutaway of a bathroom above a stained ceiling with three possible sources marked: the tub or shower drain, the toilet, and a supply pipe in the floor.",
     "caption": "Three common sources sit in the floor above the stain."
   },
+  "why-an-attic-ac-drain-pipe-drips": {
+    "alt": "Cutaway of a house with an air handler in the attic. Water beads on the cold drain pipe, drips onto the ceiling below it, and leaves a stain in the room.",
+    "caption": "No pipe is broken here. The water comes out of the hot, humid attic air."
+  },
   "how-water-gets-behind-shower-tile": {
     "alt": "Cutaway of a shower wall. Water passes through missing grout and cracked caulk, runs down behind the tile, and stains the ceiling below.",
     "caption": "A small gap in the grout or caulk lets water in every time you shower."
@@ -170,6 +174,10 @@
   "dead-outlet-checks": {
     "alt": "Four checks for a dead outlet: try a lamp that works, press RESET on nearby GFCI outlets, look for a tripped breaker, then call an electrician.",
     "caption": "Work through these in order."
+  },
+  "gfci-wont-reset-checks": {
+    "alt": "Four checks when a GFCI outlet won’t reset: unplug everything on the dead outlets, press the RESET button firmly, look for a tripped breaker, then leave it off and call an electrician.",
+    "caption": "Three safe checks, then a call."
   },
   "small-grease-fire-what-to-do": {
     "alt": "Four steps for a small grease fire in a pan: slide a lid over it, turn off the burner, leave the lid on until it is cool, and get out and call 911 if in doubt.",

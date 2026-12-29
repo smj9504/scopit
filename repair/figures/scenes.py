@@ -487,6 +487,24 @@ def closet():
     view((0,.5,.95),6.4,az=0,el=30)
     note((60,90),'Tight to the cold wall',bold=True);note((670,90),'A gap for air',bold=True);note((60,790),'',sub='Damp air sits still and\ncondenses on the wall');note((670,790),'',sub='Air and heat reach the\nwall, so it dries')
 
+def sweatline():
+    D=2.0;hw=2.2;slope(-hw-.45,-.1,0,2.25,0,D);slope(hw+.45,-.1,0,2.25,0,D)
+    for y in(0,.66,1.32,1.93): box(-hw,hw,y,y+.07,0,.18,'woodx')
+    for y in(.1,.76,1.42): batt(-hw+.1,hw-.1,y,y+.5,.0,.16)
+    box(-hw,hw,0,D,-.07,0,'drywall');box(-hw,hw,D,D+.1,-1.95,-.07,'paint',0);box(-hw,hw,0,D,-2.03,-1.95,'floorw')
+    for s in(-1,1): box(min(s*hw,s*(hw+.14)),max(s*hw,s*(hw+.14)),0,D,-2.03,0,'siding')
+    box(-1.45,-.45,.35,1.0,.24,.82,'steel',.03);box(-1.38,-.95,.33,.36,.31,.75,'metal',.01);box(-.88,-.52,.33,.36,.31,.75,'metal',.01)
+    for x in(-1.3,-.6): box(x-.05,x+.05,.35,1.0,.17,.25,'wood')
+    tube([(-.47,.7,.6),(.25,.7,.6),(.9,.7,.6),(.9,.7,.1)],.16,'metal',.25)
+    tube([(-.5,.3,.42),(-.3,.0,.42),(1.55,-.03,.35),(2.27,-.03,.32),(2.27,-.03,-1.7)],.045,'pvc',.09)
+    random.seed(4)
+    for i in range(34): x=-.2+i*.052;ball((x,-.05+random.uniform(-.03,.0),.40-(x+.3)*.038-.03+random.uniform(-.02,.02)),random.uniform(.013,.022),'waterv')
+    for z in(.24,.08): drop((.35,-.05,z),.035)
+    box(-.05,.75,-.006,.05,-.074,.004,mat('wetedge','#b48a4e',.9,noise=(5,.3,'#8f6630')),.015);stain(-.2,.9,.0,.95,-.076)
+    prop('Sofa_01',-.9,1.35,-1.95,w=1.6);prop('potted_plant_01',.35,1.6,-1.95,h=.7);picture(-.9,1.96,-1.1,.6)
+    view((0,0,.05),6.5,az=-8,el=-7)
+    label((-.95,.33,.6),(40,90),'Air handler\nin the attic');label((1.1,-.06,.38),(800,90),'Cold drain pipe\ncollects water',bold=True)
+    label((.35,.3,-.08),(560,640),'Stain shows\nup below',bold=True)
 S = {
     'how-an-ice-dam-forms': ice_dam,
     'toilet-parts-that-leak': toilet,
@@ -514,6 +532,7 @@ S = {
     'harmless-cracks-and-warning-signs': cracks,
     'how-a-tripped-breaker-looks': breaker,
     'how-to-test-a-gfci-outlet': gfci,
+    'why-an-attic-ac-drain-pipe-drips': sweatline,
     'where-smoke-and-co-alarms-go': alarms,
     'space-heater-three-foot-rule': spaceheater,
     'dryer-vent-from-dryer-to-outside': dryer,

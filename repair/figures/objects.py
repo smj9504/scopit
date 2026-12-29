@@ -86,6 +86,14 @@ def gf():
         for x in(-.09,.09): box(x-.013,x+.013,-.036,.0,z,z+.12,'black',0)
         cyl((0,-.036,z-.05),(0,0,z-.05),.035,'black',0)
     box(-.17,-.01,-.06,0,.58,.7,'black',.015);box(.01,.17,-.06,0,.58,.7,'red',.015);V((0,0,.65),1.9)
+def unplug():
+    box(-.62,.02,0,.07,.0,1.1,'plastic',.04);box(-.5,-.1,-.03,.02,.12,.98,'plastic',.03)
+    for z in(.76,.3):
+        for x in(-.39,-.21): box(x-.014,x+.014,-.036,.0,z-.06,z+.08,'black',0)
+        cyl((-.3,-.036,z-.12),(-.3,0,z-.12),.035,'black',0)
+    y=-.62;box(.2,.56,y-.3,y,.36,.7,'black',.06)
+    for x in(.29,.47): box(x-.014,x+.014,y,y+.2,.48,.62,'brass',.003)
+    cyl((.38,y,.42),(.38,y+.22,.42),.03,'brass');tube([(.38,y-.28,.53),(.38,y-.5,.5),(.44,y-.5,.12),(.5,y-.4,-.1)],.045,'black',.2);arrow((.38,-.12,.86),(.38,-.72,.86),'blue',.03);V((.0,-.3,.5),2.05,az=-35,el=16)
 def _pan(lidz,dx,fire):
     lathe([(0,.0),(.5,.0),(.6,.2),(.57,.2),(.48,.03),(0,.03)],(-.1,0,.1),'black');tube([(.48,0,.27),(1.05,0,.36)],.05,'black')
     cyl((-.1,0,.0),(-.1,0,.05),.62,'dark',.02);tube([(-.1+.4*math.cos(a),.4*math.sin(a),.07) for a in [i*math.pi/20 for i in range(40)]],.03,'dark',cyclic=True)
@@ -161,7 +169,7 @@ def smoky():
 def suit(c,b):
     def f(): _p(0,.1,1.15,c);box(.32,.78,-.1,.02,.0,.38,b,.03);tube([(.45,-.04,.38),(.45,-.04,.47),(.65,-.04,.47),(.65,-.04,.38)],.02,'dark',.03);V((.18,0,.62),1.95,el=10)
     return f
-S={f.__name__.strip('_'):f for f in(valve_,wetout,camera,phone,exitd,switch,clock,house_,firehouse,receipt,doc,people,cone,wrench,alarm,gutter,snowh,thermo,filt,brk,lamp,gf,panlid,panok,knob,mag,whe,whg,burst,sewb,flood,wornroof,storm,coins,openwin,soot1,soot2,furn,smoky)}
+S={f.__name__.strip('_'):f for f in(valve_,wetout,camera,phone,exitd,switch,clock,house_,firehouse,receipt,doc,people,cone,wrench,alarm,gutter,snowh,thermo,filt,brk,lamp,gf,unplug,panlid,panok,knob,mag,whe,whg,burst,sewb,flood,wornroof,storm,coins,openwin,soot1,soot2,furn,smoky)}
 S['adjc']=suit('dark','rust');S['adjp']=suit('blue','card')
 def openroom():
     box(-1.2,1.2,1.0,1.06,0,1.6,'paint',0);box(-1.26,-1.2,0,1.06,0,1.6,'cream',0);box(-1.26,1.2,0,1.06,-.06,0,'floorw',0);win(.15,.95,.65,1.35,.95);prop('Sofa_01',-.45,.6,0,w=1.3);prop('side_table_01',.65,.65,0,h=.4);prop('potted_plant_02',.65,.65,.4,h=.4);V((0,.4,.68),2.75,az=24,el=20)
