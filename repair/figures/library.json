@@ -218,5 +218,13 @@
   "smoke-and-soot-what-to-clean": {
     "alt": "Three levels of smoke damage: only a smell means air out the house, a light layer of soot can be damp-wiped after photos, and heavy soot needs a restoration company.",
     "caption": "How much soot there is decides who should clean it."
+  },
+  "water-mitigation-remediation-restoration": {
+    "alt": "Three stages after water damage: mitigation stops the damage and dries what got wet, remediation removes mold or contaminated material, and restoration puts walls, floors, and paint back.",
+    "caption": "Not every leak needs all three. A clean leak caught early may never need remediation."
+  },
+  "foundation-cracks-what-they-mean": {
+    "alt": "Three block walls. The first has a thin crack. The second has a red crack climbing in stair steps along the mortar. The third has a level red crack across the middle, and the wall bulges toward the room.",
+    "caption": "The direction of the crack is a clue. An engineer confirms the cause."
   }
 }

@@ -505,6 +505,28 @@ def sweatline():
     view((0,0,.05),6.5,az=-8,el=-7)
     label((-.95,.33,.6),(40,90),'Air handler\nin the attic');label((1.1,-.06,.38),(800,90),'Cold drain pipe\ncollects water',bold=True)
     label((.35,.3,-.08),(560,640),'Stain shows\nup below',bold=True)
+def foundcracks():
+    bl=mat('cmub','#b9b3aa',.95,noise=(9,.3,'#a59f96'),bump=(45,.35));mo=mat('cmum','#8b857c',1)
+    bw,bh,n,rows=.5,.25,3,8
+    def wall(x0,bow=0):
+        off=lambda r: -bow*math.sin(math.pi*min(1,max(0,(r+.5)/rows)))
+        for r in range(rows):
+            y=off(r);z=r*bh;xs=[x0+(i-.5*(r%2))*bw for i in range(n+2)]
+            for a in xs:
+                l,h=max(a,x0),min(a+bw,x0+n*bw)
+                if h-l>.02: box(l+.008*(l>x0),h-.008*(h<x0+n*bw),y,y+.3,z+.008,z+bh-.008,bl,.008)
+            box(x0+.004,x0+n*bw-.004,y+.012,y+.29,z-.004,z+bh+.004,mo,0)
+        box(x0-.0,x0+n*bw,-.0,.3,rows*bh,rows*bh+.1,'wood');box(x0-.08,x0+n*bw+.08,-.75,.42,-.14,-.01,'concrete')
+        return off
+    A,B,C=-2.6,-.75,1.1
+    wall(A);wall(B);o=wall(C,.27)
+    tube([(A+.7,-.012,1.98),(A+.72,-.012,1.7),(A+.69,-.012,1.4),(A+.73,-.012,1.1),(A+.71,-.012,.85)],.009,'dark')
+    x,y,pts=B+.25,-.012,[(B+.25,-.012,.25)]
+    for r in range(1,6): pts+=[(x,y,(r+1)*bh),(x+.25,y,(r+1)*bh)];x+=.25
+    tube(pts,.022,'red')
+    yb=o(3.5)-.006;tube([(C-.01,yb,1.0),(C+1.51,yb,1.0),(C+1.51,.05,1.0)],.024,'red')
+    view((.0,0,.72),6.0,az=16,el=9)
+    for x,h,t in((45,'Thin, still','Common.\nMeasure it\nand watch it'),(440,'Stair steps','The soil may\nbe moving.\nCall a pro'),(815,'Level, mid-wall','The wall may\nbe bowing in.\nCall a pro')): note((x,90),h,bold=True);note((x,735),t)
 S = {
     'how-an-ice-dam-forms': ice_dam,
     'toilet-parts-that-leak': toilet,
@@ -541,4 +563,5 @@ S = {
     'sewer-lateral-and-street-main': sewer,
     'ten-square-feet-of-mold': mold10,
     'why-a-closet-wall-gets-moldy': closet,
+    'foundation-cracks-what-they-mean': foundcracks,
 }

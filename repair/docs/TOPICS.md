@@ -97,8 +97,8 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [x] Washing machine or dryer vent: signs of trouble · maintenance → /guides/dryer-vent-clogged-signs-of-trouble-and-how-to-keep-it-safe/ (2026-12-31)
 - [x] Water stain on the ceiling but no leak: what it can mean (searched as: water stain on ceiling but no leak, near ac vent) · water-damage → /guides/water-stain-on-ceiling-but-no-leak-what-it-can-mean/ (2027-01-01)
 - [x] GFCI outlet won't reset: what to check safely (searched as: gfci won't reset, gfci outlet keeps tripping) · electrical → /guides/gfci-outlet-wont-reset-what-to-check-safely/ (2027-01-01)
-- [ ] Water mitigation, remediation, and restoration: what each word means and who does it (searched as: water mitigation vs remediation, water mitigation meaning) · water-damage · claimLoss water
-- [ ] Foundation cracks: when to worry and who to call (searched as: foundation cracks when to worry) · general
+- [x] Water mitigation, remediation, and restoration: what each word means and who does it (searched as: water mitigation vs remediation, water mitigation meaning) · water-damage · claimLoss water → /guides/water-mitigation-vs-remediation-vs-restoration-what-each-word-means/ (2027-01-02)
+- [x] Foundation cracks: when to worry and who to call (searched as: foundation cracks when to worry) · general → /guides/foundation-cracks-when-to-worry-and-who-to-call/ (2027-01-02)
 - [ ] Water damage restoration cost: what drives the price (searched as: water damage restoration cost per square foot; use only the founder's own cost sentence) · water-damage · claimLoss water
 - [ ] Low water pressure in one faucet or shower only (searched as: low water pressure in kitchen sink, in shower) · plumbing
 - [ ] Ceiling leaking when it rains: what to do first (searched as: ceiling leaking from rain what to do) · roofing

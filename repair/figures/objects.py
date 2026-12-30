@@ -174,3 +174,14 @@ S['adjc']=suit('dark','rust');S['adjp']=suit('blue','card')
 def openroom():
     box(-1.2,1.2,1.0,1.06,0,1.6,'paint',0);box(-1.26,-1.2,0,1.06,0,1.6,'cream',0);box(-1.26,1.2,0,1.06,-.06,0,'floorw',0);win(.15,.95,.65,1.35,.95);prop('Sofa_01',-.45,.6,0,w=1.3);prop('side_table_01',.65,.65,0,h=.4);prop('potted_plant_02',.65,.65,.4,h=.4);V((0,.4,.68),2.75,az=24,el=20)
 S['openroom']=openroom
+def drywork():
+    for x in(-1.1,-.4,.3,1.0): box(x,x+.1,.0,.2,0,1.6,'wood')
+    box(-1.1,1.1,0,.2,-.0,.09,'wood');box(-1.1,1.1,.2,.24,0,1.6,'siding',0);box(-1.12,1.12,-.05,0,.72,1.6,'drywall',.004);box(-1.2,1.2,-1.0,.24,-.07,0,'concrete',0)
+    c=(.28,-.55,.36);cyl((c[0],c[1]-.17,c[2]),(c[0],c[1]+.17,c[2]),.33,'blue',.04);box(-.32,.28,-.72,-.38,.04,.3,'blue',.03);box(-.34,-.3,-.69,-.41,.07,.27,'black',.005)
+    cyl((c[0],c[1]-.185,c[2]),(c[0],c[1]-.16,c[2]),.2,'black',.005)
+    for r in(.07,.13,.19): tube([(c[0]+r*math.cos(a),c[1]-.19,c[2]+r*math.sin(a)) for a in [i*math.pi/20 for i in range(40)]],.01,'steel',cyclic=True)
+    for y in(-.62,-.48): arrow((-.42,y,.17),(-.95,y,.17),'airflow',.025)
+    V((0,-.2,.68),2.6,az=-16,el=14)
+def moldw():
+    box(-1,1,.0,.08,0,1.6,'paint',0);box(-1,1,-.03,0,0,.16,'plastic');box(-1,1,-.8,.08,-.06,0,'floorw',0);ball((.05,-.004,.72),1,'moldp',(.62,.004,.55));V((0,-.1,.75),2.2,az=-16,el=10)
+S['drywork']=drywork;S['moldw']=moldw
