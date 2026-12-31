@@ -527,6 +527,53 @@ def foundcracks():
     yb=o(3.5)-.006;tube([(C-.01,yb,1.0),(C+1.51,yb,1.0),(C+1.51,.05,1.0)],.024,'red')
     view((.0,0,.72),6.0,az=16,el=9)
     for x,h,t in((45,'Thin, still','Common.\nMeasure it\nand watch it'),(440,'Stair steps','The soil may\nbe moving.\nCall a pro'),(815,'Level, mid-wall','The wall may\nbe bowing in.\nCall a pro')): note((x,90),h,bold=True);note((x,735),t)
+def oneweak():
+    D=1.0;box(-1.15,1.2,D-.04,D,0,2.75,'paint',0);box(1.2,2.75,D-.04,D,0,2.75,'concrete',0)
+    for i in range(6):
+        for j in range(10):
+            box(1.21+i*.257,1.21+(i+1)*.257-.008,D-.075,D-.04,.02+j*.272,.02+(j+1)*.272-.008,'tile',.005)
+    box(-1.0,-.95,0,D-.04,0,1.2,'cream');box(.95,1.0,0,D-.04,0,1.2,'cream');box(-1.0,1.0,0,D-.04,0,.06,'cream')
+    for a,b in((-1.05,-.5),(.5,1.05)): box(a,b,-.04,D-.04,1.2,1.27,'stone',.01)
+    box(-.5,.5,.8,D-.04,1.2,1.27,'stone',.01)
+    box(-.5,-.465,0,.8,.9,1.275,'porcelain',.01);box(.465,.5,0,.8,.9,1.275,'porcelain',.01);box(-.5,.5,.765,.8,.9,1.275,'porcelain',.01);box(-.5,.5,0,.8,.88,.92,'porcelain',.01)
+    fx=.2;cyl((-.25,.87,1.27),(-.25,.87,1.31),.07,'chrome');tube([(-.25,.87,1.29),(-.25,.87,2.1),(fx,.45,2.1),(fx,.45,1.93)],.042,'chrome',.2);tube([(-.3,.87,1.4),(-.46,.84,1.47)],.018,'chrome')
+    cyl((fx,.45,1.68),(fx,.45,1.79),.065,'red',.01);cyl((fx,.45,1.79),(fx,.45,1.82),.045,'steel',.004)
+    for x,c in((-.55,'blue'),(.55,'orange')):
+        cyl((x,D-.04,.4),(x,.72,.4),.022,'chrome');cyl((x,D-.05,.4),(x,D-.07,.4),.06,'chrome');ball((x,.7,.4),.05,'chrome');cyl((x,.7,.4),(x,.56,.4),.016,'chrome');ball((x,.55,.4),.07,'red',(1.5,.4,.85));tube([(x,.7,.44),(x,.78,.66),(x*.8,.87,.85),(x*.14-.2,.88,1.22)],.02,c,.12)
+    tube([(0,.4,.9),(0,.4,.42),(0,.95,.42)],.05,'pvc',.12);cyl((0,.4,.8),(0,.4,.9),.08,'pvc')
+    tube([(1.98,.93,2.38),(1.98,.55,2.42),(1.98,.38,2.28)],.03,'chrome',.12);cyl((1.98,.93,2.38),(1.98,.9,2.38),.075,'chrome')
+    a=Vector((1.98,.4,2.3));d=Vector((0,-.8,-.6));q=lambda t:a+d*t
+    cyl(q(0),q(.16),.05,'chrome',r2=.19);cyl(q(.16),q(.2),.195,'chrome',.01);cyl(q(.2),q(.21),.165,'plastic',0)
+    u=Vector((1,0,0));w=d.cross(u).normalized()
+    for r,k in((.05,6),(.095,11),(.14,16)):
+        for i in range(k): t=2*math.pi*i/k;g=q(.212)+u*r*math.cos(t)+w*r*math.sin(t);ball(g,.011,'red' if (i*5+k)%7<4 else 'dark')
+    cyl((1.98,.93,.98),(1.98,.88,.98),.12,'chrome',.01);tube([(1.98,.88,.98),(1.98,.82,.98),(1.98,.81,.86)],.02,'chrome',.03)
+    view((.8,.4,1.32),4.35,az=-8,el=7)
+    label((fx+.06,.42,1.735),(560,372),'Faucet screen',bold=True,sub='Unscrews from the tip')
+    label((.62,.52,.4),(770,700),'Small valves',bold=True,sub='Should be fully open')
+    label((1.84,.25,2.2),(330,100),'Showerhead holes',bold=True,sub='Minerals block them')
+def costspread():
+    def room(x0,x1,late):
+        box(x0,x1,.95,1.01,0,2.0,'paint',0);box(x0,x1,0,1.01,-.06,0,'ftile' if not late else 'floorw',0);box(x0,x1,0,1.01,-.12,-.06,'ply',0)
+        for x in(x0+.02,(x0+x1)/2-.04,x1-.1): box(x,x+.08,0,.95,-.32,-.12,'woodx',.004)
+        box(x0,x1,0,1.01,2.0,2.05,'drywall',0);box(x0,x1,0,1.01,2.28,2.33,'ply',0)
+        for x in(x0+.02,(x0+x1)/2-.04,x1-.1): box(x,x+.08,0,.95,2.05,2.28,'woodx',.004)
+        box(x0,x1,.93,.95,0,.14,'plastic')
+        for x in(x0-.05,x1): box(x,x+.05,0,1.01,-.32,2.33,'cream',0)
+    A,B,C,E=-2.35,-.2,.2,2.35
+    room(A,B,0);room(C,E,1)
+    batt(C+.12,(C+E)/2-.06,.05,.9,2.07,2.26,'insulw');batt((C+E)/2+.06,E-.12,.05,.9,2.07,2.26,'insulw');batt(A+.12,(A+B)/2-.06,.05,.9,2.07,2.26);batt((A+B)/2+.06,B-.12,.05,.9,2.07,2.26)
+    wc((A+B)/2-.45,.36,0,.95)
+    ball(((A+B)/2+.12,.3,.004),1,'water',(.34,.2,.008))
+    ball((C+1.1,.45,1.996),1,'stain',(.85,.42,.004))
+    ball((C+1.2,.946,1.72),1,'stain',(.8,.004,.55));ball((C+1.1,.946,.2),1,'stain',(1.0,.004,.3))
+    ball((C+1.05,.4,.004),1,'water',(.95,.36,.008))
+    for x,z in((C+.75,1.75),(C+.95,1.4),(C+.8,1.0),(C+1.3,1.7),(C+1.2,1.15),(C+1.38,.75),(C+.72,.55)): drop((x,.35,z),.04)
+    prop('side_table_01',C+.32,.7,0,h=.5)
+    view((0,.3,1.1),5.6,az=0,el=8)
+    note((300,62),'Smaller job',an='middle',bold=True,sub='Clean water, found fast');note((900,62),'Bigger job',an='middle',bold=True,sub='Several layers got wet')
+    note((300,855),'One hard floor',an='middle')
+    note((868,855),'Ceiling, insulation, wall, floor',an='middle')
 S = {
     'how-an-ice-dam-forms': ice_dam,
     'toilet-parts-that-leak': toilet,
@@ -564,4 +611,6 @@ S = {
     'ten-square-feet-of-mold': mold10,
     'why-a-closet-wall-gets-moldy': closet,
     'foundation-cracks-what-they-mean': foundcracks,
+    'one-weak-faucet-or-shower-where-to-look': oneweak,
+    'why-one-leak-costs-more-than-another': costspread,
 }

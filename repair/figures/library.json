@@ -226,5 +226,13 @@
   "foundation-cracks-what-they-mean": {
     "alt": "Three block walls. The first has a thin crack. The second has a red crack climbing in stair steps along the mortar. The third has a level red crack across the middle, and the wall bulges toward the room.",
     "caption": "The direction of the crack is a clue. An engineer confirms the cause."
+  },
+  "one-weak-faucet-or-shower-where-to-look": {
+    "alt": "A sink with its cabinet open next to a shower. Red marks three places to check: the screen that unscrews from the faucet tip, the small valves under the sink, and the holes in the showerhead.",
+    "caption": "You can check all three without opening a wall."
+  },
+  "why-one-leak-costs-more-than-another": {
+    "alt": "Two rooms side by side. The left has a small puddle on a tile floor. The right has dripping water, stained walls, wet insulation above the ceiling, and water across a wood floor.",
+    "caption": "The size of the room matters less than what the water soaked."
   }
 }
