@@ -574,7 +574,47 @@ def costspread():
     note((300,62),'Smaller job',an='middle',bold=True,sub='Clean water, found fast');note((900,62),'Bigger job',an='middle',bold=True,sub='Several layers got wet')
     note((300,855),'One hard floor',an='middle')
     note((868,855),'Ceiling, insulation, wall, floor',an='middle')
+def ceilingbulge():
+    def room(x0,x1):
+        box(x0,x1,.95,1.01,0,2.0,'paint',0);box(x0,x1,0,1.01,-.08,0,'floorw',0)
+        box(x0,x1,0,1.01,2.0,2.05,'drywall',0);box(x0,x1,.93,.95,0,.14,'plastic')
+        for x in(x0+.02,(x0+x1)/2-.04,x1-.1): box(x,x+.08,0,.95,2.05,2.3,'woodx',.004)
+        for x in(x0-.05,x1): box(x,x+.05,0,1.01,-.08,2.3,'cream',0)
+    A,B,C,E=-2.35,-.2,.2,2.35
+    room(A,B);room(C,E);q=(A+B)/2;w=(C+E)/2
+    batt(A+.12,q-.06,.05,.9,2.07,2.26);batt(q+.06,B-.12,.05,.9,2.07,2.26);batt(C+.12,w-.06,.05,.9,2.07,2.26,'insulw');batt(w+.06,E-.12,.05,.9,2.07,2.26,'insulw')
+    ball((q,.45,1.994),1,'stain',(.4,.3,.004))
+    for z in(1.72,1.25,.8): drop((q,.45,z),.045)
+    lathe([(0,.02),(.17,.02),(.23,.42),(.245,.42),(.245,.45),(.215,.45),(.16,.05),(0,.05)],(q,.45,0),mat('pail','#aab4ba',.45,coat=.3));ball((q,.45,.33),1,'water',(.19,.19,.01))
+    ball((w-.1,.5,2.0),1,tex('wetceil','painted_plaster_wall',1.5,flat='#d9bd8e',bump=.15,rough=.7),(.78,.42,.3))
+    for x,z in((w-.1,1.5),(w-.3,1.3),(w+.08,1.05),(w-.16,.7)): drop((x,.45,z),.045)
+    ball((w-.1,.45,.004),1,'water',(.6,.3,.01))
+    cyl((E-.28,.5,2.0),(E-.28,.5,1.96),.1,'chrome');ball((E-.28,.5,1.93),.13,'plastic',(1,1,.7))
+    view((0,.3,1.1),5.4,az=0,el=-9)
+    note((300,62),'Flat, slow drip',an='middle',bold=True);note((900,62),'Bulging or sagging',an='middle',bold=True)
+    note((300,800),'Bucket under the drip',an='middle',sub='Then call a roofer');note((900,800),'Keep everyone out',an='middle',sub='It can fall. Call a pro')
+def showervalve():
+    random.seed(3)
+    for i in range(9):
+        for j in range(8):
+            x=-1.3+i*.29;z=-.1+j*.29
+            if 2<=i<=6 and 2<=j<=5: continue
+            box(x,x+.282,0,.04,z,z+.282,'tile',.005)
+    box(-1.3,1.31,.04,.1,-.1,.48,'drywall',0);box(-1.3,1.31,.04,.1,1.64,2.22,'drywall',0);box(-1.3,-.72,.04,.1,.48,1.64,'drywall',0);box(.73,1.31,.04,.1,.48,1.64,'drywall',0)
+    for x in(-.98,.86): box(x,x+.1,.1,.42,-.1,2.22,'wood')
+    box(-1.3,1.31,.42,.46,-.1,2.22,'backw',0)
+    zc=1.06;y=.2
+    tube([(-.5,y,-.1),(-.5,y,zc),(-.12,y,zc)],.05,'orange',.1);tube([(.5,y,-.1),(.5,y,zc),(.12,y,zc)],.05,'blue',.1);tube([(0,y,zc),(0,y,2.22)],.045,'copper')
+    cyl((-.2,y,zc),(.2,y,zc),.085,'brass',.01);cyl((0,y+.08,zc),(0,y-.16,zc),.15,'brass',.01)
+    cyl((0,y-.16,zc),(0,-.42,zc),.085,'pvc',.01);cyl((0,-.42,zc),(0,-.62,zc),.035,'steel')
+    tube([(.125*math.cos(a),-.34,zc+.125*math.sin(a)) for a in [i*math.pi/24 for i in range(48)]],.035,'red',cyclic=True);box(-.03,.03,-.39,-.29,zc+.13,zc+.24,'red',.01)
+    cyl((0,-1.15,zc),(0,-1.3,zc),.12,'chrome',.02);tube([(0,-1.24,zc),(.0,-1.3,zc-.1),(0,-1.36,zc-.36)],.032,'chrome',.05)
+    view((-.05,-.3,1.05),3.5,az=-38,el=12)
+    label((-.5,.15,.62),(30,690),'Hot pipe',bold=True);label((.5,.15,.62),(470,850),'Cold pipe',bold=True)
+    label((0,-.08,zc+.08),(40,90),'Cartridge',bold=True,sub='Mixes hot and cold');label((0,-.36,zc+.2),(740,90),'Limit stop',bold=True,sub='Caps the heat');label((0,-1.3,zc-.3),(930,800),'Handle',bold=True)
 S = {
+    'ceiling-leak-drip-or-bulge': ceilingbulge,
+    'what-is-behind-a-shower-handle': showervalve,
     'how-an-ice-dam-forms': ice_dam,
     'toilet-parts-that-leak': toilet,
     'shut-off-valve-open-closed': handles,

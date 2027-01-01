@@ -101,8 +101,8 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [x] Foundation cracks: when to worry and who to call (searched as: foundation cracks when to worry) · general → /guides/foundation-cracks-when-to-worry-and-who-to-call/ (2027-01-02)
 - [x] Water damage restoration cost: what drives the price (searched as: water damage restoration cost per square foot; use only the founder's own cost sentence) · water-damage · claimLoss water → /guides/water-damage-restoration-cost-what-drives-the-price/ (2027-01-03)
 - [x] Low water pressure in one faucet or shower only (searched as: low water pressure in kitchen sink, in shower) · plumbing → /guides/low-water-pressure-in-one-faucet-or-shower-what-to-check/ (2027-01-03)
-- [ ] Ceiling leaking when it rains: what to do first (searched as: ceiling leaking from rain what to do) · roofing
-- [ ] No hot water in the shower, but the sinks are fine (searched as: no hot water in shower) · plumbing
+- [x] Ceiling leaking when it rains: what to do first (searched as: ceiling leaking from rain what to do) · roofing · claimLoss wind-hail → /guides/ceiling-leaking-when-it-rains-what-to-do-first/ (2027-01-04)
+- [x] No hot water in the shower, but the sinks are fine (searched as: no hot water in shower) · plumbing → /guides/no-hot-water-in-shower-but-sinks-are-fine-what-to-check/ (2027-01-04)
 - [ ] Water heater making noise or not heating: what to check before calling · plumbing
 - [ ] Peeling paint or bubbling wall paint: moisture or old paint · drywall-paint
 - [ ] Loose or sagging deck boards and stairs: when to stop using them · deck-fence

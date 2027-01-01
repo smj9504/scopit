@@ -234,5 +234,13 @@
   "why-one-leak-costs-more-than-another": {
     "alt": "Two rooms side by side. The left has a small puddle on a tile floor. The right has dripping water, stained walls, wet insulation above the ceiling, and water across a wood floor.",
     "caption": "The size of the room matters less than what the water soaked."
+  },
+  "ceiling-leak-drip-or-bulge": {
+    "alt": "Two rooms in the rain. On the left, a flat ceiling drips slowly into a bucket. On the right, wet insulation sits above a bulging ceiling next to a light, and the room below is empty.",
+    "caption": "Look at the shape of the ceiling before you walk under it."
+  },
+  "what-is-behind-a-shower-handle": {
+    "alt": "Cutaway of a tiled shower wall with the handle pulled off. A hot pipe and a cold pipe meet at a valve, a cartridge mixes the water, and a red limit stop near the handle caps how hot it can get.",
+    "caption": "Valves differ by model, so yours may not look exactly like this one."
   }
 }
