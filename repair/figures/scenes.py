@@ -612,7 +612,64 @@ def showervalve():
     view((-.05,-.3,1.05),3.5,az=-38,el=12)
     label((-.5,.15,.62),(30,690),'Hot pipe',bold=True);label((.5,.15,.62),(470,850),'Cold pipe',bold=True)
     label((0,-.08,zc+.08),(40,90),'Cartridge',bold=True,sub='Mixes hot and cold');label((0,-.36,zc+.2),(740,90),'Limit stop',bold=True,sub='Caps the heat');label((0,-1.3,zc-.3),(930,800),'Handle',bold=True)
+def heatersediment():
+    def half(prof,c,ma):
+        """Closed outline [(radius,z)] spun half a turn behind the cut, with both cut faces closed."""
+        k=len(prof);n=40;v=[(c[0]+r*math.cos(math.pi*i/n),c[1]+r*math.sin(math.pi*i/n),c[2]+z) for i in range(n+1) for r,z in prof]
+        f=[(i*k+t,(i+1)*k+t,(i+1)*k+(t+1)%k,i*k+(t+1)%k) for i in range(n) for t in range(k)]+[tuple(range(k)),tuple(range(n*k+k-1,n*k-1,-1))]
+        me=bpy.data.meshes.new('h');me.from_pydata(v,[],f);me.update();o=bpy.data.objects.new('h',me);bpy.context.collection.objects.link(o);me.materials.append(m(ma));return o
+    box(-3,3,1.0,1.05,-.5,4,'backw',0);box(-3,3,-1.5,1.0,-.06,0,'concrete',0)
+    c=(0,.25,0);y=.25
+    half([(.5,.0),(.58,.0),(.58,1.98),(.5,2.06),(.1,2.1),(.1,2.0),(.47,1.97),(.5,1.93)],c,'plastic')
+    half([(.5,.1),(.5,.14),(0,.14),(0,.1)],c,'metal');half([(.5,.44),(.5,.5),(0,.5),(0,.44)],c,'metal')
+    half([(.495,.72),(.495,1.94),(.46,1.975),(.1,2.005),(.1,.72)],c,mat('tankw','#7db4ea',.25,coat=.5))
+    half([(.495,.5),(.495,.74),(.4,.69),(.3,.75),(.2,.7),(.1,.74),(.1,.5)],c,mat('scale','#c9a877',.95,noise=(14,.35,'#8f6c40'),bump=(30,1)))
+    random.seed(4)
+    for i in range(70):
+        x=random.choice((-1,1))*(.13+random.random()*.34);ball((x,y-.004,.53+random.random()*.19),.014+random.random()*.018,mat('grit','#e6d3b0',.95,bump=(30,1)),(1,.6,.8))
+    half([(.1,.5),(.1,2.35),(.075,2.35),(.075,.5)],c,'steel');cyl((0,y,2.1),(0,y,3.4),.1,'steel')
+    cyl((-.3,y-.02,.2),(.3,y-.02,.2),.035,'dark')
+    for i in range(7):
+        x=-.27+i*.09;lathe([(0,0),(.026,.03),(.03,.065),(.016,.12),(0,.17)],(x,y-.03,.23),'flameb',n=20)
+    tube([(-.33,y+.15,2.0),(-.33,y+.15,3.4)],.045,'copper');tube([(.33,y+.15,2.0),(.33,y+.15,3.4)],.045,'copper')
+    cyl((-.33,y+.15,2.05),(-.33,y+.15,2.14),.06,'blue');cyl((.33,y+.15,2.05),(.33,y+.15,2.14),.06,'red')
+    cyl((.56,y,.62),(.72,y,.62),.045,'brass');cyl((.72,y,.62),(.78,y,.62),.06,'brass',.008,v=6);cyl((.66,y,.62),(.66,y-.1,.62),.02,'brass');ball((.66,y-.12,.62),.05,'green',(1.3,.5,1))
+    cyl((.56,y,1.72),(.7,y,1.72),.045,'brass');cyl((.67,y,1.66),(.67,y,1.86),.04,'brass');box(.62,.82,y-.02,y+.02,1.86,1.885,'steel');tube([(.67,y,1.68),(.67,y,1.5),(.67,y+.22,1.3),(.67,y+.22,.12)],.03,'copper',.08)
+    view((.15,.25,1.22),3.75,az=-10,el=8)
+    label((-.3,y-.03,.63),(30,400),'Mineral\nbuildup',bold=True,sub='Settles at\nthe bottom\nof the tank');label((.14,y-.04,.3),(800,800),'Burner heats\nfrom below',bold=True);label((.72,y-.1,.62),(860,620),'Drain valve',bold=True);label((.67,y-.04,1.8),(850,250),'Relief valve',bold=True,sub='Never plug it')
+def paintpeel():
+    def wall(x):
+        box(x-1.3,x+1.3,1.0,1.06,0,2.2,'paint',0);box(x-1.3,x+1.3,0,1.06,-.08,0,'floorw',0);box(x-1.3,x+1.3,.97,1.0,0,.15,'plastic')
+    a,b=-1.55,1.55
+    wall(a);wall(b)
+    random.seed(8)
+    ball((a+.05,.998,1.25),1,'stain',(.85,.004,.72))
+    wet=tex('wetpaint','painted_plaster_wall',1.5,flat='#cdb48d',bump=.2,rough=.55)
+    for i in range(46):
+        q=random.random()*6.28;r=random.random()**.6;ball((a+.05+.72*r*math.cos(q),1.0,1.28+.56*r*math.sin(q)),.035+random.random()**2*.12,wet,(1,.3,.9+random.random()*.3))
+    for x,z in((-.3,.72),(.02,.55),(.34,.68)): drop((a+.05+x,.965,z),.035)
+    old=tex('oldcoat','painted_plaster_wall',1.5,flat='#b08d5f',bump=.25,rough=.9)
+    def patch(cx,cz,r,seed):
+        random.seed(seed);n=13;pts=[]
+        for i in range(n):
+            q=2*math.pi*i/n;k=r*(.8+random.random()*.38);pts.append((cx+k*1.15*math.cos(q),cz+k*math.sin(q)))
+        prism(pts,.992,1.0,old,0)
+        for i in range(n):
+            if random.random()<.38: continue
+            (x0,z0),(x1,z1)=pts[i],pts[(i+1)%n];nx,nz=cx-(x0+x1)/2,cz-(z0+z1)/2;l=math.hypot(nx,nz);nx/=l;nz/=l;w=r*(.22+random.random()*.24)
+            v=[];K=6
+            for j in range(K+1):
+                t=j/K;u=w*math.sin(t*1.5);d=w*(1-math.cos(t*1.5))*1.1;s=1.04-.22*t*t
+                for e in(-1,1): mx=(x0+x1)/2+e*s*(x1-x0)/2;mz=(z0+z1)/2+e*s*(z1-z0)/2;v.append((mx+nx*u,.988-d,mz+nz*u))
+            me=bpy.data.meshes.new('f');me.from_pydata(v,[],[(2*j,2*j+1,2*j+3,2*j+2) for j in range(K)]);o=bpy.data.objects.new('f',me);bpy.context.collection.objects.link(o);me.materials.append(m('paint'));g=o.modifiers.new('s','SOLIDIFY');g.thickness=.008
+    patch(b-.3,1.45,.42,3);patch(b+.5,.95,.3,5);patch(b+.55,1.72,.17,9)
+    random.seed(2)
+    for i in range(11): box(0,.09+random.random()*.07,0,.07,0,.006,'paint',0,rot=(random.random()*.3,random.random()*.3,random.random()*3)).location=(b-.7+random.random()*1.5,.55+random.random()*.3,.03)
+    view((0,.5,1.0),6.4,az=0,el=10)
+    note((60,90),'Water behind it',bold=True);note((665,90),'Old paint letting go',bold=True);note((60,770),'',sub='Bubbles with a stain\nor a damp, soft wall');note((665,770),'',sub='Dry flakes, no stain,\nolder coat underneath')
 S = {
+    'why-a-water-heater-pops': heatersediment,
+    'paint-bubbles-or-dry-flakes': paintpeel,
     'ceiling-leak-drip-or-bulge': ceilingbulge,
     'what-is-behind-a-shower-handle': showervalve,
     'how-an-ice-dam-forms': ice_dam,

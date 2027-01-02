@@ -103,8 +103,8 @@ The daily guide task takes its topics from this list (see "Automatic daily guide
 - [x] Low water pressure in one faucet or shower only (searched as: low water pressure in kitchen sink, in shower) · plumbing → /guides/low-water-pressure-in-one-faucet-or-shower-what-to-check/ (2027-01-03)
 - [x] Ceiling leaking when it rains: what to do first (searched as: ceiling leaking from rain what to do) · roofing · claimLoss wind-hail → /guides/ceiling-leaking-when-it-rains-what-to-do-first/ (2027-01-04)
 - [x] No hot water in the shower, but the sinks are fine (searched as: no hot water in shower) · plumbing → /guides/no-hot-water-in-shower-but-sinks-are-fine-what-to-check/ (2027-01-04)
-- [ ] Water heater making noise or not heating: what to check before calling · plumbing
-- [ ] Peeling paint or bubbling wall paint: moisture or old paint · drywall-paint
+- [x] Water heater making noise or not heating: what to check before calling · plumbing → /guides/water-heater-making-noise-popping-or-banging-what-to-check/ (2027-01-05)
+- [x] Peeling paint or bubbling wall paint: moisture or old paint · drywall-paint → /guides/paint-bubbling-or-peeling-on-walls-moisture-or-old-paint/ (2027-01-05)
 - [ ] Loose or sagging deck boards and stairs: when to stop using them · deck-fence
 - [ ] Insurance claim denied or delayed: who to contact in Virginia, Maryland, and DC · insurance-claims
 - [ ] Chimney or fireplace smells musty or leaks water into the fireplace: who to call · general

@@ -242,5 +242,13 @@
   "what-is-behind-a-shower-handle": {
     "alt": "Cutaway of a tiled shower wall with the handle pulled off. A hot pipe and a cold pipe meet at a valve, a cartridge mixes the water, and a red limit stop near the handle caps how hot it can get.",
     "caption": "Valves differ by model, so yours may not look exactly like this one."
+  },
+  "why-a-water-heater-pops": {
+    "alt": "Cutaway of a gas water heater. A brown layer of mineral buildup covers the bottom of the tank, right above the burner. The drain valve is low on the side and the relief valve is near the top.",
+    "caption": "An electric heater has no burner. Scale builds up on its heating elements instead."
+  },
+  "paint-bubbles-or-dry-flakes": {
+    "alt": "Two painted walls side by side. The left has a brown stain covered in paint bubbles with a few water drops. The right is dry, with paint curling away in flakes from an older tan coat.",
+    "caption": "Wet or dry is the first thing to find out. The repair is different."
   }
 }
